@@ -12,9 +12,11 @@ feeds:
     title: YCF new (fullgas.shop)
     url_env: FEED_YCF_URL
     item_tag: SHOPITEM
-    id_field: "@id"          # atribút id na SHOPITEM (Shoptet kompletný)
-    translate_fields: [NAME, SHORT_DESCRIPTION, DESCRIPTION]   # + parametre doriešiť
-    min_items: 2000          # pod týmto počtom sa výstup nezverejní
+    # vstup: dodávateľský feed ycf-shop.cz (Shoptet), 1 676 produktov + 1 025 variantov = 2 701 kódov
+    id_field: CODE           # párovanie v Mergade podľa CODE (aj pre varianty)
+    variant_path: VARIANTS/VARIANT
+    translate_fields: [NAME, SHORT_DESCRIPTION, DESCRIPTION]   # parametre (252× INFORMATION_PARAMETER) zatiaľ nie – doriešiť
+    min_items: 2200          # pod týmto počtom sa výstup nezverejní
 
   tomanon:
     title: Tomanon new (STOMP)

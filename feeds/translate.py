@@ -45,10 +45,13 @@ def parse_items(xml: bytes, cfg: dict) -> list[dict]:
     items = []
     for _, el in etree.iterparse(io.BytesIO(xml), tag=cfg["item_tag"], huge_tree=True):
         idf = cfg["id_field"]
-        item_id = el.get(idf[1:]) if idf.startswith("@") else el.findtext(idf)
-        if item_id:
+        ids = [el.get(idf[1:]) if idf.startswith("@") else el.findtext(idf)]
+        if cfg.get("variant_path"):  # varianty majú v Mergade vlastnú položku s vlastným kódom
+            ids += [v.findtext(idf) for v in el.findall(cfg["variant_path"])]
+        ids = [i.strip() for i in ids if i and i.strip()]
+        if ids:
             fields = {f: (el.findtext(f) or "").strip() for f in cfg["translate_fields"]}
-            items.append({"id": item_id.strip(), **fields})
+            items += [{"id": i, **fields} for i in ids]
         el.clear()
     return items
 
