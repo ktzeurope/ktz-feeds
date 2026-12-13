@@ -13,6 +13,7 @@ feeds:
     mergado_project: 336669
     id_field: CODE
     translate_fields: [NAME, SHORT_DESCRIPTION, DESCRIPTION]
+    text_fields: [NAME]          # bez HTML entít (&quot; -> ")
     # popisy sa po Translate v Mergade už nemenia -> hotové preklady sa dajú prevziať;
     # NAME nie (pravidlá po preklade do názvu dopĺňajú farbu, veľkosť, parametre)
     seed_fields: [SHORT_DESCRIPTION, DESCRIPTION]
@@ -25,6 +26,7 @@ feeds:
     # v Mergade pred prevodník formátov, takže PRODUCTNAME/DESCRIPTION sa ďalej spracujú ako doteraz
     id_field: ITEM_ID
     translate_fields: [PRODUCTNAME, DESCRIPTION]
+    text_fields: [PRODUCTNAME]
     # prevzatie z výstupu: názov sa po preklade nemení; popis upravuje len pravidlo „formatovanie popisu
     # na HTML“, ktoré je pri opakovanom použití bez zmeny (overené 13. 12. 2026)
     seed_fields: {PRODUCTNAME: NAME, DESCRIPTION: DESCRIPTION}

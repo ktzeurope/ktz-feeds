@@ -4,7 +4,7 @@ Pre každý feed z config.yaml:
   1. cez Mergado API (token len na čítanie) načíta produkty projektu – český vstup aj výstup,
   2. hotové preklady z výstupu Mergada prevezme do cache (bez volania Googlu) – len pri poliach v `seed_fields`,
   3. preloží iba texty, ktoré v cache ešte nie sú (nové / zmenené), s limitom na beh aj na mesiac,
-  4. zapíše public/<feed>-preklady.csv (id + preložené polia) pre Mergado pravidlo „Import dátového súboru“.
+  4. zapíše public/<feed>-preklady.csv (CODE + preložené polia) pre Mergado pravidlo „Import dátového súboru“.
 
 Spustenie:  MERGADO_TOKEN=... GOOGLE_TRANSLATE_KEY=... python -m feeds.translate
 """
@@ -13,6 +13,7 @@ from __future__ import annotations
 import csv
 import datetime as dt
 import hashlib
+import html
 import json
 import os
 import sys
@@ -54,12 +55,12 @@ class GoogleTranslate:
     def __init__(self, key: str, source: str, target: str):
         self.key, self.source, self.target = key, source.lower(), target.lower()
 
-    def translate(self, texts: list[str]) -> list[str]:
+    def translate(self, texts: list[str], fmt: str = "html") -> list[str]:
         out = []
         for i in range(0, len(texts), 100):
             batch = texts[i:i + 100]
             r = requests.post(self.URL, params={"key": self.key},
-                              json={"q": batch, "source": self.source, "target": self.target, "format": "html"},
+                              json={"q": batch, "source": self.source, "target": self.target, "format": fmt},
                               timeout=120)
             r.raise_for_status()
             out += [t["translatedText"] for t in r.json()["data"]["translations"]]
@@ -89,6 +90,7 @@ class Budget:
 
 def run_feed(name: str, cfg: dict, products: list[dict], translator, budget: Budget) -> dict:
     fields = cfg["translate_fields"]
+    text_fields = set(cfg.get("text_fields", []))   # obyčajný text (názvy) – bez HTML entít
     seed = cfg.get("seed_fields") or {}
     if isinstance(seed, list):          # rovnaký názov poľa na vstupe aj výstupe
         seed = {f: f for f in seed}
@@ -108,6 +110,7 @@ def run_feed(name: str, cfg: dict, products: list[dict], translator, budget: Bud
                 seeded += 1
 
     # 2) preklad len nových / zmenených textov
+    plain = {(p["input"].get(f) or "").strip() for p in products for f in fields if f in text_fields}
     missing = sorted({(p["input"].get(f) or "").strip() for p in products for f in fields} - {""})
     missing = [t for t in missing if h(t) not in cache]
     todo, waiting = [], 0
@@ -116,9 +119,10 @@ def run_feed(name: str, cfg: dict, products: list[dict], translator, budget: Bud
             todo.append(text)
         else:
             waiting += 1
-    if todo:
-        for src, dst in zip(todo, translator.translate(todo)):
-            cache[h(src)] = dst
+    for fmt, group in (("text", [t for t in todo if t in plain]), ("html", [t for t in todo if t not in plain])):
+        if group:
+            for src, dst in zip(group, translator.translate(group, fmt)):
+                cache[h(src)] = dst
     if todo or seeded:
         cache_file.write_text(json.dumps(cache, ensure_ascii=False, indent=0, sort_keys=True), "utf-8")
 
@@ -131,6 +135,7 @@ def run_feed(name: str, cfg: dict, products: list[dict], translator, budget: Bud
         for p in products:
             code = (p["input"].get(id_field) or "").strip()
             vals = [cache.get(h(t), "") if (t := (p["input"].get(f) or "").strip()) else "" for f in fields]
+            vals = [html.unescape(v) if f in text_fields else v for f, v in zip(fields, vals)]
             if code and any(vals):
                 w.writerow([code, *vals])
                 rows += 1
