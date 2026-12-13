@@ -1,0 +1,25 @@
+# Konfigurácia feedov KTZ Europe
+# URL vstupných feedov sú v GitHub Secrets (obsahujú tajné hashe), tu je len názov premennej.
+
+translation:
+  provider: google           # google | deepl | none
+  source_lang: CS
+  target_lang: SK
+  max_chars_per_run: 60000   # poistka proti nečakaným nákladom
+
+feeds:
+  ycf:
+    title: YCF new (fullgas.shop)
+    url_env: FEED_YCF_URL
+    item_tag: SHOPITEM
+    id_field: "@id"          # atribút id na SHOPITEM (Shoptet kompletný)
+    translate_fields: [NAME, SHORT_DESCRIPTION, DESCRIPTION]   # + parametre doriešiť
+    min_items: 2000          # pod týmto počtom sa výstup nezverejní
+
+  tomanon:
+    title: Tomanon new (STOMP)
+    url_env: FEED_TOMANON_URL
+    item_tag: SHOPITEM
+    id_field: ITEM_ID        # Heureka CZ formát
+    translate_fields: [PRODUCTNAME, DESCRIPTION]
+    min_items: 1000

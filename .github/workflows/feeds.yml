@@ -1,0 +1,53 @@
+name: Feedy KTZ
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"   # každé 2 hodiny
+  workflow_dispatch:           # ručné spustenie z GitHubu
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: feeds
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+
+      - name: Preklady
+        env:
+          FEED_YCF_URL: ${{ secrets.FEED_YCF_URL }}
+          FEED_TOMANON_URL: ${{ secrets.FEED_TOMANON_URL }}
+          GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
+        run: python -m feeds.translate
+
+      - name: Uložiť cache prekladov
+        if: always()
+        run: |
+          git config user.name "feeds-bot"
+          git config user.email "feeds-bot@users.noreply.github.com"
+          git add cache/
+          git diff --cached --quiet || git commit -m "Cache prekladov $(date -u +%F\ %H:%M)"
+          git push
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
