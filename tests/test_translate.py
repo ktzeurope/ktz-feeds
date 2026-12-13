@@ -1,27 +1,48 @@
 import feeds.translate as t
 
-XML = b"""<?xml version="1.0" encoding="utf-8"?><SHOP>
-<SHOPITEM id="1"><NAME>Zadni kolo</NAME><SHORT_DESCRIPTION>Kratky popis</SHORT_DESCRIPTION><DESCRIPTION>&lt;p&gt;Popis&lt;/p&gt;</DESCRIPTION></SHOPITEM>
-<SHOPITEM id="2"><NAME>Predni kolo</NAME><SHORT_DESCRIPTION></SHORT_DESCRIPTION><DESCRIPTION>&lt;p&gt;Popis&lt;/p&gt;</DESCRIPTION></SHOPITEM>
-</SHOP>"""
-
 
 class Fake:
+    calls = []
+
     def translate(self, texts):
+        Fake.calls.append(list(texts))
         return ["SK:" + x for x in texts]
 
 
-def test_run(tmp_path, monkeypatch):
-    f = tmp_path / "in.xml"; f.write_bytes(XML)
-    monkeypatch.setenv("FEED_X", "file://" + str(f))
-    monkeypatch.setattr(t, "CACHE_DIR", tmp_path / "cache"); monkeypatch.setattr(t, "OUT_DIR", tmp_path / "out")
-    (tmp_path / "cache").mkdir()
-    cfg = {"url_env": "FEED_X", "item_tag": "SHOPITEM", "id_field": "@id",
-           "translate_fields": ["NAME", "SHORT_DESCRIPTION", "DESCRIPTION"], "min_items": 2}
-    r = t.run_feed("x", cfg, {}, Fake(), [10000])
-    assert r["translated_now"] == 4  # duplicitný popis len raz
-    r2 = t.run_feed("x", cfg, {}, Fake(), [10000])
-    assert r2["translated_now"] == 0  # druhý beh z cache
+PRODUCTS = [
+    {"input": {"CODE": "A1", "NAME": "Zadni kolo", "DESCRIPTION": "Popis"},
+     "output": {"CODE": "A1", "NAME": "Zadné koleso červená", "DESCRIPTION": "Popis SK od Mergada"}},
+    {"input": {"CODE": "A1-red", "NAME": "Zadni kolo", "DESCRIPTION": "Popis"},
+     "output": {"CODE": "A1-red", "NAME": "Zadné koleso", "DESCRIPTION": "Popis SK od Mergada"}},
+    {"input": {"CODE": "B2", "NAME": "Novy produkt", "DESCRIPTION": ""}, "output": {"CODE": "B2"}},
+]
+CFG = {"translate_fields": ["NAME", "DESCRIPTION"], "seed_fields": ["DESCRIPTION"], "min_items": 3}
+
+
+def setup(tmp_path, monkeypatch):
+    monkeypatch.setattr(t, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(t, "OUT_DIR", tmp_path / "out")
+    Fake.calls = []
+
+
+def test_seed_and_translate_only_new(tmp_path, monkeypatch):
+    setup(tmp_path, monkeypatch)
+    b = t.Budget(1000, 1000, tmp_path / "_usage.json")
+    r = t.run_feed("x", CFG, PRODUCTS, Fake(), b)
+    assert r["seeded"] == 1                      # popis prevzatý z Mergada, Google sa nevolal
+    assert Fake.calls == [["Novy produkt", "Zadni kolo"]]   # len názvy, každý raz
     rows = (tmp_path / "out" / "x-preklady.csv").read_text().splitlines()
-    assert rows[0] == "ID;NAME;SHORT_DESCRIPTION;DESCRIPTION"
-    assert rows[2] == "2;SK:Predni kolo;;SK:<p>Popis</p>"
+    assert rows[0] == "CODE;NAME;DESCRIPTION"
+    assert rows[1] == "A1;SK:Zadni kolo;Popis SK od Mergada"
+    assert rows[3] == "B2;SK:Novy produkt;"
+    # druhý beh: nič nové
+    r2 = t.run_feed("x", CFG, PRODUCTS, Fake(), t.Budget(1000, 1000, tmp_path / "_usage.json"))
+    assert r2["translated_now"] == 0 and len(Fake.calls) == 1
+
+
+def test_month_limit(tmp_path, monkeypatch):
+    setup(tmp_path, monkeypatch)
+    (tmp_path / "_usage.json").write_text('{"%s": 995}' % t.dt.date.today().strftime("%Y-%m"))
+    b = t.Budget(1000, 1000, tmp_path / "_usage.json")
+    r = t.run_feed("x", CFG, PRODUCTS, Fake(), b)
+    assert r["translated_now"] == 0 and r["waiting"] == 2   # limit vyčerpaný -> nič sa neplatí

@@ -1,27 +1,31 @@
-# Konfigurácia feedov KTZ Europe
-# URL vstupných feedov sú v GitHub Secrets (obsahujú tajné hashe), tu je len názov premennej.
+# Konfigurácia prekladov KTZ Europe (náhrada Mergado Translate)
+# Dáta sa čítajú cez Mergado API tokenom len na čítanie (secret MERGADO_TOKEN).
 
 translation:
-  provider: google           # google | deepl | none
   source_lang: CS
   target_lang: SK
-  max_chars_per_run: 60000   # poistka proti nečakaným nákladom
+  max_chars_per_run: 60000      # poistka na jeden beh
+  max_chars_per_month: 450000   # poistka na mesiac – pod bezplatnou hranicou Google (500 000)
 
 feeds:
   ycf:
-    title: YCF new (fullgas.shop)
-    url_env: FEED_YCF_URL
-    item_tag: SHOPITEM
-    # vstup: dodávateľský feed ycf-shop.cz (Shoptet), 1 676 produktov + 1 025 variantov = 2 701 kódov
-    id_field: CODE           # párovanie v Mergade podľa CODE (aj pre varianty)
-    variant_path: VARIANTS/VARIANT
-    translate_fields: [NAME, SHORT_DESCRIPTION, DESCRIPTION]   # parametre (252× INFORMATION_PARAMETER) zatiaľ nie – doriešiť
-    min_items: 2200          # pod týmto počtom sa výstup nezverejní
+    title: YCF new (fullgas.shop) – dodávateľ ycf-shop.cz / DALFOS
+    mergado_project: 336669
+    id_field: CODE
+    translate_fields: [NAME, SHORT_DESCRIPTION, DESCRIPTION]
+    # popisy sa po Translate v Mergade už nemenia -> hotové preklady sa dajú prevziať;
+    # NAME nie (pravidlá po preklade do názvu dopĺňajú farbu, veľkosť, parametre)
+    seed_fields: [SHORT_DESCRIPTION, DESCRIPTION]
+    min_items: 2200
 
   tomanon:
     title: Tomanon new (STOMP)
-    url_env: FEED_TOMANON_URL
-    item_tag: SHOPITEM
-    id_field: ITEM_ID        # Heureka CZ formát
+    mergado_project: 349453
+    # vstup je Heureka CZ formát (1 608 položiek): párovanie podľa ITEM_ID, import pravidlo pôjde
+    # v Mergade pred prevodník formátov, takže PRODUCTNAME/DESCRIPTION sa ďalej spracujú ako doteraz
+    id_field: ITEM_ID
     translate_fields: [PRODUCTNAME, DESCRIPTION]
+    # Translate je tu 2. pravidlo a ďalšie pravidlá popisy upravujú -> výstup Mergada sa nedá prevziať,
+    # prekladá sa postupne v rámci mesačného limitu
+    seed_fields: []
     min_items: 1000

@@ -1,23 +1,21 @@
 # ktz-feeds
 
-Úprava produktových feedov KTZ Europe (fullgas.shop) bez Mergada. Beží zadarmo na GitHub Actions a výstupy sú na GitHub Pages.
+Preklady produktov CS → SK pre Mergado (náhrada doplnku Mergado Translate, 18 €/mes.).
+Beží zadarmo na GitHub Actions každé 2 hodiny, výstupy sú na GitHub Pages.
 
-## Fázy
-1. **Preklady** (namiesto Mergado Translate): `public/<feed>-preklady.csv` → Mergado pravidlo „Import dátového súboru (CSV)“, párovanie podľa ID.
-2. **YCF new + Tomanon new** – pravidlá prepísané do Pythonu, výstupný XML pre Shoptet import.
-3. **Google Nákupy, DSA, nepremokave FB, gramino, kronium** → zrušenie Mergada.
-
-## Nastavenie (jednorazovo)
-1. Settings → Secrets and variables → Actions → New repository secret:
-   - `FEED_YCF_URL` – vstupný feed projektu YCF new (Shoptet kompletný)
-   - `FEED_TOMANON_URL` – vstupný feed projektu Tomanon new (Heureka CZ)
-   - `GOOGLE_TRANSLATE_KEY` – API kľúč Google Cloud Translation (obmedzený len na Translation API)
-2. Settings → Pages → Source: **GitHub Actions**.
-3. Actions → „Feedy KTZ“ → Run workflow.
+## Ako to funguje
+1. Cez **Mergado API** (token len na čítanie) sa načítajú produkty projektov YCF new a Tomanon new – český vstup aj výstup.
+2. Hotové preklady z výstupu Mergada sa prevezmú do `cache/` bez volania Googlu (pole `seed_fields`).
+3. Cez **Google Cloud Translation** sa prekladajú len nové alebo zmenené texty.
+4. Vznikne `ycf-preklady.csv` a `tomanon-preklady.csv`, ktoré Mergado načíta pravidlom „Import dátového súboru“ namiesto Translate.
 
 Výstupy: `https://ktzeurope.github.io/ktz-feeds/ycf-preklady.csv`, `…/tomanon-preklady.csv`, `…/report.json`.
 
+## Secrets
+- `MERGADO_TOKEN` – Mergado osobný token, oprávnenia len na čítanie projektov (platný do 12/2027)
+- `GOOGLE_TRANSLATE_KEY` – API kľúč Google Cloud Translation
+
 ## Poistky
-- Feed s menším počtom položiek ako `min_items` sa nezverejní a beh skončí chybou, o ktorej GitHub pošle mail.
-- Prekladá sa len text, ktorý ešte nie je v `cache/`. Limit znakov na jeden beh je v `config.yaml`.
+- Limit znakov na beh aj na mesiac (`config.yaml`, mesačne 450 000 – pod bezplatnou hranicou Google). Spotreba je v `cache/_usage.json` a v `report.json`.
+- Projekt s menším počtom položiek ako `min_items` sa nezverejní a beh skončí chybou (GitHub pošle mail).
 - Preklad sa dá opraviť ručne v `cache/<feed>.json`.

@@ -26,8 +26,7 @@ jobs:
 
       - name: Preklady
         env:
-          FEED_YCF_URL: ${{ secrets.FEED_YCF_URL }}
-          FEED_TOMANON_URL: ${{ secrets.FEED_TOMANON_URL }}
+          MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
         run: python -m feeds.translate
 
