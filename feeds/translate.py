@@ -4,7 +4,7 @@ Pre každý feed z config.yaml:
   1. cez Mergado API (token len na čítanie) načíta produkty projektu – český vstup aj výstup,
   2. hotové preklady z výstupu Mergada prevezme do cache (bez volania Googlu) – len pri poliach v `seed_fields`,
   3. preloží iba texty, ktoré v cache ešte nie sú (nové / zmenené), s limitom na beh aj na mesiac,
-  4. zapíše public/<feed>-preklady.csv (CODE + preložené polia) pre Mergado pravidlo „Import dátového súboru“.
+  4. zapíše public/<feed>-preklady.csv (id + preložené polia) pre Mergado pravidlo „Import dátového súboru“.
 
 Spustenie:  MERGADO_TOKEN=... GOOGLE_TRANSLATE_KEY=... python -m feeds.translate
 """
@@ -88,7 +88,10 @@ class Budget:
 
 
 def run_feed(name: str, cfg: dict, products: list[dict], translator, budget: Budget) -> dict:
-    fields, seed = cfg["translate_fields"], set(cfg.get("seed_fields", []))
+    fields = cfg["translate_fields"]
+    seed = cfg.get("seed_fields") or {}
+    if isinstance(seed, list):          # rovnaký názov poľa na vstupe aj výstupe
+        seed = {f: f for f in seed}
     if len(products) < cfg.get("min_items", 1):
         raise RuntimeError(f"{name}: len {len(products)} položiek (min {cfg['min_items']}) – výstup sa nezverejní")
 
@@ -98,8 +101,8 @@ def run_feed(name: str, cfg: dict, products: list[dict], translator, budget: Bud
     # 1) prevzatie hotových prekladov z výstupu Mergada (zadarmo)
     seeded = 0
     for p in products:
-        for f in seed:
-            src, dst = (p["input"].get(f) or "").strip(), (p["output"].get(f) or "").strip()
+        for f_in, f_out in seed.items():
+            src, dst = (p["input"].get(f_in) or "").strip(), (p["output"].get(f_out) or "").strip()
             if src and dst and h(src) not in cache:
                 cache[h(src)] = dst
                 seeded += 1
@@ -119,14 +122,14 @@ def run_feed(name: str, cfg: dict, products: list[dict], translator, budget: Bud
     if todo or seeded:
         cache_file.write_text(json.dumps(cache, ensure_ascii=False, indent=0, sort_keys=True), "utf-8")
 
-    # 3) CSV pre Mergado import, párovanie podľa CODE
+    # 3) CSV pre Mergado import, párovanie podľa id_field (CODE / ITEM_ID)
     OUT_DIR.mkdir(exist_ok=True)
-    rows = 0
+    rows, id_field = 0, cfg.get("id_field", "CODE")
     with open(OUT_DIR / f"{name}-preklady.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, delimiter=";")
-        w.writerow(["CODE", *fields])
+        w.writerow([id_field, *fields])
         for p in products:
-            code = (p["input"].get(cfg.get("id_field", "CODE")) or "").strip()
+            code = (p["input"].get(id_field) or "").strip()
             vals = [cache.get(h(t), "") if (t := (p["input"].get(f) or "").strip()) else "" for f in fields]
             if code and any(vals):
                 w.writerow([code, *vals])

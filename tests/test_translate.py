@@ -46,3 +46,15 @@ def test_month_limit(tmp_path, monkeypatch):
     b = t.Budget(1000, 1000, tmp_path / "_usage.json")
     r = t.run_feed("x", CFG, PRODUCTS, Fake(), b)
     assert r["translated_now"] == 0 and r["waiting"] == 2   # limit vyčerpaný -> nič sa neplatí
+
+
+def test_seed_map_and_id_field(tmp_path, monkeypatch):
+    setup(tmp_path, monkeypatch)
+    prods = [{"input": {"ITEM_ID": "15802", "PRODUCTNAME": "Motor", "DESCRIPTION": "Popis CZ"},
+              "output": {"NAME": "Motor SK", "DESCRIPTION": "<p>Popis SK</p>"}}]
+    cfg = {"translate_fields": ["PRODUCTNAME", "DESCRIPTION"], "id_field": "ITEM_ID",
+           "seed_fields": {"PRODUCTNAME": "NAME", "DESCRIPTION": "DESCRIPTION"}, "min_items": 1}
+    r = t.run_feed("tm", cfg, prods, Fake(), t.Budget(1000, 1000, tmp_path / "_usage.json"))
+    assert r["seeded"] == 2 and r["translated_now"] == 0
+    rows = (tmp_path / "out" / "tm-preklady.csv").read_text().splitlines()
+    assert rows == ["ITEM_ID;PRODUCTNAME;DESCRIPTION", "15802;Motor SK;<p>Popis SK</p>"]

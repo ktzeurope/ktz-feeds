@@ -25,7 +25,7 @@ feeds:
     # v Mergade pred prevodník formátov, takže PRODUCTNAME/DESCRIPTION sa ďalej spracujú ako doteraz
     id_field: ITEM_ID
     translate_fields: [PRODUCTNAME, DESCRIPTION]
-    # Translate je tu 2. pravidlo a ďalšie pravidlá popisy upravujú -> výstup Mergada sa nedá prevziať,
-    # prekladá sa postupne v rámci mesačného limitu
-    seed_fields: []
+    # prevzatie z výstupu: názov sa po preklade nemení; popis upravuje len pravidlo „formatovanie popisu
+    # na HTML“, ktoré je pri opakovanom použití bez zmeny (overené 13. 12. 2026)
+    seed_fields: {PRODUCTNAME: NAME, DESCRIPTION: DESCRIPTION}
     min_items: 1000
