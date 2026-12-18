@@ -1,0 +1,287 @@
+"""Acerbis Marketing Tool -> Shoptet XML (automatický import).
+
+Pre každú kategóriu z config.yaml (sekcia `acerbis`):
+  1. stiahne JSON z marketing.acerbis.it (secret ACERBIS_TOKEN),
+  2. preloží odseky popisov EN -> SK (Google, rovnaká cache a limity ako feeds.translate; cache/acerbis.json),
+  3. podľa exportu zo Shoptetu (secret SHOPTET_EXPORT_URL) zistí, ktoré produkty už existujú:
+       - farby už sú varianty jedného produktu  -> pošle sa s jeho GUID (aktualizácia),
+       - kód nie je nikde                        -> nový produkt (bez ceny = skrytý, kým sa nenacení),
+       - kód je ešte samostatný produkt (nemigrovaný) -> PRESKOČÍ sa (inak CODE_CONFLICT), je v reporte,
+  4. zapíše public/acerbis-<kategoria>.xml pre automatický import Shoptetu.
+
+Ceny, sklad ani viditeľnosť sa nikdy neposielajú (prázdna PRICE_VAT = cena sa nemení, nový produkt bez ceny).
+
+Spustenie:  ACERBIS_TOKEN=... SHOPTET_EXPORT_URL=... GOOGLE_TRANSLATE_KEY=... python -m feeds.acerbis
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+import urllib.parse
+import xml.etree.ElementTree as ET
+from collections import Counter, OrderedDict
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+import requests
+import yaml
+
+from feeds.translate import Budget, GoogleTranslate, h
+
+ROOT = Path(__file__).resolve().parent.parent
+CACHE_DIR = ROOT / "cache"
+OUT_DIR = ROOT / "public"
+BASE = "https://marketing.acerbis.it"
+PAGES = "https://ktzeurope.github.io/ktz-feeds"
+
+COLOR_SK = {
+    "black": "čierna", "black 2": "čierna 2", "red": "červená", "orange 016": "oranžová KTM",
+    "black/white": "čierna/biela", "blue": "modrá", "white": "biela", "orange 2": "oranžová 2",
+    "silver": "strieborná", "orange": "oranžová", "white/black": "biela/čierna",
+    "black/oran.": "čierna/oranžová", "green": "zelená", "white/blue": "biela/modrá",
+    "orange/black": "oranžová/čierna", "orange/white": "oranžová/biela", "black/green": "čierna/zelená",
+    "black/yell.": "čierna/žltá", "blue/white": "modrá/biela", "yellow": "žltá",
+}
+BRAND_NICE = {"GAS GAS": "Gas Gas", "HUSQVARNA": "Husqvarna", "KAWASAKI": "Kawasaki", "YAMAHA": "Yamaha",
+              "HONDA": "Honda", "SUZUKI": "Suzuki", "BETA": "Beta", "FANTIC": "Fantic", "SHERCO": "Sherco",
+              "TRIUMPH": "Triumph", "ROYAL ENFIELD": "Royal Enfield", "CFMOTO": "CFMoto", "BIMOTA": "Bimota",
+              "KTM": "KTM", "TM": "TM"}
+BRAND_PRIO = ["KTM", "HUSQVARNA", "GAS GAS", "HONDA", "YAMAHA", "KAWASAKI", "SUZUKI", "BETA", "FANTIC", "SHERCO"]
+WARN_START = ("Kryt pod motor Acerbis nemusí", "Súčasná montáž", "Nie je kompatibilný")
+
+
+def norm(t: str) -> str:
+    return re.sub(r"\s+", " ", re.sub("<[^>]+>", "", t or "").replace("&nbsp;", " ")).strip().lstrip("\ufeff")
+
+
+def paragraphs_en(desc: str) -> list[str]:
+    return [t for t in (norm(x) for x in re.split(r"</?(?:li|p|br|ul)[^>]*>", desc or "")) if t]
+
+
+def yr(years) -> str:
+    ys = sorted(int(y) for y in years)
+    return f"{ys[0]}" if ys[0] == ys[-1] else f"{ys[0]}–{ys[-1]}"
+
+
+def color_sk(c: dict) -> str:
+    en = c["ColorDescription_EN"].split(" - ", 1)[-1].strip().lower()
+    return COLOR_SK.get(en, en)
+
+
+# ---------------------------------------------------------------- vstupy
+def fetch_acerbis(category: int, token: str) -> dict[str, dict]:
+    r = requests.get(f"{BASE}/json/v22/motorsport/{category}/products",
+                     params={"format": "JSON", "token": token}, timeout=180)
+    r.raise_for_status()
+    prods: dict[str, dict] = {}
+    for c in r.json()["Categories"]:
+        for s in c.get("SubCategories", []):
+            for p in s.get("Products", []):
+                prods.setdefault(p["Code"], p)       # ten istý kód býva vo viacerých podkategóriách
+    return prods
+
+
+def shop_index(xml_bytes: bytes) -> dict[str, tuple[str, bool]]:
+    """kód -> (GUID produktu, je_variant). Zo Shoptet exportu productsComplete."""
+    idx: dict[str, tuple[str, bool]] = {}
+    for it in ET.fromstring(xml_bytes).iter("SHOPITEM"):
+        guid = (it.findtext("GUID") or "").strip()
+        code = (it.findtext("CODE") or "").strip()
+        if code:
+            idx[code] = (guid, False)
+        for v in it.iter("VARIANT"):
+            vc = (v.findtext("CODE") or "").strip()
+            if vc:
+                idx[vc] = (guid, True)
+    return idx
+
+
+def fetch_shop(url: str, manufacturer_id: int) -> dict[str, tuple[str, bool]]:
+    sep = "&" if "?" in url else "?"
+    r = requests.get(f"{url}{sep}manufacturerId={manufacturer_id}", timeout=300)
+    r.raise_for_status()
+    return shop_index(r.content)
+
+
+# ---------------------------------------------------------------- jeden produkt
+def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
+    apps = [(a["Brand"].strip(), m["Name"].strip(), m["Years"]) for a in p.get("Applications", []) for m in a["Models"]]
+    brands = sorted({b for b, _, _ in apps}, key=lambda b: BRAND_PRIO.index(b) if b in BRAND_PRIO else 99)
+    noun = cat["product_noun"]
+    if apps:
+        main = brands[0]
+        shown = list(dict.fromkeys(m for b, m, _ in apps if b == main))
+        txt = " / ".join(shown[:3]) + (" …" if len(shown) > 3 else "")
+        name = f"{noun} Acerbis {BRAND_NICE.get(main, main.title())} {txt} {yr([y for *_, ys in apps for y in ys])}"
+        others = [BRAND_NICE.get(b, b.title()) for b in brands[1:]]
+        if others:
+            name += " (aj " + ", ".join(others) + ")"
+    else:
+        name = f"{noun} Acerbis – {p['ProductName_EN'].title()} ({code})"
+
+    ps = [tr[h(x)] for x in paragraphs_en(p.get("Description_EN"))]
+    body = [x for x in ps if not x.endswith(":")]
+    warn = [x for x in body if x.startswith(WARN_START)]
+    feat = [x for x in body if x not in warn]
+    html = []
+    if feat:
+        html.append(f"<h2>{noun} Acerbis – vlastnosti</h2><ul>" + "".join(f"<li>{escape(x)}</li>" for x in feat) + "</ul>")
+    if apps:
+        rows = "".join(f"<tr><td>{escape(BRAND_NICE.get(b, b))}</td><td>{escape(m)}</td><td>{yr(y)}</td></tr>" for b, m, y in apps)
+        html.append("<h2>Kompatibilita</h2><table><thead><tr><th>Značka</th><th>Model</th><th>Roky</th></tr></thead>"
+                    f"<tbody>{rows}</tbody></table>")
+    if warn:
+        html.append("<h3>Upozornenie</h3><p>" + " ".join(escape(x) for x in warn) + "</p>")
+    att = [a for a in p.get("Attachments", []) if a.get("IsMountingInstruction")]
+    if att:
+        html.append(f'<p><a href="{BASE + urllib.parse.quote(att[0]["Url"])}" target="_blank" rel="noopener">Návod na montáž (PDF)</a></p>')
+    mat = norm(p.get("Materials_EN") or "").replace("•", " ").replace("Plastic", "plast").replace("Steel", "oceľ").replace("Aluminium", "hliník").strip()
+    if mat:
+        html.append(f"<p>Materiál: {escape(mat)}</p>")
+    html.append(f"<p>Kód výrobcu: {code}</p>")
+    fit = ", ".join(f"{BRAND_NICE.get(b, b)} {m} ({yr(y)})" for b, m, y in apps[:6]) + (" a ďalšie" if len(apps) > 6 else "")
+    short = f"{cat['short_intro']} Pasuje na: {fit}." if apps else cat["short_intro"]
+
+    params = OrderedDict([("Motocykel", list(dict.fromkeys(brands))),
+                          ("Model", list(dict.fromkeys(f"{b} {m}" for b, m, _ in apps))),
+                          ("Rok výroby", sorted({y for *_, ys in apps for y in ys}))])
+    imgs_all = sorted(p.get("Images", []), key=lambda i: (i["ColorCode"] != "090", i["ColorCode"], i.get("OrderNumber") or 0))
+    images = list(dict.fromkeys(i["ImageUrl"] for i in imgs_all if i.get("HiddenInWeb") != 1))
+    variants = []
+    for c in p.get("Colors", []):
+        first = next((i["ImageUrl"] for i in imgs_all if i["ColorCode"] == c["ColorCode"] and i.get("HiddenInWeb") != 1), None)
+        variants.append((f"{code}.{c['ColorCode']}", color_sk(c), first))
+    return dict(code=code, name=name, short=short, desc="".join(html), params=params, images=images, variants=variants,
+                apps_key=tuple(sorted((b, m) for b, m, _ in apps)), en_name=p.get("ProductName_EN", ""),
+                en_desc=(p.get("Description_EN") or "").lower())
+
+
+def disambiguate(items: list[dict]) -> None:
+    """Rovnaký názov pre 2 kódy (Acerbis má viac krytov na ten istý motocykel) -> doplniť rozlíšenie."""
+    dup = {n for n, c in Counter(i["name"] for i in items).items() if c > 1}
+    for it in items:
+        if it["name"] in dup:
+            en = it["en_name"].lower() + " " + it["en_desc"]
+            hint = ("MX verzia" if "mx version" in en else "s hliníkovou doskou" if "alumin" in en
+                    else "karbónový vzhľad" if "carbon look" in en else it["code"])
+            it["name"] += f" – {hint}"
+
+
+def to_xml(it: dict, guid: str | None, cat: dict) -> str:
+    x = ["<SHOPITEM>"]
+    if guid:
+        x.append(f"<GUID>{guid}</GUID>")
+    x.append(f"<NAME>{escape(it['name'])}</NAME>")
+    x.append(f"<SHORT_DESCRIPTION><![CDATA[{it['short']}]]></SHORT_DESCRIPTION>")
+    x.append(f"<DESCRIPTION><![CDATA[{it['desc']}]]></DESCRIPTION>")
+    x.append("<MANUFACTURER>ACERBIS</MANUFACTURER>")
+    # ">>" = Shoptet priradí len úrovne za ním -> produkt len v poslednej kategórii
+    x.append(f'<CATEGORIES><CATEGORY id="{cat["shoptet_category_id"]}">{escape(cat["category_text"])}</CATEGORY>'
+             f'<DEFAULT_CATEGORY id="{cat["shoptet_category_id"]}">{escape(cat["default_category"])}</DEFAULT_CATEGORY></CATEGORIES>')
+    x.append("<IMAGES>" + "".join(f"<IMAGE>{escape(u)}</IMAGE>" for u in it["images"]) + "</IMAGES>")
+    x.append("<INFORMATION_PARAMETERS>" + "".join(
+        f"<INFORMATION_PARAMETER><NAME>{escape(k)}</NAME>" + "".join(f"<VALUE>{escape(v)}</VALUE>" for v in vs) + "</INFORMATION_PARAMETER>"
+        for k, vs in it["params"].items() if vs) + "</INFORMATION_PARAMETERS>")
+    x.append(f"<AVAILABILITY_OUT_OF_STOCK>{escape(cat['availability'])}</AVAILABILITY_OUT_OF_STOCK><VARIANTS>")
+    for vcode, col, img in it["variants"]:
+        x.append(f"<VARIANT><CODE>{vcode}</CODE><PARAMETERS><PARAMETER><NAME>Farba</NAME><VALUE>{escape(col)}</VALUE>"
+                 "</PARAMETER></PARAMETERS><PRICE_VAT></PRICE_VAT>" + (f"<IMAGE_REF>{escape(img)}</IMAGE_REF>" if img else "") + "</VARIANT>")
+    x.append("</VARIANTS></SHOPITEM>")
+    return "".join(x)
+
+
+# ---------------------------------------------------------------- beh
+def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, translator, budget: Budget,
+                 cache: dict[str, str]) -> dict:
+    if len(prods) < cat.get("min_items", 1):
+        raise RuntimeError(f"{name}: z Acerbis prišlo len {len(prods)} produktov (min {cat['min_items']}) – výstup sa nezverejní")
+    # preklad chýbajúcich odsekov
+    missing = sorted({t for p in prods.values() for t in paragraphs_en(p.get("Description_EN"))})
+    missing = [t for t in missing if h(t) not in cache]
+    todo = [t for t in missing if translator and budget.take(len(t))]
+    if todo:
+        for src, dst in zip(todo, translator.translate(todo, "text")):
+            cache[h(src)] = dst
+
+    items, waiting, skipped, conflicts = [], [], [], []
+    for code, p in sorted(prods.items()):
+        if any(h(t) not in cache for t in paragraphs_en(p.get("Description_EN"))):
+            waiting.append(code)            # čaká na preklad (limit) – zatiaľ sa nepošle
+            continue
+        items.append(build_item(code, p, cache, cat))
+    disambiguate(items)
+
+    out, new, updated = [], 0, 0
+    for it in items:
+        hits = [shop[v[0]] for v in it["variants"] if v[0] in shop]
+        if any(not is_var for _, is_var in hits):
+            skipped.append(it["code"])          # farba je ešte samostatný produkt -> najprv migrácia
+            continue
+        guids = {g for g, _ in hits}
+        if len(guids) > 1:
+            conflicts.append(it["code"])        # farby rozdelené vo viacerých produktoch
+            continue
+        guid = guids.pop() if guids else None
+        new += guid is None
+        updated += guid is not None
+        out.append(to_xml(it, guid, cat))
+
+    OUT_DIR.mkdir(exist_ok=True)
+    (OUT_DIR / f"acerbis-{name}.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<SHOP>\n' + "\n".join(out) + "\n</SHOP>\n", "utf-8")
+    return {"feed": f"acerbis-{name}", "acerbis_products": len(prods), "in_feed": len(out), "updated": updated, "new": new,
+            "translated_now": len(todo), "chars_now": sum(map(len, todo)), "waiting_translation": waiting,
+            "skipped_not_migrated": skipped, "conflicts": conflicts}
+
+
+def keep_previous(name: str) -> bool:
+    """Pri chybe ponechá na GitHub Pages poslednú dobrú verziu feedu (inak by Shoptet dostal 404)."""
+    try:
+        r = requests.get(f"{PAGES}/acerbis-{name}.xml", timeout=60)
+        if r.ok and b"<SHOP>" in r.content:
+            OUT_DIR.mkdir(exist_ok=True)
+            (OUT_DIR / f"acerbis-{name}.xml").write_bytes(r.content)
+            return True
+    except requests.RequestException:
+        pass
+    return False
+
+
+def main() -> int:
+    conf = yaml.safe_load((ROOT / "config.yaml").read_text("utf-8"))
+    tcfg, acfg = conf["translation"], conf["acerbis"]
+    token, shop_url = os.environ.get("ACERBIS_TOKEN", ""), os.environ.get("SHOPTET_EXPORT_URL", "")
+    key = os.environ.get("GOOGLE_TRANSLATE_KEY", "")
+    if not token or not shop_url:
+        print("Acerbis: chýba secret ACERBIS_TOKEN alebo SHOPTET_EXPORT_URL – preskočené")
+        return 0
+    translator = GoogleTranslate(key, "EN", "SK") if key else None
+    CACHE_DIR.mkdir(exist_ok=True)
+    budget = Budget(tcfg["max_chars_per_run"], tcfg["max_chars_per_month"], CACHE_DIR / "_usage.json")
+    cache_file = CACHE_DIR / "acerbis.json"
+    cache = json.loads(cache_file.read_text("utf-8")) if cache_file.exists() else {}
+    shop = fetch_shop(shop_url, acfg["shoptet_manufacturer_id"])
+
+    report, failed = [], False
+    for name in sys.argv[1:] or list(acfg["categories"]):
+        cat = acfg["categories"][name]
+        try:
+            r = run_category(name, cat, fetch_acerbis(cat["acerbis_category"], token), shop, translator, budget, cache)
+            report.append(r)
+            if r["conflicts"]:
+                failed = True                   # upozornenie mailom z GitHubu
+        except Exception as e:
+            report.append({"feed": f"acerbis-{name}", "error": str(e), "kept_previous": keep_previous(name)})
+            failed = True
+    cache_file.write_text(json.dumps(cache, ensure_ascii=False, indent=0, sort_keys=True), "utf-8")
+    budget.save()
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    OUT_DIR.mkdir(exist_ok=True)
+    (OUT_DIR / "acerbis-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), "utf-8")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

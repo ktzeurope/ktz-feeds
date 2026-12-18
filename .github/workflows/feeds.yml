@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      preklady: ${{ steps.preklady.outcome }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,10 +27,21 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Preklady
+        id: preklady
+        continue-on-error: true
         env:
           MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
         run: python -m feeds.translate
+
+      - name: Acerbis -> Shoptet
+        id: acerbis
+        continue-on-error: true
+        env:
+          ACERBIS_TOKEN: ${{ secrets.ACERBIS_TOKEN }}
+          SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
+          GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
+        run: python -m feeds.acerbis
 
       - name: Uložiť cache prekladov
         if: always()
@@ -43,8 +56,17 @@ jobs:
         with:
           path: public
 
+      # chyba v ktoromkoľvek kroku -> beh skončí červeno a GitHub pošle mail
+      # (pri chybe Acerbisu sa preklady aj tak zverejnia; pri chybe prekladov sa nezverejní nič – ostane posledná dobrá verzia)
+      - name: Upozornenie na chybu
+        if: steps.preklady.outcome == 'failure' || steps.acerbis.outcome == 'failure'
+        run: |
+          echo "Preklady: ${{ steps.preklady.outcome }} | Acerbis: ${{ steps.acerbis.outcome }}"
+          exit 1
+
   deploy:
     needs: build
+    if: always() && needs.build.outputs.preklady == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

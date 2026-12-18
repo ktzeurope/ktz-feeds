@@ -19,3 +19,22 @@ Výstupy: `https://ktzeurope.github.io/ktz-feeds/ycf-preklady.csv`, `…/tomanon
 - Limit znakov na beh aj na mesiac (`config.yaml`, mesačne 450 000 – pod bezplatnou hranicou Google). Spotreba je v `cache/_usage.json` a v `report.json`.
 - Projekt s menším počtom položiek ako `min_items` sa nezverejní a beh skončí chybou (GitHub pošle mail).
 - Preklad sa dá opraviť ručne v `cache/<feed>.json`.
+
+## Acerbis → Shoptet (`feeds/acerbis.py`)
+Produkty Acerbis z Marketing Tool (marketing.acerbis.it) priamo do Shoptetu – bez Mergada.
+
+1. Stiahne JSON kategórie z Acerbis (napr. Skid Plates 10029), farby = varianty jedného produktu.
+2. Odseky popisov preloží EN → SK (Google, rovnaké limity; hotové preklady v `cache/acerbis.json`, dajú sa opraviť ručne).
+3. Podľa exportu zo Shoptetu zistí stav každého produktu:
+   - farby už sú varianty jedného produktu → pošle sa s jeho GUID (aktualizácia textov, fotiek, kompatibility, rokov),
+   - kód nie je nikde → nový produkt **bez ceny** (skrytý, kým sa nenacení),
+   - farba je ešte samostatný produkt → **preskočí sa** (inak CODE_CONFLICT), zoznam v `acerbis-report.json`.
+4. Výstup: `https://ktzeurope.github.io/ktz-feeds/acerbis-kryty.xml` → Shoptet → Automatické importy (1× denne,
+   „Nemeniť produkty a varianty, ktoré nie sú obsiahnuté v importovanom súbore“, URL podľa názvu **nemeniť**).
+
+Nikdy sa neposiela cena, sklad ani viditeľnosť – ceny a VOC cenníky sa robia ručne v Shoptete.
+Kategória s `>>` = produkt len v poslednej kategórii. Nová kategória Acerbis = nový blok v `config.yaml` → `acerbis.categories`.
+
+Secrets: `ACERBIS_TOKEN` (token z odkazu Export na marketing.acerbis.it), `SHOPTET_EXPORT_URL`
+(productsComplete export fullgas.shop **bez** `manufacturerId` – doplní sa sám). Bez nich sa krok preskočí.
+Upozornenia: chyba alebo konflikt → beh skončí červeno a GitHub pošle mail; pri chybe ostane zverejnená posledná dobrá verzia feedu.

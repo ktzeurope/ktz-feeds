@@ -31,3 +31,20 @@ feeds:
     # na HTML“, ktoré je pri opakovanom použití bez zmeny (overené 13. 12. 2026)
     seed_fields: {PRODUCTNAME: NAME, DESCRIPTION: DESCRIPTION}
     min_items: 1000
+
+# Acerbis Marketing Tool -> Shoptet automatický import (feeds/acerbis.py)
+# Secrets: ACERBIS_TOKEN (token z odkazov Export na marketing.acerbis.it),
+#          SHOPTET_EXPORT_URL (productsComplete export fullgas.shop bez filtra výrobcu)
+acerbis:
+  shoptet_manufacturer_id: 27      # ACERBIS v Shoptete
+  categories:
+    kryty:
+      acerbis_category: 10029      # Skid Plates
+      shoptet_category_id: 21091
+      # ">>" = produkt sa priradí len do poslednej kategórie (bez nadradených)
+      category_text: "Náhradné diely na motorku > Plasty a ochranné prvky na motorku >> Kryty pod motor na motorku"
+      default_category: "Náhradné diely na motorku > Plasty a ochranné prvky na motorku > Kryty pod motor na motorku"
+      product_noun: "Kryt pod motor"
+      short_intro: "Plastový kryt pod motor (skid plate) Acerbis."
+      availability: "Dostupnosť 5-7 dní"
+      min_items: 80                # menej z Acerbis = chyba, feed sa nezverejní

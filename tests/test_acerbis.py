@@ -1,0 +1,41 @@
+import feeds.acerbis as a
+
+P = {"Code": "0000001", "ProductName_EN": "SKID PLATE FOR HONDA",
+     "Description_EN": "<ul><li>Mounting kit included</li></ul>", "Materials_EN": "",
+     "Applications": [{"Brand": "HONDA", "Models": [{"Name": "CRF 300 L", "Years": ["2021", "2022"]}]}],
+     "Colors": [{"ColorCode": "090", "ColorDescription_EN": "090 - black"},
+                {"ColorCode": "110", "ColorDescription_EN": "110 - red"}],
+     "Images": [{"ColorCode": "090", "ImageUrl": "http://x/1.jpg", "HiddenInWeb": 0, "OrderNumber": 1}],
+     "Attachments": []}
+CAT = {"shoptet_category_id": 1, "category_text": "A > B >> C", "default_category": "A > B > C",
+       "product_noun": "Kryt pod motor", "short_intro": "Kryt.", "availability": "5-7 dní", "min_items": 1}
+
+
+class Fake:
+    def translate(self, texts, fmt="text"):
+        return ["Montážna sada je súčasťou balenia" for _ in texts]
+
+
+def run(tmp_path, monkeypatch, shop):
+    monkeypatch.setattr(a, "OUT_DIR", tmp_path)
+    b = a.Budget(1000, 1000, tmp_path / "_u.json")
+    r = a.run_category("t", CAT, {"0000001": P}, shop, Fake(), b, {})
+    return r, (tmp_path / "acerbis-t.xml").read_text("utf-8")
+
+
+def test_new_product_without_price(tmp_path, monkeypatch):
+    r, xml = run(tmp_path, monkeypatch, {})
+    assert r["new"] == 1 and "<GUID>" not in xml
+    assert "Kryt pod motor Acerbis Honda CRF 300 L 2021–2022" in xml
+    assert "<PRICE_VAT></PRICE_VAT>" in xml and "<STOCK>" not in xml
+    assert "<VALUE>HONDA CRF 300 L</VALUE>" in xml and "<VALUE>2021</VALUE>" in xml
+
+
+def test_existing_variants_get_guid(tmp_path, monkeypatch):
+    r, xml = run(tmp_path, monkeypatch, {"0000001.090": ("G1", True), "0000001.110": ("G1", True)})
+    assert r["updated"] == 1 and "<GUID>G1</GUID>" in xml
+
+
+def test_not_migrated_is_skipped(tmp_path, monkeypatch):
+    r, xml = run(tmp_path, monkeypatch, {"0000001.090": ("G1", True), "0000001.110": ("G2", False)})
+    assert r["skipped_not_migrated"] == ["0000001"] and r["in_feed"] == 0
