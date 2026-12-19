@@ -40,3 +40,15 @@ def test_existing_variants_get_guid(tmp_path, monkeypatch):
 def test_not_migrated_is_skipped(tmp_path, monkeypatch):
     r, xml = run(tmp_path, monkeypatch, {"0000001.090": ("G1", True), "0000001.110": ("G2", False)})
     assert r["skipped_not_migrated"] == ["0000001"] and r["in_feed"] == 0
+
+
+def test_hidden_images_used_only_as_fallback_for_variant():
+    p = dict(P, Images=[
+        {"ColorCode": "110", "ImageUrl": "http://x/red.jpg", "HiddenInWeb": 0, "OrderNumber": 1},
+        {"ColorCode": "110", "ImageUrl": "http://x/red-hidden.jpg", "HiddenInWeb": 1, "OrderNumber": 2},
+        {"ColorCode": "090", "ImageUrl": "http://x/black-a.jpg", "HiddenInWeb": 1, "OrderNumber": 1},
+        {"ColorCode": "090", "ImageUrl": "http://x/black-b.jpg", "HiddenInWeb": 1, "OrderNumber": 2}])
+    it = a.build_item("0000001", p, {a.h("Mounting kit included"): "Montážna sada"}, CAT)
+    assert dict((c, img) for c, _, img in it["variants"]) == {"0000001.090": "http://x/black-a.jpg",
+                                                             "0000001.110": "http://x/red.jpg"}
+    assert it["images"] == ["http://x/red.jpg", "http://x/black-a.jpg", "http://x/black-b.jpg"]

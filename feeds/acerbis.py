@@ -161,11 +161,16 @@ def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
                           ("Model", list(dict.fromkeys(f"{b} {m}" for b, m, _ in apps))),
                           ("Rok výroby", sorted({y for *_, ys in apps for y in ys}))])
     imgs_all = sorted(p.get("Images", []), key=lambda i: (i["ColorCode"] != "090", i["ColorCode"], i.get("OrderNumber") or 0))
-    images = list(dict.fromkeys(i["ImageUrl"] for i in imgs_all if i.get("HiddenInWeb") != 1))
+    visible = [i for i in imgs_all if i.get("HiddenInWeb") != 1]
+    images = list(dict.fromkeys(i["ImageUrl"] for i in visible))
     variants = []
     for c in p.get("Colors", []):
-        first = next((i["ImageUrl"] for i in imgs_all if i["ColorCode"] == c["ColorCode"] and i.get("HiddenInWeb") != 1), None)
-        variants.append((f"{code}.{c['ColorCode']}", color_sk(c), first))
+        cc = c["ColorCode"]
+        # Acerbis niektoré farby označí HiddenInWeb=1 (Marketing Tool ich aj tak ukazuje) -> bez nich by variant
+        # nemal fotku a Shoptet by namiesto dlaždíc zobrazil select. Skryté fotky len ako záloha pre danú farbu.
+        own = [i["ImageUrl"] for i in visible if i["ColorCode"] == cc] or [i["ImageUrl"] for i in imgs_all if i["ColorCode"] == cc]
+        images += [u for u in own if u not in images]
+        variants.append((f"{code}.{cc}", color_sk(c), own[0] if own else None))
     return dict(code=code, name=name, short=short, desc="".join(html), params=params, images=images, variants=variants,
                 apps_key=tuple(sorted((b, m) for b, m, _ in apps)), en_name=p.get("ProductName_EN", ""),
                 en_desc=(p.get("Description_EN") or "").lower())
