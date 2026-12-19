@@ -38,6 +38,12 @@ Keď Acerbis v danom behu nebeží, workflow prevezme posledný zverejnený `ace
 - Príčina: Acerbis má časť fotiek označenú `HiddenInWeb = 1` (Marketing Tool ich aj tak ukazuje). Feed ich zahadzoval → 34 zo 194 variantov bez fotky → select pri 29 produktoch (napr. Beta 0024291 čierna).
 - Oprava (commit `c4d6c04`): variant bez viditeľnej fotky dostane skrytú fotku **svojej** farby, tá sa pridá aj na koniec galérie. Fotku inej farby variant nikdy nedostane (zákazník by objednal zlú farbu).
 
+## Poradie a názvy farieb (19. 12. 2026)
+
+- **Poradie variantov na webe = poradie hodnôt parametra `Farba`** v Shoptete (Parametre variantov › Farba), nie poradie vo feede. `čierna` je presunutá na 1. miesto → kde produkt má čiernu, je prvá (platí pre všetky produkty v e-shope, nielen Acerbis).
+- Názvy použitých hodnôt sú zjednotené na **malé písmená** (`červená`, `čierna/oranžová`, `strieborná`…), skratka `KTM` ostáva veľkými (`oranžová KTM`). Feed (`COLOR_SK`) posiela tiež malými – Shoptet páruje hodnoty bez ohľadu na veľkosť písmen.
+- Nová farba → do `COLOR_SK` zapísať malými písmenami.
+
 ## Kontroly
 
 - **Report:** `https://ktzeurope.github.io/ktz-feeds/acerbis-report.json` – `in_feed`, `new`, `updated`, `waiting_translation` (čaká na limit prekladov), `skipped_not_migrated`, `conflicts` (farby rozdelené vo viacerých produktoch → beh skončí červeno a príde mail).
@@ -62,3 +68,4 @@ Keď Acerbis v danom behu nebeží, workflow prevezme posledný zverejnený `ace
   - Honda CRF450R: produkty s `-3` a `-4`.
 - Beta 0023920 čierna: Marketing Tool ju už neukazuje, v exporte je len so skrytými fotkami – možno ju Acerbis už nevyrába (neoverené).
 - Čas automatického importu v Shoptete – neoverený.
+- Parameter `Farba`: duplicitné významy `KTM oranžová` (1×) vs. `oranžová KTM` (12×), `šedá` vs. `sivá`; nefarebné hodnoty `Pravé`, `Ľavé`, `Farba 264–267` (po 1 produkte); 442 nepoužívaných hodnôt (tlačidlo „Zmazať nepoužívané hodnoty“).
