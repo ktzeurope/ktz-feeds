@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "17 */2 * * *"   # každé 2 hodiny
   workflow_dispatch:           # ručné spustenie z GitHubu
+  push:                        # po zmene kódu alebo config.yaml (napr. nová kategória Acerbis) hneď
+    branches: [main]
+    paths: ["config.yaml", "feeds/**", ".github/workflows/**"]
 
 permissions:
   contents: write
