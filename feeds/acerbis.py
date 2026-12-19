@@ -7,7 +7,7 @@ Pre každú kategóriu z config.yaml (sekcia `acerbis`):
        - farby už sú varianty jedného produktu  -> pošle sa s jeho GUID (aktualizácia),
        - kód nie je nikde                        -> nový produkt (bez ceny = skrytý, kým sa nenacení),
        - kód je ešte samostatný produkt (nemigrovaný) -> PRESKOČÍ sa (inak CODE_CONFLICT), je v reporte,
-  4. zapíše public/acerbis-<kategoria>.xml pre automatický import Shoptetu.
+  4. všetky kategórie zapíše do jedného public/acerbis.xml pre automatický import Shoptetu.
 
 Ceny, sklad ani viditeľnosť sa nikdy neposielajú (prázdna PRICE_VAT = cena sa nemení, nový produkt bez ceny).
 
@@ -35,6 +35,7 @@ CACHE_DIR = ROOT / "cache"
 OUT_DIR = ROOT / "public"
 BASE = "https://marketing.acerbis.it"
 PAGES = "https://ktzeurope.github.io/ktz-feeds"
+FEED_FILE = "acerbis.xml"          # jeden spoločný feed pre všetky kategórie Acerbis
 
 COLOR_SK = {
     "black": "čierna", "black 2": "čierna 2", "red": "červená", "orange 016": "oranžová KTM",
@@ -228,21 +229,24 @@ def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, trans
         updated += guid is not None
         out.append(to_xml(it, guid, cat))
 
-    OUT_DIR.mkdir(exist_ok=True)
-    (OUT_DIR / f"acerbis-{name}.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n<SHOP>\n' + "\n".join(out) + "\n</SHOP>\n", "utf-8")
-    return {"feed": f"acerbis-{name}", "acerbis_products": len(prods), "in_feed": len(out), "updated": updated, "new": new,
+    return {"category": name, "acerbis_products": len(prods), "in_feed": len(out), "updated": updated, "new": new,
             "translated_now": len(todo), "chars_now": sum(map(len, todo)), "waiting_translation": waiting,
-            "skipped_not_migrated": skipped, "conflicts": conflicts}
+            "skipped_not_migrated": skipped, "conflicts": conflicts, "_items": out}
 
 
-def keep_previous(name: str) -> bool:
-    """Pri chybe ponechá na GitHub Pages poslednú dobrú verziu feedu (inak by Shoptet dostal 404)."""
+def write_feed(items: list[str]) -> None:
+    OUT_DIR.mkdir(exist_ok=True)
+    (OUT_DIR / FEED_FILE).write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<SHOP>\n' + "\n".join(items) + "\n</SHOP>\n", "utf-8")
+
+
+def keep_previous() -> bool:
+    """Keď nevyšla žiadna kategória, ponechá na GitHub Pages poslednú dobrú verziu feedu (inak by Shoptet dostal 404)."""
     try:
-        r = requests.get(f"{PAGES}/acerbis-{name}.xml", timeout=60)
+        r = requests.get(f"{PAGES}/{FEED_FILE}", timeout=60)
         if r.ok and b"<SHOP>" in r.content:
             OUT_DIR.mkdir(exist_ok=True)
-            (OUT_DIR / f"acerbis-{name}.xml").write_bytes(r.content)
+            (OUT_DIR / FEED_FILE).write_bytes(r.content)
             return True
     except requests.RequestException:
         pass
@@ -264,17 +268,29 @@ def main() -> int:
     cache = json.loads(cache_file.read_text("utf-8")) if cache_file.exists() else {}
     shop = fetch_shop(shop_url, acfg["shoptet_manufacturer_id"])
 
-    report, failed = [], False
-    for name in sys.argv[1:] or list(acfg["categories"]):
+    report, failed, items, ok, seen = [], False, [], 0, set()
+    for name in list(acfg["categories"]):
         cat = acfg["categories"][name]
         try:
             r = run_category(name, cat, fetch_acerbis(cat["acerbis_category"], token), shop, translator, budget, cache)
+            for x in r.pop("_items"):            # ten istý kód v 2 kategóriách -> do feedu len raz
+                m = re.search(r"<CODE>([^<.]+)\.", x)
+                if m and m.group(1) in seen:
+                    continue
+                seen.add(m.group(1) if m else x)
+                items.append(x)
+            ok += 1
             report.append(r)
             if r["conflicts"]:
                 failed = True                   # upozornenie mailom z GitHubu
-        except Exception as e:
-            report.append({"feed": f"acerbis-{name}", "error": str(e), "kept_previous": keep_previous(name)})
+        except Exception as e:                  # zlá kategória: jej produkty sa v tomto behu len neaktualizujú
+            report.append({"category": name, "error": str(e)})
             failed = True
+    if ok:
+        write_feed(items)
+    else:
+        report.append({"kept_previous": keep_previous()})
+    report.append({"feed": FEED_FILE, "products": len(items)})
     cache_file.write_text(json.dumps(cache, ensure_ascii=False, indent=0, sort_keys=True), "utf-8")
     budget.save()
     print(json.dumps(report, ensure_ascii=False, indent=2))

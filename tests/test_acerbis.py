@@ -20,7 +20,8 @@ def run(tmp_path, monkeypatch, shop):
     monkeypatch.setattr(a, "OUT_DIR", tmp_path)
     b = a.Budget(1000, 1000, tmp_path / "_u.json")
     r = a.run_category("t", CAT, {"0000001": P}, shop, Fake(), b, {})
-    return r, (tmp_path / "acerbis-t.xml").read_text("utf-8")
+    a.write_feed(r.pop("_items"))
+    return r, (tmp_path / "acerbis.xml").read_text("utf-8")
 
 
 def test_new_product_without_price(tmp_path, monkeypatch):
