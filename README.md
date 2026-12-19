@@ -23,18 +23,20 @@ Výstupy: `https://ktzeurope.github.io/ktz-feeds/ycf-preklady.csv`, `…/tomanon
 ## Acerbis → Shoptet (`feeds/acerbis.py`)
 Produkty Acerbis z Marketing Tool (marketing.acerbis.it) priamo do Shoptetu – bez Mergada.
 
-1. Stiahne JSON kategórie z Acerbis (napr. Skid Plates 10029), farby = varianty jedného produktu.
+1. Stiahne JSON každej kategórie z `config.yaml` (napr. Skid Plates 10029), farby = varianty jedného produktu.
 2. Odseky popisov preloží EN → SK (Google, rovnaké limity; hotové preklady v `cache/acerbis.json`, dajú sa opraviť ručne).
 3. Podľa exportu zo Shoptetu zistí stav každého produktu:
    - farby už sú varianty jedného produktu → pošle sa s jeho GUID (aktualizácia textov, fotiek, kompatibility, rokov),
    - kód nie je nikde → nový produkt **bez ceny** (skrytý, kým sa nenacení),
    - farba je ešte samostatný produkt → **preskočí sa** (inak CODE_CONFLICT), zoznam v `acerbis-report.json`.
-4. Výstup: `https://ktzeurope.github.io/ktz-feeds/acerbis-kryty.xml` → Shoptet → Automatické importy (1× denne,
-   „Nemeniť produkty a varianty, ktoré nie sú obsiahnuté v importovanom súbore“, URL podľa názvu **nemeniť**).
+4. **Jeden spoločný výstup pre všetky kategórie:** `https://ktzeurope.github.io/ktz-feeds/acerbis.xml` → Shoptet → Automatické importy
+   (1× denne, „Nemeniť produkty a varianty, ktoré nie sú obsiahnuté v importovanom súbore“, URL podľa názvu **nemeniť**).
 
 Nikdy sa neposiela cena, sklad ani viditeľnosť – ceny a VOC cenníky sa robia ručne v Shoptete.
-Kategória s `>>` = produkt len v poslednej kategórii. Nová kategória Acerbis = nový blok v `config.yaml` → `acerbis.categories`.
+Kategória s `>>` = produkt len v poslednej kategórii. **Nová kategória Acerbis = nový blok v `config.yaml` → `acerbis.categories`**
+(pribudne do toho istého `acerbis.xml`). Pred zaradením kategórie, ktorá už v Shoptete existuje ako samostatné farby, treba
+jednorazovú migráciu na varianty (inak sa jej produkty preskočia).
 
 Secrets: `ACERBIS_TOKEN` (token z odkazu Export na marketing.acerbis.it), `SHOPTET_EXPORT_URL`
 (productsComplete export fullgas.shop **bez** `manufacturerId` – doplní sa sám). Bez nich sa krok preskočí.
-Upozornenia: chyba alebo konflikt → beh skončí červeno a GitHub pošle mail; pri chybe ostane zverejnená posledná dobrá verzia feedu.
+Upozornenia: chyba alebo konflikt → beh skončí červeno a GitHub pošle mail; keď nevyjde žiadna kategória, ostane zverejnená posledná dobrá verzia feedu.
