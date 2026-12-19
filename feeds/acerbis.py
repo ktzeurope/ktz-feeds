@@ -132,6 +132,11 @@ class CategoryMismatch(RuntimeError):
     pass
 
 
+def safe_err(e: Exception) -> str:
+    """Text chyby bez URL – report je verejný a URL obsahuje tajný hash exportu / token Acerbisu."""
+    return re.sub(r"https?://\S+", "<url>", str(e))
+
+
 def check_category(name: str, cat: dict, cats: dict[str, set[str]]) -> None:
     """Shoptet páruje kategóriu podľa NÁZVU. Keď názov vo feede nesedí so Shoptetom, import by založil
     duplicitnú kategóriu (19. 12. 2026) -> taká kategória sa do feedu nepošle a beh skončí chybou (mail)."""
@@ -322,7 +327,14 @@ def main() -> int:
     budget = Budget(tcfg["max_chars_per_run"], tcfg["max_chars_per_month"], CACHE_DIR / "_usage.json")
     cache_file = CACHE_DIR / "acerbis.json"
     cache = json.loads(cache_file.read_text("utf-8")) if cache_file.exists() else {}
-    shop, shop_cats = fetch_shop(shop_url, acfg["shoptet_manufacturer_id"])
+    try:
+        shop, shop_cats = fetch_shop(shop_url, acfg["shoptet_manufacturer_id"])
+    except Exception as e:                      # export Shoptetu nedostupný (napr. 403 pri častom sťahovaní)
+        report = [{"error": f"Shoptet export: {safe_err(e)}"}, {"kept_previous": keep_previous()}]
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        OUT_DIR.mkdir(exist_ok=True)
+        (OUT_DIR / "acerbis-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), "utf-8")
+        return 1
 
     report, failed, items, ok, seen, mismatch = [], False, [], 0, set(), False
     for name in list(acfg["categories"]):
@@ -342,10 +354,10 @@ def main() -> int:
             if r["conflicts"]:
                 failed = True                   # upozornenie mailom z GitHubu
         except CategoryMismatch as e:           # nesedí názov kategórie -> STOP pre túto kategóriu, mail
-            report.append({"category": name, "error": str(e), "category_mismatch": True})
+            report.append({"category": name, "error": safe_err(e), "category_mismatch": True})
             failed = mismatch = True
         except Exception as e:                  # zlá kategória: jej produkty sa v tomto behu len neaktualizujú
-            report.append({"category": name, "error": str(e)})
+            report.append({"category": name, "error": safe_err(e)})
             failed = True
     if ok or mismatch:
         # pri nesediacej kategórii sa NESMIE ponechať starý feed (mal by starý názov -> duplicitná kategória);
