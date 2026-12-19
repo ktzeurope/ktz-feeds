@@ -52,3 +52,25 @@ def test_hidden_images_used_only_as_fallback_for_variant():
     assert dict((c, img) for c, _, img in it["variants"]) == {"0000001.090": "http://x/black-a.jpg",
                                                              "0000001.110": "http://x/red.jpg"}
     assert it["images"] == ["http://x/red.jpg", "http://x/black-a.jpg", "http://x/black-b.jpg"]
+
+
+EXPORT = ('<SHOP><SHOPITEM><CODE>X</CODE><CATEGORIES><CATEGORY id="1">A &gt;&gt; B &gt;&gt; C</CATEGORY>'
+          '<DEFAULT_CATEGORY id="1">A &gt; B &gt; C</DEFAULT_CATEGORY></CATEGORIES></SHOPITEM></SHOP>').encode()
+
+
+def test_category_name_matches():
+    a.check_category("t", CAT, a.shop_category_paths(EXPORT))
+
+
+def test_category_renamed_in_shoptet_stops():
+    import pytest
+    renamed = EXPORT.replace(b"B &gt; C</DEFAULT", b"B &gt; C nove</DEFAULT")
+    with pytest.raises(a.CategoryMismatch):
+        a.check_category("t", CAT, a.shop_category_paths(renamed))
+
+
+def test_category_not_in_export_stops_unless_skipped():
+    import pytest
+    with pytest.raises(a.CategoryMismatch):
+        a.check_category("t", CAT, {})
+    a.check_category("t", {**CAT, "skip_category_check": True}, {})

@@ -3,11 +3,13 @@
 Pre každú kategóriu z config.yaml (sekcia `acerbis`):
   1. stiahne JSON z marketing.acerbis.it (token sa berie zo stránky kategórie, je viazaný na reláciu),
   2. preloží odseky popisov EN -> SK (Google, rovnaká cache a limity ako feeds.translate; cache/acerbis.json),
-  3. podľa exportu zo Shoptetu (secret SHOPTET_EXPORT_URL) zistí, ktoré produkty už existujú:
+  3. overí, že názov kategórie vo feede sedí s názvom v Shoptete (inak by import založil duplicitnú
+     kategóriu) – nesedí => kategória sa nepošle, beh skončí chybou a GitHub pošle mail,
+  4. podľa exportu zo Shoptetu (secret SHOPTET_EXPORT_URL) zistí, ktoré produkty už existujú:
        - farby už sú varianty jedného produktu  -> pošle sa s jeho GUID (aktualizácia),
        - kód nie je nikde                        -> nový produkt (bez ceny = skrytý, kým sa nenacení),
        - kód je ešte samostatný produkt (nemigrovaný) -> PRESKOČÍ sa (inak CODE_CONFLICT), je v reporte,
-  4. všetky kategórie zapíše do jedného public/acerbis.xml pre automatický import Shoptetu.
+  5. všetky kategórie zapíše do jedného public/acerbis.xml pre automatický import Shoptetu.
 
 Ceny, sklad ani viditeľnosť sa nikdy neposielajú (prázdna PRICE_VAT = cena sa nemení, nový produkt bez ceny).
 
@@ -111,11 +113,48 @@ def shop_index(xml_bytes: bytes) -> dict[str, tuple[str, bool]]:
     return idx
 
 
-def fetch_shop(url: str, manufacturer_id: int) -> dict[str, tuple[str, bool]]:
+def shop_category_paths(xml_bytes: bytes) -> dict[str, set[str]]:
+    """ID kategórie -> celé cesty názvov, ako ich Shoptet práve má (z DEFAULT_CATEGORY v exporte)."""
+    out: dict[str, set[str]] = {}
+    for el in ET.fromstring(xml_bytes).iter("DEFAULT_CATEGORY"):
+        cid = (el.get("id") or "").strip()
+        if cid and (el.text or "").strip():
+            out.setdefault(cid, set()).add(cat_path(el.text))
+    return out
+
+
+def cat_path(t: str) -> str:
+    """'A >> B > C' -> 'A > B > C' (bez ohľadu na medzery a >>)."""
+    return " > ".join(x.strip() for x in re.split(r">+", t or "") if x.strip())
+
+
+class CategoryMismatch(RuntimeError):
+    pass
+
+
+def check_category(name: str, cat: dict, cats: dict[str, set[str]]) -> None:
+    """Shoptet páruje kategóriu podľa NÁZVU. Keď názov vo feede nesedí so Shoptetom, import by založil
+    duplicitnú kategóriu (19. 12. 2026) -> taká kategória sa do feedu nepošle a beh skončí chybou (mail)."""
+    cid = str(cat["shoptet_category_id"])
+    want = cat_path(cat["default_category"])
+    if cat_path(cat["category_text"]) != want:
+        raise CategoryMismatch(f"{name}: category_text a default_category v config.yaml nemajú rovnakú cestu")
+    have = cats.get(cid)
+    if not have:
+        if cat.get("skip_category_check"):
+            return
+        raise CategoryMismatch(f"{name}: v exporte Shoptetu nie je produkt s predvolenou kategóriou {cid}, názov sa nedá overiť "
+                               "(nová kategória? -> jednorazovo skip_category_check: true)")
+    if want not in have:
+        raise CategoryMismatch(f"{name}: kategória {cid} sa v Shoptete volá '{' | '.join(sorted(have))}', "
+                               f"feed posiela '{want}' -> uprav category_text a default_category v config.yaml")
+
+
+def fetch_shop(url: str, manufacturer_id: int) -> tuple[dict[str, tuple[str, bool]], dict[str, set[str]]]:
     sep = "&" if "?" in url else "?"
     r = requests.get(f"{url}{sep}manufacturerId={manufacturer_id}", timeout=300)
     r.raise_for_status()
-    return shop_index(r.content)
+    return shop_index(r.content), shop_category_paths(r.content)
 
 
 # ---------------------------------------------------------------- jeden produkt
@@ -283,12 +322,13 @@ def main() -> int:
     budget = Budget(tcfg["max_chars_per_run"], tcfg["max_chars_per_month"], CACHE_DIR / "_usage.json")
     cache_file = CACHE_DIR / "acerbis.json"
     cache = json.loads(cache_file.read_text("utf-8")) if cache_file.exists() else {}
-    shop = fetch_shop(shop_url, acfg["shoptet_manufacturer_id"])
+    shop, shop_cats = fetch_shop(shop_url, acfg["shoptet_manufacturer_id"])
 
-    report, failed, items, ok, seen = [], False, [], 0, set()
+    report, failed, items, ok, seen, mismatch = [], False, [], 0, set(), False
     for name in list(acfg["categories"]):
         cat = acfg["categories"][name]
         try:
+            check_category(name, cat, shop_cats)
             r = run_category(name, cat, fetch_acerbis(cat["acerbis_category"], cat.get("acerbis_page", cat["acerbis_category"]), token),
                              shop, translator, budget, cache)
             for x in r.pop("_items"):            # ten istý kód v 2 kategóriách -> do feedu len raz
@@ -301,10 +341,15 @@ def main() -> int:
             report.append(r)
             if r["conflicts"]:
                 failed = True                   # upozornenie mailom z GitHubu
+        except CategoryMismatch as e:           # nesedí názov kategórie -> STOP pre túto kategóriu, mail
+            report.append({"category": name, "error": str(e), "category_mismatch": True})
+            failed = mismatch = True
         except Exception as e:                  # zlá kategória: jej produkty sa v tomto behu len neaktualizujú
             report.append({"category": name, "error": str(e)})
             failed = True
-    if ok:
+    if ok or mismatch:
+        # pri nesediacej kategórii sa NESMIE ponechať starý feed (mal by starý názov -> duplicitná kategória);
+        # zverejní sa feed len s overenými kategóriami (aj prázdny) -> Shoptet nič nezmení
         write_feed(items)
     else:
         report.append({"kept_previous": keep_previous()})
