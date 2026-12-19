@@ -2,8 +2,8 @@ name: Feedy KTZ
 
 on:
   schedule:
-    - cron: "17 */2 * * *"   # každé 2 hodiny
-  workflow_dispatch:           # ručné spustenie z GitHubu
+    - cron: "17 */2 * * *"   # každé 2 hodiny (preklady); Acerbis len v behu o 04:17 UTC (05:17 SK v zime)
+  workflow_dispatch:           # ručné spustenie z GitHubu (vrátane Acerbisu)
   push:                        # po zmene kódu alebo config.yaml (napr. nová kategória Acerbis) hneď
     branches: [main]
     paths: ["config.yaml", "feeds/**", ".github/workflows/**"]
@@ -37,14 +37,34 @@ jobs:
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
         run: python -m feeds.translate
 
+      # Acerbis stačí 1× denne: v plánovaných behoch len o 04:17 UTC (pri meškaní GitHubu do 05:59), pri ručnom spustení a po push vždy
+      - name: Acerbis – má bežať?
+        id: acerbis_when
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || case "$(date -u +%H)" in 04|05) true;; *) false;; esac; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Acerbis -> Shoptet
         id: acerbis
+        if: steps.acerbis_when.outputs.run == 'true'
         continue-on-error: true
         env:
           ACERBIS_TOKEN: ${{ secrets.ACERBIS_TOKEN }}
           SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
         run: python -m feeds.acerbis
+
+      # GitHub Pages sa nasadzuje celé -> keď Acerbis nebežal, prevziať jeho posledné zverejnené súbory (inak 404)
+      - name: Acerbis – ponechať poslednú verziu
+        if: steps.acerbis_when.outputs.run != 'true'
+        run: |
+          mkdir -p public
+          for f in acerbis.xml acerbis-report.json; do
+            curl -fsSL "https://ktzeurope.github.io/ktz-feeds/$f" -o "public/$f" || echo "Predošlý $f sa nepodarilo stiahnuť"
+          done
 
       - name: Uložiť cache prekladov
         if: always()
