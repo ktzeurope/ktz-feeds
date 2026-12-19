@@ -1,0 +1,64 @@
+# Acerbis → fullgas.shop – postup a poznámky
+
+Prvá kategória: **Kryty pod motor** (Acerbis Skid Plates 10029). Ďalšie kategórie Acerbis sa robia rovnako, postup je nižšie.
+Posledná aktualizácia: 19. 12. 2026
+
+## Ako to funguje
+
+```
+marketing.acerbis.it (JSON export kategórie)
+  → feeds/acerbis.py (GitHub Actions)
+  → https://ktzeurope.github.io/ktz-feeds/acerbis.xml (+ acerbis-report.json)
+  → Shoptet › Produkty › Automatické importy (1× denne)
+```
+
+- Jeden produkt Acerbis = jeden produkt v Shoptete, **farby = varianty** (parameter variantu `Farba`, kód variantu `KÓD.FARBA`, napr. `0024291.090`).
+- Feed posiela názov, popis (preložený EN → SK), kategóriu, fotky, parametre Motocykel / Model / Rok výroby a varianty s fotkou.
+- **Nikdy neposiela cenu, sklad ani viditeľnosť.** Nový produkt príde bez ceny a ostane skrytý, kým ho niekto nenacení. Ceny a cenníky VOC sa robia ručne.
+- Stav produktu sa zisťuje podľa exportu zo Shoptetu:
+  - farby sú už varianty jedného produktu → aktualizácia cez GUID,
+  - kód v Shoptete nie je → nový produkt,
+  - niektorá farba je ešte samostatný produkt → **preskočí sa** (je v `acerbis-report.json` → `skipped_not_migrated`), najprv treba ručná migrácia na varianty.
+
+## Kedy beží
+
+| Čo | Kedy |
+|---|---|
+| Acerbis feed | 1× denne o 04:17 UTC (05:17 SK v zime); pri meškaní GitHubu do 05:59 UTC |
+| Acerbis feed hneď | po každom push do `config.yaml`, `feeds/**`, `.github/workflows/**` a pri ručnom spustení (Actions › Feedy KTZ › Run workflow) |
+| Preklady pre Mergado (YCF, Tomanon) | každé 2 hodiny, ten istý workflow |
+| Import do Shoptetu | 1× denne, čas importu v Shoptete **neoverený** – mal by byť po 07:00 SK |
+
+Keď Acerbis v danom behu nebeží, workflow prevezme posledný zverejnený `acerbis.xml`, aby feed na Pages nezmizol.
+
+## Dlaždice vs. rozbaľovací zoznam variantov (vyriešené 19. 12. 2026)
+
+- Shoptet (Nastavenia › Produkty › Zobrazenie › Varianty tovaru = **jednoduchý náhľad**) ukáže varianty ako **dlaždice s fotkou len vtedy, keď má fotku každý variant**. Ak chýba čo i len jednému, ukáže **select**.
+- Nastavenie hodnôt parametra `Farba` (Nastavenia › Produkty › Parametre a príznaky › Parametre variantov › Farba, id=4) s tým **nesúvisí** – hodnoty nemajú obrázok ani farbu.
+- Príčina: Acerbis má časť fotiek označenú `HiddenInWeb = 1` (Marketing Tool ich aj tak ukazuje). Feed ich zahadzoval → 34 zo 194 variantov bez fotky → select pri 29 produktoch (napr. Beta 0024291 čierna).
+- Oprava (commit `c4d6c04`): variant bez viditeľnej fotky dostane skrytú fotku **svojej** farby, tá sa pridá aj na koniec galérie. Fotku inej farby variant nikdy nedostane (zákazník by objednal zlú farbu).
+
+## Kontroly
+
+- **Report:** `https://ktzeurope.github.io/ktz-feeds/acerbis-report.json` – `in_feed`, `new`, `updated`, `waiting_translation` (čaká na limit prekladov), `skipped_not_migrated`, `conflicts` (farby rozdelené vo viacerých produktoch → beh skončí červeno a príde mail).
+- **Varianty bez fotky vo feede:** spočítať `<VARIANT>` bez `<IMAGE_REF>` v `acerbis.xml` (po oprave má byť 0, ak Acerbis má aspoň skrytú fotku farby).
+- **Zobrazenie v e-shope:** na stránke kategórie prejsť produkty a pozrieť, či majú dlaždice (`.advanced-parameter`) alebo `select` vo formulári `#product-detail-form`.
+- **Zdroj Acerbis:** JSON `…/json/v22/motorsport/<kategória>/products?format=JSON&token=…` – pri produkte `Colors` (ColorCode) a `Images` (ColorCode, HiddenInWeb). Token je na stránke kategórie v odkaze Export a je viazaný na reláciu.
+
+## Nová kategória Acerbis – postup
+
+1. Na marketing.acerbis.it zistiť ID kategórie (napr. Skid Plates = 10029).
+2. V Shoptete zistiť ID cieľovej kategórie a jej celú cestu.
+3. Do `config.yaml` → `acerbis.categories` pridať blok podľa vzoru `kryty` (`acerbis_category`, `shoptet_category_id`, `category_text` s `>>` pred poslednou úrovňou, `default_category`, `product_noun`, `short_intro`, `availability`, `min_items`).
+4. Skontrolovať, či v Shoptete už nie sú farby tej kategórie ako **samostatné produkty** → tie treba najprv zlúčiť na varianty (inak sa preskočia).
+5. Skontrolovať `COLOR_SK` v `feeds/acerbis.py` – nová farba, ktorá tam nie je, príde do Shoptetu v angličtine.
+6. Push → workflow beží hneď → skontrolovať `acerbis-report.json` a počet variantov bez fotky.
+7. Po importe do Shoptetu skontrolovať zobrazenie (dlaždice), názvy a nové produkty bez ceny → nacenit.
+
+## Otvorené
+
+- **Duplicitné produkty** v Kryty pod motor (pravdepodobne staré produkty, ktoré sa nezlúčili):
+  - Beta RR 250/300 2T 2018–2019: URL bez prípony (select, skladom) a URL s `-3` (dlaždice),
+  - Honda CRF450R: produkty s `-3` a `-4`.
+- Beta 0023920 čierna: Marketing Tool ju už neukazuje, v exporte je len so skrytými fotkami – možno ju Acerbis už nevyrába (neoverené).
+- Čas automatického importu v Shoptete – neoverený.
