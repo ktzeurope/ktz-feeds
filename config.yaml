@@ -35,7 +35,8 @@ feeds:
 # Acerbis Marketing Tool -> Shoptet automatický import (feeds/acerbis.py)
 # Výstup: jeden spoločný https://ktzeurope.github.io/ktz-feeds/acerbis.xml pre všetky kategórie nižšie.
 # Secrets: ACERBIS_TOKEN (token z odkazov Export na marketing.acerbis.it),
-#          SHOPTET_EXPORT_URL (productsComplete export fullgas.shop bez filtra výrobcu)
+#          SHOPTET_EXPORT_URL (productsComplete export fullgas.shop – všetky produkty ACERBIS, BEZ filtra kategórie;
+#          export filtrovaný na kategóriu prestane fungovať (403), keď sa kategória zmení/zmaže – 19. 12. 2026)
 #
 # POZOR: Shoptet páruje kategóriu podľa NÁZVU (pole "Názov" v admine), nie podľa ID ani URL.
 # Keď sa kategória v Shoptete premenuje, treba najprv zmeniť category_text/default_category tu,
