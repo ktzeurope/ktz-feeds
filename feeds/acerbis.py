@@ -1,7 +1,7 @@
 """Acerbis Marketing Tool -> Shoptet XML (automatický import).
 
 Pre každú kategóriu z config.yaml (sekcia `acerbis`):
-  1. stiahne JSON z marketing.acerbis.it (secret ACERBIS_TOKEN),
+  1. stiahne JSON z marketing.acerbis.it (token sa berie zo stránky kategórie, je viazaný na reláciu),
   2. preloží odseky popisov EN -> SK (Google, rovnaká cache a limity ako feeds.translate; cache/acerbis.json),
   3. podľa exportu zo Shoptetu (secret SHOPTET_EXPORT_URL) zistí, ktoré produkty už existujú:
        - farby už sú varianty jedného produktu  -> pošle sa s jeho GUID (aktualizácia),
@@ -11,7 +11,7 @@ Pre každú kategóriu z config.yaml (sekcia `acerbis`):
 
 Ceny, sklad ani viditeľnosť sa nikdy neposielajú (prázdna PRICE_VAT = cena sa nemení, nový produkt bez ceny).
 
-Spustenie:  ACERBIS_TOKEN=... SHOPTET_EXPORT_URL=... GOOGLE_TRANSLATE_KEY=... python -m feeds.acerbis
+Spustenie:  SHOPTET_EXPORT_URL=... GOOGLE_TRANSLATE_KEY=... python -m feeds.acerbis
 """
 from __future__ import annotations
 
@@ -72,14 +72,26 @@ def color_sk(c: dict) -> str:
 
 
 # ---------------------------------------------------------------- vstupy
-def fetch_acerbis(category: int, token: str) -> dict[str, dict]:
-    r = requests.get(f"{BASE}/json/v22/motorsport/{category}/products",
-                     params={"format": "JSON", "token": token}, timeout=180)
+def fetch_acerbis(category: int, page: str, token: str = "") -> dict[str, dict]:
+    """Token v odkazoch Export je viazaný na reláciu (cookie) -> najprv otvoriť stránku kategórie,
+    z nej vziať aktuálny token a JSON stiahnuť v tej istej relácii. ACERBIS_TOKEN je len záloha."""
+    s = requests.Session()
+    s.headers["User-Agent"] = "Mozilla/5.0 (ktz-feeds)"
+    html = s.get(f"{BASE}/motorsport/{page}", timeout=120)
+    html.raise_for_status()
+    m = re.search(r"format=CSV(?:&amp;|&)token=([0-9a-f]{20,})", html.text)
+    tok = m.group(1) if m else token
+    if not tok:
+        raise RuntimeError(f"Acerbis: na stránke /motorsport/{page} sa nenašiel token exportu")
+    r = s.get(f"{BASE}/json/v22/motorsport/{category}/products", params={"format": "JSON", "token": tok}, timeout=180)
     r.raise_for_status()
+    j = r.json()
+    if "Categories" not in j:
+        raise RuntimeError(f"Acerbis odmietol export: {str(j)[:200]}")
     prods: dict[str, dict] = {}
-    for c in r.json()["Categories"]:
-        for s in c.get("SubCategories", []):
-            for p in s.get("Products", []):
+    for c in j["Categories"]:
+        for sc in c.get("SubCategories", []):
+            for p in sc.get("Products", []):
                 prods.setdefault(p["Code"], p)       # ten istý kód býva vo viacerých podkategóriách
     return prods
 
@@ -258,8 +270,8 @@ def main() -> int:
     tcfg, acfg = conf["translation"], conf["acerbis"]
     token, shop_url = os.environ.get("ACERBIS_TOKEN", ""), os.environ.get("SHOPTET_EXPORT_URL", "")
     key = os.environ.get("GOOGLE_TRANSLATE_KEY", "")
-    if not token or not shop_url:
-        print("Acerbis: chýba secret ACERBIS_TOKEN alebo SHOPTET_EXPORT_URL – preskočené")
+    if not shop_url:
+        print("Acerbis: chýba secret SHOPTET_EXPORT_URL – preskočené")
         return 0
     translator = GoogleTranslate(key, "EN", "SK") if key else None
     CACHE_DIR.mkdir(exist_ok=True)
@@ -272,7 +284,8 @@ def main() -> int:
     for name in list(acfg["categories"]):
         cat = acfg["categories"][name]
         try:
-            r = run_category(name, cat, fetch_acerbis(cat["acerbis_category"], token), shop, translator, budget, cache)
+            r = run_category(name, cat, fetch_acerbis(cat["acerbis_category"], cat.get("acerbis_page", cat["acerbis_category"]), token),
+                             shop, translator, budget, cache)
             for x in r.pop("_items"):            # ten istý kód v 2 kategóriách -> do feedu len raz
                 m = re.search(r"<CODE>([^<.]+)\.", x)
                 if m and m.group(1) in seen:
