@@ -33,6 +33,7 @@ feeds:
     min_items: 1000
 
 # Acerbis Marketing Tool -> Shoptet automatický import (feeds/acerbis.py)
+# Výstup: jeden spoločný https://ktzeurope.github.io/ktz-feeds/acerbis.xml pre všetky kategórie nižšie.
 # Secrets: ACERBIS_TOKEN (token z odkazov Export na marketing.acerbis.it),
 #          SHOPTET_EXPORT_URL (productsComplete export fullgas.shop bez filtra výrobcu)
 acerbis:
