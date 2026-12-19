@@ -44,6 +44,10 @@ feeds:
 # inak import vytvorí novú duplicitnú kategóriu (stalo sa 19. 12. 2026 -> kategória 27976).
 acerbis:
   shoptet_manufacturer_id: 27      # ACERBIS v Shoptete
+  std_price:
+    # štandardná cena = cena z www.acerbis.com (web_listing pri kategórii); dopĺňa sa LEN variantom, ktoré ju
+    # v Shoptete nemajú (existujúcu nikdy neprepisuje). Web sa číta max. raz za refresh_days, 1 stránka na kategóriu.
+    refresh_days: 7
   categories:
     kryty:
       acerbis_category: 10029      # Skid Plates
@@ -54,4 +58,5 @@ acerbis:
       product_noun: "Kryt pod motor"
       short_intro: "Plastový kryt pod motor (skid plate) Acerbis."
       availability: "Dostupnosť 5-7 dní"
+      web_listing: "row/motorsport/plastics/engine-protection/skid-plates"   # www.acerbis.com, zdroj štandardnej ceny
       min_items: 80                # menej z Acerbis = chyba, feed sa nezverejní

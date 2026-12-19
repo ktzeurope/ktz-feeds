@@ -9,9 +9,11 @@ Pre každú kategóriu z config.yaml (sekcia `acerbis`):
        - farby už sú varianty jedného produktu  -> pošle sa s jeho GUID (aktualizácia),
        - kód nie je nikde                        -> nový produkt (bez ceny = skrytý, kým sa nenacení),
        - kód je ešte samostatný produkt (nemigrovaný) -> PRESKOČÍ sa (inak CODE_CONFLICT), je v reporte,
-  5. všetky kategórie zapíše do jedného public/acerbis.xml pre automatický import Shoptetu.
+  5. štandardnú cenu (odporúčaná cena Acerbis z www.acerbis.com) doplní LEN variantom, ktoré ju v Shoptete
+     nemajú; web sa sťahuje max. raz za `std_price.refresh_days` (1 stránka zoznamu na kategóriu, cache/acerbis_prices.json),
+  6. všetky kategórie zapíše do jedného public/acerbis.xml pre automatický import Shoptetu.
 
-Ceny, sklad ani viditeľnosť sa nikdy neposielajú (prázdna PRICE_VAT = cena sa nemení, nový produkt bez ceny).
+Predajná cena, sklad ani viditeľnosť sa nikdy neposielajú (prázdna PRICE_VAT = cena sa nemení, nový produkt bez ceny).
 
 Spustenie:  SHOPTET_EXPORT_URL=... GOOGLE_TRANSLATE_KEY=... python -m feeds.acerbis
 """
@@ -24,11 +26,13 @@ import sys
 import urllib.parse
 import xml.etree.ElementTree as ET
 from collections import Counter, OrderedDict
+from datetime import date
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 import requests
 import yaml
+from bs4 import BeautifulSoup
 
 from feeds.translate import Budget, GoogleTranslate, h
 
@@ -36,6 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / "cache"
 OUT_DIR = ROOT / "public"
 BASE = "https://marketing.acerbis.it"
+WEB = "https://www.acerbis.com"     # verejný e-shop Acerbis – zdroj štandardnej (odporúčanej) ceny
 PAGES = "https://ktzeurope.github.io/ktz-feeds"
 FEED_FILE = "acerbis.xml"          # jeden spoločný feed pre všetky kategórie Acerbis
 
@@ -162,11 +167,74 @@ def check_category(name: str, cat: dict, cats: dict[str, set[str]]) -> None:
                                f"feed posiela '{want}' -> uprav category_text a default_category v config.yaml")
 
 
-def fetch_shop(url: str, manufacturer_id: int) -> tuple[dict[str, tuple[str, bool]], dict[str, set[str]]]:
+def shop_std_prices(xml_bytes: bytes) -> dict[str, float]:
+    """kód varianty -> štandardná cena v Shoptete (0 = nemá)."""
+    out: dict[str, float] = {}
+    for v in ET.fromstring(xml_bytes).iter("VARIANT"):
+        vc = (v.findtext("CODE") or "").strip()
+        if vc:
+            try:
+                out[vc] = float((v.findtext("STANDARD_PRICE") or "0").replace(",", "."))
+            except ValueError:
+                out[vc] = 0.0
+    return out
+
+
+def fetch_shop(url: str, manufacturer_id: int) -> tuple[dict[str, tuple[str, bool]], dict[str, set[str]], dict[str, float]]:
     sep = "&" if "?" in url else "?"
     r = requests.get(f"{url}{sep}manufacturerId={manufacturer_id}", timeout=300)
     r.raise_for_status()
-    return shop_index(r.content), shop_category_paths(r.content)
+    return shop_index(r.content), shop_category_paths(r.content), shop_std_prices(r.content)
+
+
+def parse_web_prices(html: str) -> dict[str, str]:
+    """Zoznam produktov z www.acerbis.com -> {'0027664.090': '149.95', '0027664': '149.95', ...}.
+    Cena je pri každej farbe (atribút product-price), plná cena bez zľavy."""
+    out: dict[str, str] = {}
+    for card in BeautifulSoup(html, "lxml").select("div.card-product"):
+        a = card.select_one("a.js-card-product[href]")
+        m = re.search(r"/(\d{7})$", a["href"]) if a else None
+        if not m:
+            continue
+        code = m.group(1)
+        for b in card.select("button.button-thumb-color"):
+            cm = re.search(r"color-([^./]+)\.svg", b.get("content-image", ""))
+            try:
+                price = f"{float(b.get('product-price') or 0):.2f}"
+            except ValueError:
+                continue
+            if float(price) <= 0:
+                continue
+            if cm:
+                out[f"{code}.{cm.group(1)}"] = price
+            out.setdefault(code, price)
+    return out
+
+
+def fetch_web_prices(path: str) -> dict[str, str]:
+    r = requests.get(f"{WEB}/{path.strip('/')}", timeout=120,
+                     headers={"User-Agent": "Mozilla/5.0 (ktz-feeds; fullgas.shop - Acerbis dealer)"})
+    r.raise_for_status()
+    prices = parse_web_prices(r.text)
+    if not prices:
+        raise RuntimeError("na stránke sa nenašli žiadne ceny (zmenil sa web Acerbis?)")
+    return prices
+
+
+def web_prices(name: str, cat: dict, store: dict, refresh_days: int, today: str) -> str | None:
+    """Obnoví ceny kategórie z webu, ak sú staršie ako refresh_days. Vráti text chyby alebo None."""
+    path = cat.get("web_listing")
+    if not path:
+        return None
+    last = store.setdefault("_checked", {}).get(name)
+    if last and (date.fromisoformat(today) - date.fromisoformat(last)).days < refresh_days:
+        return None
+    try:
+        store.setdefault("prices", {}).update(fetch_web_prices(path))
+        store["_checked"][name] = today
+        return None
+    except Exception as e:                      # web nedostupný -> použije sa posledná cache, skúsi sa zajtra
+        return safe_err(e)
 
 
 # ---------------------------------------------------------------- jeden produkt
@@ -241,7 +309,9 @@ def disambiguate(items: list[dict]) -> None:
             it["name"] += f" – {hint}"
 
 
-def to_xml(it: dict, guid: str | None, cat: dict) -> str:
+def to_xml(it: dict, guid: str | None, cat: dict, std: dict[str, str] | None = None) -> str:
+    """std: kód varianty -> štandardná cena, ktorá sa má doplniť (len varianty, ktoré ju v Shoptete nemajú)."""
+    std = std or {}
     x = ["<SHOPITEM>"]
     if guid:
         x.append(f"<GUID>{guid}</GUID>")
@@ -259,14 +329,17 @@ def to_xml(it: dict, guid: str | None, cat: dict) -> str:
     x.append(f"<AVAILABILITY_OUT_OF_STOCK>{escape(cat['availability'])}</AVAILABILITY_OUT_OF_STOCK><VARIANTS>")
     for vcode, col, img in it["variants"]:
         x.append(f"<VARIANT><CODE>{vcode}</CODE><PARAMETERS><PARAMETER><NAME>Farba</NAME><VALUE>{escape(col)}</VALUE>"
-                 "</PARAMETER></PARAMETERS><PRICE_VAT></PRICE_VAT>" + (f"<IMAGE_REF>{escape(img)}</IMAGE_REF>" if img else "") + "</VARIANT>")
+                 "</PARAMETER></PARAMETERS><PRICE_VAT></PRICE_VAT>"
+                 + (f"<STANDARD_PRICE>{std[vcode]}</STANDARD_PRICE>" if vcode in std else "")
+                 + (f"<IMAGE_REF>{escape(img)}</IMAGE_REF>" if img else "") + "</VARIANT>")
     x.append("</VARIANTS></SHOPITEM>")
     return "".join(x)
 
 
 # ---------------------------------------------------------------- beh
 def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, translator, budget: Budget,
-                 cache: dict[str, str]) -> dict:
+                 cache: dict[str, str], shop_std: dict[str, float] | None = None,
+                 prices: dict[str, str] | None = None) -> dict:
     if len(prods) < cat.get("min_items", 1):
         raise RuntimeError(f"{name}: z Acerbis prišlo len {len(prods)} produktov (min {cat['min_items']}) – výstup sa nezverejní")
     # preklad chýbajúcich odsekov
@@ -285,7 +358,7 @@ def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, trans
         items.append(build_item(code, p, cache, cat))
     disambiguate(items)
 
-    out, new, updated = [], 0, 0
+    out, new, updated, std_filled, std_missing = [], 0, 0, [], []
     for it in items:
         hits = [shop[v[0]] for v in it["variants"] if v[0] in shop]
         if any(not is_var for _, is_var in hits):
@@ -298,11 +371,21 @@ def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, trans
         guid = guids.pop() if guids else None
         new += guid is None
         updated += guid is not None
-        out.append(to_xml(it, guid, cat))
+        std = {}
+        for vcode, *_ in it["variants"]:     # štandardná cena len tam, kde v Shoptete chýba – existujúcu neprepisuje
+            price = (prices or {}).get(vcode) or (prices or {}).get(it["code"])
+            if price and not (shop_std or {}).get(vcode):
+                std[vcode] = price
+        std_filled.extend(std)
+        if any(not (shop_std or {}).get(v) and not (prices or {}).get(v) and not (prices or {}).get(it["code"])
+               for v, *_ in it["variants"]):
+            std_missing.append(it["code"])
+        out.append(to_xml(it, guid, cat, std))
 
     return {"category": name, "acerbis_products": len(prods), "in_feed": len(out), "updated": updated, "new": new,
             "translated_now": len(todo), "chars_now": sum(map(len, todo)), "waiting_translation": waiting,
-            "skipped_not_migrated": skipped, "conflicts": conflicts, "_items": out}
+            "skipped_not_migrated": skipped, "conflicts": conflicts,
+            "std_price_filled": std_filled, "std_price_unknown": std_missing, "_items": out}
 
 
 def write_feed(items: list[str]) -> None:
@@ -337,8 +420,11 @@ def main() -> int:
     budget = Budget(tcfg["max_chars_per_run"], tcfg["max_chars_per_month"], CACHE_DIR / "_usage.json")
     cache_file = CACHE_DIR / "acerbis.json"
     cache = json.loads(cache_file.read_text("utf-8")) if cache_file.exists() else {}
+    price_file = CACHE_DIR / "acerbis_prices.json"
+    store = json.loads(price_file.read_text("utf-8")) if price_file.exists() else {}
+    refresh_days = int(acfg.get("std_price", {}).get("refresh_days", 7))
     try:
-        shop, shop_cats = fetch_shop(shop_url, acfg["shoptet_manufacturer_id"])
+        shop, shop_cats, shop_std = fetch_shop(shop_url, acfg["shoptet_manufacturer_id"])
     except Exception as e:                      # export Shoptetu nedostupný (napr. 403 pri častom sťahovaní)
         report = [{"error": f"Shoptet export: {safe_err(e)}"}, {"kept_previous": keep_previous()}]
         print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -351,8 +437,11 @@ def main() -> int:
         cat = acfg["categories"][name]
         try:
             check_category(name, cat, shop_cats)
+            web_err = web_prices(name, cat, store, refresh_days, date.today().isoformat())
             r = run_category(name, cat, fetch_acerbis(cat["acerbis_category"], cat.get("acerbis_page", cat["acerbis_category"]), token),
-                             shop, translator, budget, cache)
+                             shop, translator, budget, cache, shop_std, store.get("prices", {}))
+            if web_err:
+                r["web_prices_error"] = web_err     # len upozornenie v reporte, feed sa zverejní s cenami z cache
             for x in r.pop("_items"):            # ten istý kód v 2 kategóriách -> do feedu len raz
                 m = re.search(r"<CODE>([^<.]+)\.", x)
                 if m and m.group(1) in seen:
@@ -377,6 +466,7 @@ def main() -> int:
         report.append({"kept_previous": keep_previous()})
     report.append({"feed": FEED_FILE, "products": len(items)})
     cache_file.write_text(json.dumps(cache, ensure_ascii=False, indent=0, sort_keys=True), "utf-8")
+    price_file.write_text(json.dumps(store, ensure_ascii=False, indent=0, sort_keys=True), "utf-8")
     budget.save()
     print(json.dumps(report, ensure_ascii=False, indent=2))
     OUT_DIR.mkdir(exist_ok=True)

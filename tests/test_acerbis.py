@@ -85,3 +85,38 @@ def test_black_combo_images_first(tmp_path, monkeypatch):
     it = a.build_item("0000001", p, {a.h(t): "x" for t in a.paragraphs_en(p["Description_EN"])}, CAT)
     assert it["images"][0] == "http://x/bo.jpg"
     assert it["variants"][0][1] == "čierna/oranžová"
+
+
+WEB = '''<div class="card card-product"><a class="js-card-product" href="/row/x/skid-plates/0000001">
+<span class="price-now">89,95 €</span></a><ul>
+<li><button class="btn button-thumb-color" content-image="https://x/colors/color-090.svg" product-price="89.9500"></button></li>
+<li><button class="btn button-thumb-color" content-image="https://x/colors/color-110.svg" product-price="99.9500"></button></li>
+</ul></div>'''
+
+
+def test_parse_web_prices_per_color():
+    p = a.parse_web_prices(WEB)
+    assert p == {"0000001.090": "89.95", "0000001": "89.95", "0000001.110": "99.95"}
+
+
+def test_std_price_only_where_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(a, "OUT_DIR", tmp_path)
+    b = a.Budget(1000, 1000, tmp_path / "_u.json")
+    shop = {"0000001.090": ("G1", True), "0000001.110": ("G1", True)}
+    r = a.run_category("t", CAT, {"0000001": P}, shop, Fake(), b, {},
+                       shop_std={"0000001.090": 79.95, "0000001.110": 0.0}, prices=a.parse_web_prices(WEB))
+    xml = "".join(r["_items"])
+    assert r["std_price_filled"] == ["0000001.110"]
+    assert "<STANDARD_PRICE>99.95</STANDARD_PRICE>" in xml and "79.95" not in xml and xml.count("<STANDARD_PRICE>") == 1
+
+
+def test_web_prices_refresh_weekly(monkeypatch):
+    calls = []
+    monkeypatch.setattr(a, "fetch_web_prices", lambda path: calls.append(path) or {"0000001": "89.95"})
+    store = {}
+    cat = {"web_listing": "row/x"}
+    assert a.web_prices("t", cat, store, 7, "2026-12-19") is None and len(calls) == 1
+    a.web_prices("t", cat, store, 7, "2026-12-23")
+    assert len(calls) == 1                          # menej ako 7 dní -> web sa nečíta
+    a.web_prices("t", cat, store, 7, "2026-12-26")
+    assert len(calls) == 2 and store["prices"]["0000001"] == "89.95"
