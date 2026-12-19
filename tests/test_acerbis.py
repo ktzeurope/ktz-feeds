@@ -51,7 +51,8 @@ def test_hidden_images_used_only_as_fallback_for_variant():
     it = a.build_item("0000001", p, {a.h("Mounting kit included"): "Montážna sada"}, CAT)
     assert dict((c, img) for c, _, img in it["variants"]) == {"0000001.090": "http://x/black-a.jpg",
                                                              "0000001.110": "http://x/red.jpg"}
-    assert it["images"] == ["http://x/red.jpg", "http://x/black-a.jpg", "http://x/black-b.jpg"]
+    # čierna vpredu aj so skrytými fotkami; skrytá fotka inej farby sa nepoužije
+    assert it["images"] == ["http://x/black-a.jpg", "http://x/black-b.jpg", "http://x/red.jpg"]
 
 
 EXPORT = ('<SHOP><SHOPITEM><CODE>X</CODE><CATEGORIES><CATEGORY id="1">A &gt;&gt; B &gt;&gt; C</CATEGORY>'

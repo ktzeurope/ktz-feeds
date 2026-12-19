@@ -215,8 +215,8 @@ def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
     imgs_all = sorted(p.get("Images", []), key=lambda i: (rank.get(i["ColorCode"], 0 if i["ColorCode"] == "090" else 3),
                                                           i["ColorCode"], i.get("OrderNumber") or 0))
     visible = [i for i in imgs_all if i.get("HiddenInWeb") != 1]
-    images = list(dict.fromkeys(i["ImageUrl"] for i in visible))   # viditeľné fotky, čierne vpredu (black_rank)
-    variants = []
+    images: list[str] = []          # fotky po farbách v poradí black_rank -> hlavná fotka je čierna, ak čierna existuje
+    variants = []                   # (aj keď ju má Acerbis na webe skrytú – rozhodnutie 19. 12. 2026)
     for c in sorted(p.get("Colors", []), key=lambda c: rank[c["ColorCode"]]):
         cc = c["ColorCode"]
         # Acerbis niektoré farby označí HiddenInWeb=1 (Marketing Tool ich aj tak ukazuje) -> bez nich by variant
@@ -224,6 +224,7 @@ def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
         own = [i["ImageUrl"] for i in visible if i["ColorCode"] == cc] or [i["ImageUrl"] for i in imgs_all if i["ColorCode"] == cc]
         images += [u for u in own if u not in images]
         variants.append((f"{code}.{cc}", color_sk(c), own[0] if own else None))
+    images += [u for u in dict.fromkeys(i["ImageUrl"] for i in visible) if u not in images]   # ostatné viditeľné fotky
     return dict(code=code, name=name, short=short, desc="".join(html), params=params, images=images, variants=variants,
                 apps_key=tuple(sorted((b, m) for b, m, _ in apps)), en_name=p.get("ProductName_EN", ""),
                 en_desc=(p.get("Description_EN") or "").lower())
