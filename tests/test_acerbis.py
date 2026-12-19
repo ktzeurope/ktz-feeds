@@ -74,3 +74,13 @@ def test_category_not_in_export_stops_unless_skipped():
     with pytest.raises(a.CategoryMismatch):
         a.check_category("t", CAT, {})
     a.check_category("t", {**CAT, "skip_category_check": True}, {})
+
+
+def test_black_combo_images_first(tmp_path, monkeypatch):
+    p = {**P, "Colors": [{"ColorCode": "010", "ColorDescription_EN": "010 - orange"},
+                         {"ColorCode": "313", "ColorDescription_EN": "313 - black/oran."}],
+         "Images": [{"ColorCode": "010", "ImageUrl": "http://x/or.jpg", "HiddenInWeb": 0, "OrderNumber": 1},
+                    {"ColorCode": "313", "ImageUrl": "http://x/bo.jpg", "HiddenInWeb": 0, "OrderNumber": 1}]}
+    it = a.build_item("0000001", p, {a.h(t): "x" for t in a.paragraphs_en(p["Description_EN"])}, CAT)
+    assert it["images"][0] == "http://x/bo.jpg"
+    assert it["variants"][0][1] == "čierna/oranžová"

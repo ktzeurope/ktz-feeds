@@ -73,6 +73,13 @@ def color_sk(c: dict) -> str:
     return COLOR_SK.get(en, en)
 
 
+def black_rank(code: str, name: str) -> int:
+    """Čierna vždy vpredu: 090 (čierna) -> farby začínajúce čiernou -> ostatné s čiernou -> zvyšok.
+    Rovnaké poradie má parameter Farba v Shoptete (určuje poradie dlaždíc); tu určuje poradie fotiek."""
+    n = name.lower()
+    return 0 if code == "090" or n == "čierna" else 1 if n.startswith("čiern") else 2 if "čiern" in n else 3
+
+
 # ---------------------------------------------------------------- vstupy
 def fetch_acerbis(category: int, page: str, token: str = "") -> dict[str, dict]:
     """Token v odkazoch Export je viazaný na reláciu (cookie) -> najprv otvoriť stránku kategórie,
@@ -204,11 +211,13 @@ def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
     params = OrderedDict([("Motocykel", list(dict.fromkeys(brands))),
                           ("Model", list(dict.fromkeys(f"{b} {m}" for b, m, _ in apps))),
                           ("Rok výroby", sorted({y for *_, ys in apps for y in ys}))])
-    imgs_all = sorted(p.get("Images", []), key=lambda i: (i["ColorCode"] != "090", i["ColorCode"], i.get("OrderNumber") or 0))
+    rank = {c["ColorCode"]: black_rank(c["ColorCode"], color_sk(c)) for c in p.get("Colors", [])}
+    imgs_all = sorted(p.get("Images", []), key=lambda i: (rank.get(i["ColorCode"], 0 if i["ColorCode"] == "090" else 3),
+                                                          i["ColorCode"], i.get("OrderNumber") or 0))
     visible = [i for i in imgs_all if i.get("HiddenInWeb") != 1]
-    images = list(dict.fromkeys(i["ImageUrl"] for i in visible))
+    images = list(dict.fromkeys(i["ImageUrl"] for i in visible))   # viditeľné fotky, čierne vpredu (black_rank)
     variants = []
-    for c in p.get("Colors", []):
+    for c in sorted(p.get("Colors", []), key=lambda c: rank[c["ColorCode"]]):
         cc = c["ColorCode"]
         # Acerbis niektoré farby označí HiddenInWeb=1 (Marketing Tool ich aj tak ukazuje) -> bez nich by variant
         # nemal fotku a Shoptet by namiesto dlaždíc zobrazil select. Skryté fotky len ako záloha pre danú farbu.
