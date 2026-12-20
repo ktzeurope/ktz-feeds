@@ -177,12 +177,30 @@ Každá ďalšia kategória Acerbis sa robí rovnako. Úpravy idú cez JS v kart
 7. Push → workflow beží hneď → skontrolovať `acerbis-report.json` a počet variantov bez fotky.
 8. Po importe do Shoptetu skontrolovať zobrazenie (dlaždice), názvy, ceny noviniek a dostupnosť (Momentálne nedostupné / 5-7 dní).
 
-### Rozpracované kategórie
+### Kategórie vo feede
 
-- **Kryty spojky a zapaľovania** (20. 12. 2026): Acerbis „Clutch / ignition cover protection“ (X-Power), 37 produktov na
-  acerbis.com, `web_listing` = `row/motorsport/plastics/engine-protection/clutch--ignition-cover-protection`;
-  Shoptet kategória id 21163 (URL /kryty-motora-na-motorku/), v nej 85 produktov, z toho 47 Acerbis = 28 kódov
-  (13 kódov rozdelených po farbách do 32 produktov). Stav: SEO návrh čaká na schválenie, potom zlúčenie + 301, potom feed.
+| config | Acerbis | Shoptet | stav |
+|---|---|---|---|
+| `kryty` | Skid Plates 10029 | Kryty pod motor na enduro a motokros (21091) | od 19. 12. 2026 |
+| `kryty_motora` | X-Power 10037 (www.acerbis.com: Clutch / ignition cover protection) | Kryty motora na enduro a motokros (21163, URL /kryty-motora-na-motorku/) | od 20. 12. 2026 |
+
+**Kryty motora (20. 12. 2026):** každý X-Power = sada krytu spojky aj zapaľovania (obe strany) → `product_noun` „Kryty motora“.
+Kategória premenovaná (predtým „Kryty spojky a zapaľovania na motorku“), nové title/meta/texty. „Veko“ do názvu nedávať –
+veko spojky je samotný diel motora (iná kategória). V kategórii sú aj produkty Polisport – tie feed nerieši.
+Zlúčenie: 63 farebných produktov → 32 produktov s variantmi, 39 starých `-OLD` (skryté, sklad 0), 39× 301 overené.
+Prvý beh feedu: 37 produktov (32 aktualizácia, 5 noviniek s cenou), 0 preskočených, 0 konfliktov.
+Kľúčové slová v Collabime: tag `kryty-motora`.
+
+### Poučenia zo zlúčenia (platí pre ďalšie kategórie)
+
+- Kódy oranžovej KTM majú tvar `KÓD.011.016` (Acerbis ColorCode `011.016`) – pri hľadaní produktov nefiltrovať len `\d{7}\.\d{3}`,
+  inak sa prehliadnu (stalo sa 20. 12.).
+- Hľadať aj skryté produkty (`detailOnly`, nie sú v zozname kategórie na webe) – brať z exportu Shoptetu, nie z webu.
+- Import podľa GUID **nepridá nový variant** k produktu, ktorý už má varianty – Shoptet ho založí ako NOVÝ produkt.
+  Do SHOPITEM treba dať aj jeden existujúci variant (CODE + Farba), podľa neho sa produkt spáruje.
+- SHOPITEM bez `NAME` pri nespárovanom produkte = chyba EMPTY_NAME.
+- 20. 12. omylom vzniklo 10 skrytých produktov bez kategórie s variantom `KÓD.011.016-CHYBA` (id 347971–347998) – zmazať spolu s `-OLD`.
+- Časté sťahovanie exportu Shoptetu (36 MB) vedie k 403 aj pre GitHub beh – počas migrácie sťahovať export čo najmenej.
 
 ## Otvorené
 
