@@ -74,3 +74,16 @@ acerbis:
       short_intro: "Plastová ochrana krytov spojky a zapaľovania Acerbis X-Power."
       web_listing: "row/motorsport/plastics/engine-protection/clutch--ignition-cover-protection"
       min_items: 30
+    nadrze:
+      acerbis_category: 28         # Tanks – v kategórii sú aj viečka, kohúty, montážne sady, aux nádrže, príslušenstvo
+      acerbis_page: "28-tanks"
+      # len nádrže (podkategórie podľa značky); nová značka u Acerbis = doplniť sem
+      acerbis_subcategories: [Honda, Husqvarna, Kawasaki, KTM, Suzuki, Yamaha, Gas Gas, Beta, Royal Enfield, Triumph]
+      shoptet_category_id: 22192   # URL /palivova-nadrz-na-motorku/ (premenované 20. 12. 2026)
+      category_text: "Náhradné diely na motorku > Nádrže na motorku >> Palivové nádrže na motorku"
+      default_category: "Náhradné diely na motorku > Nádrže na motorku > Palivové nádrže na motorku"
+      product_noun: "Palivová nádrž"
+      short_intro: "Plastová palivová nádrž Acerbis."
+      name_capacity: true          # objem z EN názvu do názvu produktu („– 12 l“)
+      web_listing: "row/motorsport/plastics/fuel-tanks/oversized-fuel-tanks"
+      min_items: 100
