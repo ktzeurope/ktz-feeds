@@ -9,7 +9,11 @@ on:
         description: "Čo spraviť navyše (feed beží vždy)"
         type: choice
         default: nic
-        options: [nic, tyzdenny-report, stvrtrocna-kontrola]
+        options: [nic, tyzdenny-report, stvrtrocna-kontrola, migracia-variantov]
+      kategorie:
+        description: "Len pre migracia-variantov: kategórie z config.yaml oddelené medzerou (prázdne = všetky)"
+        type: string
+        default: ""
   push:                        # po zmene kódu alebo config.yaml (napr. nová kategória Acerbis) hneď
     branches: [main]
     paths: ["config.yaml", "feeds/**", ".github/workflows/**"]
@@ -97,6 +101,15 @@ jobs:
           python -m feeds.acerbis_reports quarterly
           printf '\nCelý návrh: https://ktzeurope.github.io/ktz-feeds/acerbis-kontrola.json\n\ncc @ktzeurope\n' >> public/acerbis-kontrola.md
           gh issue create --title "Acerbis – štvrťročná kontrola $(date -u +%F)" --body-file public/acerbis-kontrola.md
+
+      - name: Acerbis – migrácia farieb na varianty (súbory pre ručný Automatický import)
+        continue-on-error: true
+        if: always() && inputs.akcia == 'migracia-variantov'
+        env:
+          SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
+          ACERBIS_TOKEN: ${{ secrets.ACERBIS_TOKEN }}
+          MIGRACIA_KATEGORIE: ${{ inputs.kategorie }}
+        run: python -m feeds.acerbis_migrate
 
       - name: Uložiť cache prekladov
         if: always()
