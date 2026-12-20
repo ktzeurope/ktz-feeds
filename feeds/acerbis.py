@@ -57,6 +57,10 @@ COLOR_SK = {
     "orange/black": "oranžová/čierna", "orange/white": "oranžová/biela", "black/green": "čierna/zelená",
     "black/yell.": "čierna/žltá", "blue/white": "modrá/biela", "yellow": "žltá",
     "yellow 2": "žltá 2",
+    # nádrže (kód farby s príponou .700 = verzia nádrže, napr. 090.700)
+    "black 700": "čierna", "natural 700": "priesvitná", "clear": "priesvitná", "blue 700": "modrá",
+    "red 700": "červená", "grey 700": "sivá", "white 700": "biela", "orange 700": "oranžová",
+    "yellow 700": "žltá", "blue 098": "modrá 2",
 }
 BRAND_NICE = {"GAS GAS": "Gas Gas", "HUSQVARNA": "Husqvarna", "KAWASAKI": "Kawasaki", "YAMAHA": "Yamaha",
               "HONDA": "Honda", "SUZUKI": "Suzuki", "BETA": "Beta", "FANTIC": "Fantic", "SHERCO": "Sherco",
@@ -79,6 +83,12 @@ def yr(years) -> str:
     return f"{ys[0]}" if ys[0] == ys[-1] else f"{ys[0]}–{ys[-1]}"
 
 
+def capacity(en_name: str) -> str:
+    """'FUEL TANK FOR KTM 12,5L' -> '12,5 l' (objem nádrže do názvu produktu)."""
+    ms = re.findall(r"(\d+(?:[.,]\d+)?)\s*LT?(?![A-Z0-9-])", en_name or "")   # posledný údaj (CRF 250 L-M 12,5L)
+    return f"{ms[-1].replace('.', ',')} l" if ms else ""
+
+
 def color_sk(c: dict) -> str:
     en = c["ColorDescription_EN"].split(" - ", 1)[-1].strip().lower()
     return COLOR_SK.get(en, en)
@@ -92,9 +102,11 @@ def black_rank(code: str, name: str) -> int:
 
 
 # ---------------------------------------------------------------- vstupy
-def fetch_acerbis(category: int, page: str, token: str = "") -> dict[str, dict]:
+def fetch_acerbis(category: int, page: str, token: str = "", subcats: list[str] | None = None) -> dict[str, dict]:
     """Token v odkazoch Export je viazaný na reláciu (cookie) -> najprv otvoriť stránku kategórie,
-    z nej vziať aktuálny token a JSON stiahnuť v tej istej relácii. ACERBIS_TOKEN je len záloha."""
+    z nej vziať aktuálny token a JSON stiahnuť v tej istej relácii. ACERBIS_TOKEN je len záloha.
+    subcats: len tieto podkategórie Acerbis (Description_EN) – napr. pri Tanks len nádrže podľa značiek,
+    bez viečok, kohútov a montážnych sád (tie patria do iných kategórií Shoptetu)."""
     s = requests.Session()
     s.headers["User-Agent"] = "Mozilla/5.0 (ktz-feeds)"
     html = s.get(f"{BASE}/motorsport/{page}", timeout=120)
@@ -111,6 +123,8 @@ def fetch_acerbis(category: int, page: str, token: str = "") -> dict[str, dict]:
     prods: dict[str, dict] = {}
     for c in j["Categories"]:
         for sc in c.get("SubCategories", []):
+            if subcats and (sc.get("Description_EN") or "").strip().lower() not in {x.lower() for x in subcats}:
+                continue
             for p in sc.get("Products", []):
                 prods.setdefault(p["Code"], p)       # ten istý kód býva vo viacerých podkategóriách
     return prods
@@ -204,7 +218,7 @@ def parse_web_prices(html: str) -> dict[str, str]:
             continue
         code = m.group(1)
         for b in card.select("button.button-thumb-color"):
-            cm = re.search(r"color-([^./]+)\.svg", b.get("content-image", ""))
+            cm = re.search(r"color-([^/]+?)\.svg", b.get("content-image", ""))   # aj 090.700 (nádrže)
             try:
                 price = f"{float(b.get('product-price') or 0):.2f}"
             except ValueError:
@@ -311,6 +325,9 @@ def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
         txt = " / ".join(shown[:3]) + (" …" if len(shown) > 3 else "")
         name = f"{noun} Acerbis {BRAND_NICE.get(main, main.title())} {txt} {yr([y for *_, ys in apps for y in ys])}"
         others = [BRAND_NICE.get(b, b.title()) for b in brands[1:]]
+        cap = capacity(p.get("ProductName_EN", "")) if cat.get("name_capacity") else ""
+        if cap:
+            name += f" – {cap}"
         if others:
             name += " (aj " + ", ".join(others) + ")"
     else:
@@ -568,7 +585,8 @@ def main() -> int:
         try:
             check_category(name, cat, shop_cats)
             web_err = web_prices(name, cat, store, refresh_days, today)
-            prods = fetch_acerbis(cat["acerbis_category"], cat.get("acerbis_page", cat["acerbis_category"]), token)
+            prods = fetch_acerbis(cat["acerbis_category"], cat.get("acerbis_page", cat["acerbis_category"]), token,
+                                  cat.get("acerbis_subcategories"))
             fetched[name] = {"prods": prods, "web_err": web_err}
         except CategoryMismatch as e:           # nesedí názov kategórie -> STOP pre túto kategóriu, mail
             report.append({"category": name, "error": safe_err(e), "category_mismatch": True})
