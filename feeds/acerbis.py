@@ -89,9 +89,32 @@ def capacity(en_name: str) -> str:
     return f"{ms[-1].replace('.', ',')} l" if ms else ""
 
 
+COLOR_WORDS = {   # preklad po slovách pre farby, ktoré nie sú v COLOR_SK (21. 12. 2026 – plasty, chrániče rúk, vodítka…)
+    "black": "čierna", "nero": "čierna", "white": "biela", "red": "červená", "rosso": "červená", "blue": "modrá",
+    "orange": "oranžová", "arancio": "oranžová", "yellow": "žltá", "yell": "žltá", "yell.": "žltá", "giallo": "žltá",
+    "green": "zelená", "verde": "zelená", "grey": "sivá", "silver": "strieborná", "silber": "strieborná",
+    "gold": "zlatá", "purple": "fialová", "pink": "ružová", "bordeaux": "bordová", "sand": "piesková",
+    "oran.": "oranžová", "clear": "priesvitná", "natural": "priesvitná", "fluo": "fluo", "flou": "fluo",
+    "metallic": "metalická", "matt": "matná", "light": "svetlo", "standard": "štandardná", "chameleon": "chameleón",
+}
+
+
 def color_sk(c: dict) -> str:
     en = c["ColorDescription_EN"].split(" - ", 1)[-1].strip().lower()
-    return COLOR_SK.get(en, en)
+    if en in COLOR_SK:
+        return COLOR_SK[en]
+    m = re.fullmatch(r"model year 0*(\d{1,2})", en)          # full kity: farby podľa ročníka (553.024 = 2024)
+    if m:
+        return f"farby {2000 + int(m.group(1))}"
+    m = re.fullmatch(r"replica 0*(\d+)", en)                 # replika starších farieb (553.098 = 1998)
+    if m:
+        n = int(m.group(1))
+        return f"replika {1900 + n}" if 90 <= n <= 99 else f"replika {n}"
+    parts = []
+    for part in re.split(r"\s*/+\s*", en):
+        words = [COLOR_WORDS.get(w, w) for w in part.split()]
+        parts.append(" ".join(words))
+    return "/".join(p for p in parts if p)
 
 
 def black_rank(code: str, name: str) -> int:

@@ -317,3 +317,18 @@ def test_web_prices_multiple_paths(monkeypatch):
     store = {}
     assert a.web_prices("x", {"web_listing": ["a", "b"]}, store, 1, "2026-12-21") is None
     assert seen == ["a", "b"] and store["prices"] == {"a": "1.00", "b": "1.00"}
+
+
+def test_color_sk_words_and_years():
+    from feeds.acerbis import color_sk
+    c = lambda d: color_sk({"ColorDescription_EN": d})
+    assert c("090 - Black") == "čierna"                    # COLOR_SK má prednosť
+    assert c("011.016 - Orange 016") == "oranžová KTM"
+    assert c("553.024 - model year 24") == "farby 2024"
+    assert c("553.009 - model year 009") == "farby 2009"
+    assert c("553.098 - replica 98") == "replika 1998"
+    assert c("553.304 - replica 304") == "replika 304"
+    assert c("313 - black/oran.") == "čierna/oranžová"
+    assert c("442 - orange fluo / black") == "oranžová fluo/čierna"
+    assert c("279 - yellow//black") == "žltá/čierna"
+    assert c("553 - standard") == "štandardná"
