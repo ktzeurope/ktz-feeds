@@ -1,18 +1,73 @@
 {
  "availability": {
+  "0000528.011.016": "Dostupnosť 5-7 dní",
+  "0000528.030": "Dostupnosť 5-7 dní",
+  "0000528.090": "Dostupnosť 5-7 dní",
+  "0000607.011.016": "Dostupnosť 5-7 dní",
+  "0000607.090": "Dostupnosť 5-7 dní",
+  "0001501.090": "Dostupnosť 5-7 dní",
+  "0002996.030": "Dostupnosť 5-7 dní",
+  "0002996.090": "Dostupnosť 5-7 dní",
+  "0006832.000": "Momentálne nedostupné",
+  "0006990.000": "Momentálne nedostupné",
+  "0008141.000": "Momentálne nedostupné",
+  "0008159.011.016": "Dostupnosť 5-7 dní",
+  "0008159.030": "Dostupnosť 5-7 dní",
+  "0008159.040": "Dostupnosť 5-7 dní",
+  "0009790.000": "Momentálne nedostupné",
+  "0010932.010": "Momentálne nedostupné",
+  "0010932.011.016": "Momentálne nedostupné",
+  "0010932.030": "Dostupnosť 5-7 dní",
+  "0010987.090": "Dostupnosť 5-7 dní",
+  "0013018.000": "Momentálne nedostupné",
+  "0013061.000": "Momentálne nedostupné",
+  "0013437.000": "Momentálne nedostupné",
   "0013539.090": "Momentálne nedostupné",
   "0013540.020": "Momentálne nedostupné",
   "0013650.090": "Momentálne nedostupné",
+  "0013741.000": "Momentálne nedostupné",
   "0013873.090": "Momentálne nedostupné",
   "0013922.020": "Momentálne nedostupné",
   "0013975.090": "Momentálne nedostupné",
   "0013976.090": "Momentálne nedostupné",
   "0013985.090": "Momentálne nedostupné",
   "0015936.010": "Momentálne nedostupné",
+  "0016300.090": "Momentálne nedostupné",
+  "0016300.120": "Momentálne nedostupné",
   "0016310.010": "Momentálne nedostupné",
+  "0016632.090": "Dostupnosť 5-7 dní",
+  "0016943.000": "Momentálne nedostupné",
+  "0017569.000": "Momentálne nedostupné",
+  "0017570.000": "Momentálne nedostupné",
+  "0017571.000": "Momentálne nedostupné",
+  "0017572.000": "Momentálne nedostupné",
+  "0017631.000": "Momentálne nedostupné",
+  "0017632.010": "Momentálne nedostupné",
+  "0017632.011": "Momentálne nedostupné",
+  "0017632.011.016": "Momentálne nedostupné",
+  "0017633.090": "Dostupnosť 5-7 dní",
+  "0017634.000": "Momentálne nedostupné",
+  "0017819.000": "Momentálne nedostupné",
+  "0017859.061": "Dostupnosť 5-7 dní",
   "0021932.090": "Momentálne nedostupné",
+  "0021937.090": "Dostupnosť 5-7 dní",
+  "0021937.553": "Dostupnosť 5-7 dní",
   "0022388.090": "Momentálne nedostupné",
+  "0022394.030": "Momentálne nedostupné",
+  "0022394.040": "Momentálne nedostupné",
+  "0022394.060": "Momentálne nedostupné",
+  "0022427.000": "Momentálne nedostupné",
+  "0022479.010": "Momentálne nedostupné",
+  "0022479.030": "Momentálne nedostupné",
+  "0022479.090": "Momentálne nedostupné",
+  "0022480.000": "Momentálne nedostupné",
+  "0023109.000": "Momentálne nedostupné",
   "0023290.110": "Momentálne nedostupné",
+  "0023386.000": "Momentálne nedostupné",
+  "0023417.000": "Momentálne nedostupné",
+  "0023596.030": "Momentálne nedostupné",
+  "0023596.040": "Momentálne nedostupné",
+  "0023596.070": "Momentálne nedostupné",
   "0023828.010": "Momentálne nedostupné",
   "0023828.030": "Momentálne nedostupné",
   "0023828.040": "Momentálne nedostupné",
@@ -22,13 +77,318 @@
   "0023828.130": "Momentálne nedostupné",
   "0023922.237": "Momentálne nedostupné",
   "0024291.090": "Momentálne nedostupné",
+  "0024361.090": "Dostupnosť 5-7 dní",
+  "0024421.060": "Momentálne nedostupné",
+  "0024421.090": "Momentálne nedostupné",
+  "0024421.110": "Momentálne nedostupné",
+  "0024513.000": "Momentálne nedostupné",
+  "0024543.000": "Momentálne nedostupné",
+  "0024578.000": "Momentálne nedostupné",
   "0024691.090": "Momentálne nedostupné",
+  "0024743.110.700": "Dostupnosť 5-7 dní",
+  "0024840.010": "Dostupnosť 5-7 dní",
+  "0024840.040": "Dostupnosť 5-7 dní",
+  "0024840.041": "Dostupnosť 5-7 dní",
+  "0024842.000": "Momentálne nedostupné",
+  "0024844.000": "Momentálne nedostupné",
+  "0024845.000": "Momentálne nedostupné",
+  "0024846.000": "Momentálne nedostupné",
+  "0024847.000": "Momentálne nedostupné",
+  "0024860.000": "Momentálne nedostupné",
+  "0024994.000": "Momentálne nedostupné",
+  "0025096.000": "Momentálne nedostupné",
+  "0025128.000": "Momentálne nedostupné",
+  "0025361.000": "Momentálne nedostupné",
+  "0025519.090": "Dostupnosť 5-7 dní",
+  "0025519.245": "Dostupnosť 5-7 dní",
+  "0025519.279": "Dostupnosť 5-7 dní",
+  "0025520.090": "Dostupnosť 5-7 dní",
+  "0025707.010": "Momentálne nedostupné",
+  "0025780.251": "Momentálne nedostupné",
+  "0025780.377": "Dostupnosť 5-7 dní",
+  "0025780.848": "Dostupnosť 5-7 dní",
+  "0025781.090": "Momentálne nedostupné",
+  "0025782.090": "Momentálne nedostupné",
+  "0025783.090": "Momentálne nedostupné",
+  "0025784.090": "Momentálne nedostupné",
+  "0025785.090": "Momentálne nedostupné",
+  "0025786.090": "Momentálne nedostupné",
+  "0025787.090": "Momentálne nedostupné",
+  "0025915.090": "Dostupnosť 5-7 dní",
+  "0025926.000": "Momentálne nedostupné",
+  "0025964.090": "Dostupnosť 5-7 dní",
+  "0026006.090": "Dostupnosť 5-7 dní",
+  "0026006.110": "Dostupnosť 5-7 dní",
+  "0026069.011.016": "Dostupnosť 5-7 dní",
+  "0026069.040": "Dostupnosť 5-7 dní",
+  "0026069.110": "Dostupnosť 5-7 dní",
+  "0026074.090": "Dostupnosť 5-7 dní",
+  "0026077.090.700": "Dostupnosť 5-7 dní",
+  "0026077.120.700": "Dostupnosť 5-7 dní",
+  "0026093.090.700": "Dostupnosť 5-7 dní",
+  "0026093.120.700": "Dostupnosť 5-7 dní",
+  "0026094.090.700": "Dostupnosť 5-7 dní",
+  "0026094.120.700": "Dostupnosť 5-7 dní",
+  "0026132.010": "Dostupnosť 5-7 dní",
+  "0026132.090": "Dostupnosť 5-7 dní",
+  "0026133.040": "Dostupnosť 5-7 dní",
+  "0026133.090": "Dostupnosť 5-7 dní",
+  "0026147.000": "Momentálne nedostupné",
+  "0026170.000": "Momentálne nedostupné",
+  "0026172.090.700": "Dostupnosť 5-7 dní",
+  "0026172.120.700": "Dostupnosť 5-7 dní",
+  "0026189.090": "Momentálne nedostupné",
+  "0026306.090.700": "Dostupnosť 5-7 dní",
+  "0026306.120.700": "Dostupnosť 5-7 dní",
+  "0026425.090": "Momentálne nedostupné",
+  "0026426.090": "Momentálne nedostupné",
+  "0026451.000": "Momentálne nedostupné",
+  "0026507.000": "Momentálne nedostupné",
+  "0026515.000": "Momentálne nedostupné",
+  "0026537.090.700": "Dostupnosť 5-7 dní",
+  "0026537.120.700": "Dostupnosť 5-7 dní",
+  "0026540.090.700": "Dostupnosť 5-7 dní",
+  "0026540.120.700": "Dostupnosť 5-7 dní",
+  "0026546.090": "Dostupnosť 5-7 dní",
+  "0026570.000": "Momentálne nedostupné",
+  "0026598.090": "Dostupnosť 5-7 dní",
+  "0026603.090.700": "Dostupnosť 5-7 dní",
+  "0026603.110.700": "Momentálne nedostupné",
+  "0026690.090": "Dostupnosť 5-7 dní",
+  "0026691.209": "Momentálne nedostupné",
+  "0026691.237": "Momentálne nedostupné",
+  "0026691.245": "Momentálne nedostupné",
+  "0026692.090": "Momentálne nedostupné",
+  "0026708.209": "Momentálne nedostupné",
+  "0026708.245": "Momentálne nedostupné",
+  "0026708.343": "Momentálne nedostupné",
+  "0026709.040": "Dostupnosť 5-7 dní",
+  "0026709.090": "Dostupnosť 5-7 dní",
+  "0026709.110": "Dostupnosť 5-7 dní",
+  "0026748.090.700": "Dostupnosť 5-7 dní",
+  "0026748.120.700": "Dostupnosť 5-7 dní",
+  "0026751.090.700": "Dostupnosť 5-7 dní",
+  "0026751.120.700": "Dostupnosť 5-7 dní",
+  "0026760.090": "Dostupnosť 5-7 dní",
+  "0026815.237": "Dostupnosť 5-7 dní",
+  "0026815.319": "Dostupnosť 5-7 dní",
+  "0026816.010": "Dostupnosť 5-7 dní",
+  "0026816.090": "Dostupnosť 5-7 dní",
+  "0026817.010": "Dostupnosť 5-7 dní",
+  "0026817.090": "Dostupnosť 5-7 dní",
+  "0026923.000": "Momentálne nedostupné",
+  "0026934.031": "Dostupnosť 5-7 dní",
+  "0026934.553.026": "Dostupnosť 5-7 dní",
+  "0026934.553.027": "Momentálne nedostupné",
+  "0026938.090.700": "Dostupnosť 5-7 dní",
+  "0026938.120.700": "Dostupnosť 5-7 dní",
+  "0026984.011.016": "Dostupnosť 5-7 dní",
+  "0026984.553": "Dostupnosť 5-7 dní",
+  "0026984.553.027": "Dostupnosť 5-7 dní",
+  "0026987.090": "Dostupnosť 5-7 dní",
+  "0026988.209": "Dostupnosť 5-7 dní",
+  "0026988.237": "Dostupnosť 5-7 dní",
+  "0026988.349": "Dostupnosť 5-7 dní",
+  "0026994.237": "Dostupnosť 5-7 dní",
+  "0026994.251": "Dostupnosť 5-7 dní",
+  "0027008.011.016": "Dostupnosť 5-7 dní",
+  "0027008.553": "Dostupnosť 5-7 dní",
+  "0027008.553.027": "Dostupnosť 5-7 dní",
+  "0027017.030": "Dostupnosť 5-7 dní",
+  "0027017.090": "Dostupnosť 5-7 dní",
+  "0027017.553": "Dostupnosť 5-7 dní",
+  "0027022.030": "Dostupnosť 5-7 dní",
+  "0027022.090": "Dostupnosť 5-7 dní",
+  "0027022.553": "Momentálne nedostupné",
+  "0027023.011.016": "Dostupnosť 5-7 dní",
+  "0027023.030": "Dostupnosť 5-7 dní",
+  "0027023.553": "Dostupnosť 5-7 dní",
+  "0027030.030": "Momentálne nedostupné",
+  "0027030.090": "Momentálne nedostupné",
+  "0027042.030": "Dostupnosť 5-7 dní",
+  "0027042.090": "Dostupnosť 5-7 dní",
+  "0027042.553": "Momentálne nedostupné",
+  "0027074.237": "Dostupnosť 5-7 dní",
+  "0027074.251": "Dostupnosť 5-7 dní",
+  "0027074.319": "Dostupnosť 5-7 dní",
+  "0027098.031": "Dostupnosť 5-7 dní",
+  "0027098.232": "Momentálne nedostupné",
+  "0027098.553.027": "Momentálne nedostupné",
+  "0027110.031": "Dostupnosť 5-7 dní",
+  "0027110.090": "Dostupnosť 5-7 dní",
+  "0027110.553.027": "Momentálne nedostupné",
+  "0027118.031": "Dostupnosť 5-7 dní",
+  "0027118.090": "Dostupnosť 5-7 dní",
+  "0027118.553.027": "Momentálne nedostupné",
+  "0027126.090": "Dostupnosť 5-7 dní",
+  "0027126.319": "Dostupnosť 5-7 dní",
+  "0027129.030": "Dostupnosť 5-7 dní",
+  "0027129.090": "Dostupnosť 5-7 dní",
+  "0027129.553": "Dostupnosť 5-7 dní",
+  "0027186.030": "Dostupnosť 5-7 dní",
+  "0027186.090": "Dostupnosť 5-7 dní",
+  "0027186.110": "Dostupnosť 5-7 dní",
+  "0027208.030": "Dostupnosť 5-7 dní",
+  "0027208.110": "Dostupnosť 5-7 dní",
+  "0027208.553": "Dostupnosť 5-7 dní",
+  "0027213.000": "Momentálne nedostupné",
+  "0027214.000": "Momentálne nedostupné",
+  "0027215.030": "Dostupnosť 5-7 dní",
+  "0027215.553": "Dostupnosť 5-7 dní",
+  "0027215.553.026": "Momentálne nedostupné",
+  "0027239.090.700": "Dostupnosť 5-7 dní",
+  "0027239.120.700": "Dostupnosť 5-7 dní",
+  "0027240.090.700": "Dostupnosť 5-7 dní",
+  "0027240.120.700": "Dostupnosť 5-7 dní",
+  "0027306.090.700": "Dostupnosť 5-7 dní",
+  "0027306.120.700": "Dostupnosť 5-7 dní",
+  "0027335.553": "Dostupnosť 5-7 dní",
+  "0027335.553.026": "Dostupnosť 5-7 dní",
+  "0027335.553.027": "Dostupnosť 5-7 dní",
+  "0027343.010": "Dostupnosť 5-7 dní",
+  "0027343.090": "Dostupnosť 5-7 dní",
+  "0027344.011.016": "Momentálne nedostupné",
+  "0027344.040": "Momentálne nedostupné",
+  "0027344.090": "Momentálne nedostupné",
+  "0027345.070": "Dostupnosť 5-7 dní",
+  "0027346.010": "Dostupnosť 5-7 dní",
+  "0027346.090": "Dostupnosť 5-7 dní",
+  "0027356.011.016": "Momentálne nedostupné",
+  "0027356.040": "Momentálne nedostupné",
+  "0027356.090": "Dostupnosť 5-7 dní",
+  "0027384.030": "Dostupnosť 5-7 dní",
+  "0027384.090": "Dostupnosť 5-7 dní",
+  "0027384.553": "Dostupnosť 5-7 dní",
+  "0027394.030": "Dostupnosť 5-7 dní",
+  "0027394.090": "Dostupnosť 5-7 dní",
+  "0027394.553": "Dostupnosť 5-7 dní",
+  "0027400.090": "Dostupnosť 5-7 dní",
+  "0027400.110": "Dostupnosť 5-7 dní",
+  "0027401.090": "Dostupnosť 5-7 dní",
+  "0027401.110": "Dostupnosť 5-7 dní",
+  "0027407.209": "Momentálne nedostupné",
+  "0027407.245": "Momentálne nedostupné",
+  "0027407.349": "Momentálne nedostupné",
+  "0027408.209": "Momentálne nedostupné",
+  "0027408.237": "Momentálne nedostupné",
+  "0027408.245": "Momentálne nedostupné",
+  "0027409.000": "Momentálne nedostupné",
+  "0027410.000": "Momentálne nedostupné",
+  "0027418.090.700": "Dostupnosť 5-7 dní",
+  "0027418.120.700": "Dostupnosť 5-7 dní",
+  "0027420.209": "Momentálne nedostupné",
+  "0027420.237": "Momentálne nedostupné",
+  "0027420.245": "Momentálne nedostupné",
+  "0027421.209": "Momentálne nedostupné",
+  "0027421.237": "Momentálne nedostupné",
+  "0027421.349": "Momentálne nedostupné",
+  "0027422.000": "Momentálne nedostupné",
+  "0027423.000": "Momentálne nedostupné",
+  "0027430.090": "Dostupnosť 5-7 dní",
   "0027434.090": "Dostupnosť 5-7 dní",
+  "0027450.011.016": "Dostupnosť 5-7 dní",
+  "0027450.030": "Dostupnosť 5-7 dní",
+  "0027450.553": "Dostupnosť 5-7 dní",
+  "0027453.031": "Dostupnosť 5-7 dní",
+  "0027453.553": "Dostupnosť 5-7 dní",
+  "0027453.553.027": "Dostupnosť 5-7 dní",
+  "0027458.090": "Momentálne nedostupné",
+  "0027459.090": "Momentálne nedostupné",
+  "0027460.209": "Momentálne nedostupné",
+  "0027460.237": "Momentálne nedostupné",
+  "0027460.245": "Momentálne nedostupné",
+  "0027461.209": "Momentálne nedostupné",
+  "0027461.237": "Momentálne nedostupné",
+  "0027461.315": "Momentálne nedostupné",
+  "0027462.000": "Momentálne nedostupné",
+  "0027546.030": "Dostupnosť 5-7 dní",
+  "0027546.040": "Dostupnosť 5-7 dní",
+  "0027546.553": "Dostupnosť 5-7 dní",
   "0027573.090": "Dostupnosť 5-7 dní",
+  "0027575.090": "Dostupnosť 5-7 dní",
+  "0027591.237": "Dostupnosť 5-7 dní",
+  "0027591.245": "Dostupnosť 5-7 dní",
+  "0027591.315": "Dostupnosť 5-7 dní",
+  "0027592.245": "Dostupnosť 5-7 dní",
+  "0027592.315": "Dostupnosť 5-7 dní",
+  "0027593.237": "Momentálne nedostupné",
+  "0027593.315": "Momentálne nedostupné",
+  "0027593.349": "Momentálne nedostupné",
+  "0027600.000": "Momentálne nedostupné",
+  "0027601.090.700": "Dostupnosť 5-7 dní",
+  "0027601.120.700": "Dostupnosť 5-7 dní",
   "0027606.040": "Dostupnosť 5-7 dní",
   "0027606.090": "Dostupnosť 5-7 dní",
+  "0027613.090.700": "Dostupnosť 5-7 dní",
+  "0027613.120.700": "Dostupnosť 5-7 dní",
+  "0027617.090": "Dostupnosť 5-7 dní",
+  "0027653.090": "Dostupnosť 5-7 dní",
+  "0027663.090": "Dostupnosť 5-7 dní",
+  "0027666.040": "Momentálne nedostupné",
+  "0027666.090": "Momentálne nedostupné",
+  "0027666.110": "Momentálne nedostupné",
+  "0027673.251": "Dostupnosť 5-7 dní",
+  "0027673.293": "Dostupnosť 5-7 dní",
+  "0027677.090": "Dostupnosť 5-7 dní",
+  "0027677.209": "Dostupnosť 5-7 dní",
+  "0027685.209": "Momentálne nedostupné",
+  "0027685.237": "Momentálne nedostupné",
+  "0027685.245": "Momentálne nedostupné",
+  "0027688.000": "Momentálne nedostupné",
+  "0027691.000": "Momentálne nedostupné",
+  "0027694.000": "Momentálne nedostupné",
+  "0027704.090": "Dostupnosť 5-7 dní",
+  "0027705.090": "Dostupnosť 5-7 dní",
+  "0027706.209": "Momentálne nedostupné",
+  "0027706.237": "Momentálne nedostupné",
+  "0027706.245": "Momentálne nedostupné",
+  "0027707.209": "Momentálne nedostupné",
+  "0027707.237": "Momentálne nedostupné",
+  "0027707.315": "Momentálne nedostupné",
+  "0027708.209": "Momentálne nedostupné",
+  "0027708.237": "Momentálne nedostupné",
+  "0027708.245": "Momentálne nedostupné",
+  "0027710.000": "Momentálne nedostupné",
+  "0027711.000": "Momentálne nedostupné",
+  "0027712.000": "Momentálne nedostupné",
+  "0027714.090": "Momentálne nedostupné",
+  "0027748.315": "Dostupnosť 5-7 dní",
+  "0027750.070.700": "Momentálne nedostupné",
+  "0027750.090.700": "Dostupnosť 5-7 dní",
+  "0027750.120.700": "Dostupnosť 5-7 dní",
+  "0027768.090": "Dostupnosť 5-7 dní",
+  "0027768.293": "Dostupnosť 5-7 dní",
   "0027770.090": "Dostupnosť 5-7 dní",
-  "0027771.090": "Dostupnosť 5-7 dní"
+  "0027771.090": "Dostupnosť 5-7 dní",
+  "0027772.090.700": "Dostupnosť 5-7 dní",
+  "0027772.120.700": "Momentálne nedostupné",
+  "0027803.209": "Momentálne nedostupné",
+  "0027803.237": "Momentálne nedostupné",
+  "0027803.245": "Momentálne nedostupné",
+  "0027804.000": "Momentálne nedostupné",
+  "0027822.090": "Dostupnosť 5-7 dní",
+  "0028083.000": "Momentálne nedostupné",
+  "0028291.090": "Dostupnosť 5-7 dní",
+  "0028292.209": "Momentálne nedostupné",
+  "0028292.237": "Momentálne nedostupné",
+  "0028292.245": "Momentálne nedostupné",
+  "0028293.000": "Momentálne nedostupné",
+  "0028307.030": "Dostupnosť 5-7 dní",
+  "0028307.090": "Dostupnosť 5-7 dní",
+  "0028307.553": "Dostupnosť 5-7 dní",
+  "0028339.000": "Momentálne nedostupné",
+  "0028347.030": "Dostupnosť 5-7 dní",
+  "0028347.090": "Dostupnosť 5-7 dní",
+  "0028347.553": "Momentálne nedostupné",
+  "0028382.090": "Dostupnosť 5-7 dní",
+  "0028453.030": "Momentálne nedostupné",
+  "0028453.090": "Momentálne nedostupné",
+  "0028453.110": "Momentálne nedostupné",
+  "0028486.000": "Momentálne nedostupné",
+  "0028487.000": "Momentálne nedostupné",
+  "0028491.030": "Momentálne nedostupné",
+  "0028491.040": "Momentálne nedostupné",
+  "0028491.553.026": "Momentálne nedostupné"
  },
  "log": [
   {
@@ -175,9 +535,1845 @@
    "code": "0027771.090",
    "date": "2026-12-20",
    "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0016300.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0016300.120",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024743.110.700",
+   "date": "2026-12-20",
+   "event": "nová farba (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026077.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026077.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026093.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026093.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026094.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026094.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026172.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026172.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026306.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026306.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026537.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026537.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026540.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026540.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026603.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026603.110.700",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026748.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026748.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026751.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026751.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026938.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026938.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027239.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027239.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027240.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027240.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027306.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027306.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027418.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027418.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027601.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027601.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027613.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027613.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027750.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027750.070.700",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027750.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027772.090.700",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027772.120.700",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0021937.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0021937.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0023596.030",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0023596.040",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0023596.070",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026934.031",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026934.553.026",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026934.553.027",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026984.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026984.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026984.553.027",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027008.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027008.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027008.553.027",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027017.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027017.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027017.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027022.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027022.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027022.553",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027023.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027023.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027023.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027042.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027042.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027042.553",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027098.031",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027098.232",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027098.553.027",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027110.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027110.031",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027110.553.027",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027118.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027118.031",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027118.553.027",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027129.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027129.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027129.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027186.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027186.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027186.110",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027208.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027208.110",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027208.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027215.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027215.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027215.553.026",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027335.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027335.553.026",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027335.553.027",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027384.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027384.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027384.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027394.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027394.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027394.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027450.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027450.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027450.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027453.031",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027453.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027453.553.027",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027546.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027546.040",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027546.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0028307.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0028307.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0028307.553",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0028347.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0028347.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0028347.553",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028453.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028453.030",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028453.110",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028491.030",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028491.040",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028491.553.026",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024421.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024421.060",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024421.110",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024840.010",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0024840.040",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0024840.041",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0025964.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027666.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027666.040",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027666.110",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026006.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026006.110",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027345.070",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0025361.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026570.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026923.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028083.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025707.010",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026069.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026069.040",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026069.110",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026074.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026132.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026132.010",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026133.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026133.040",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026546.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026598.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026690.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026760.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026816.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026816.010",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026817.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026817.010",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027343.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027343.010",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027344.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027344.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027344.040",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027346.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027346.010",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027400.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027400.110",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027401.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027401.110",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027430.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027575.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027617.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027653.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027663.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027704.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027705.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027822.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0028291.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0028382.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026815.237",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026815.319",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026988.209",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026988.237",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026988.349",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026994.237",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026994.251",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027074.237",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027074.251",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027074.319",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027126.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027126.319",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027673.251",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027673.293",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027677.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027677.209",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027768.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027768.293",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0000528.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0000528.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0000528.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0000607.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0000607.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0001501.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0002996.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0002996.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0006832.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0006990.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0008141.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0008159.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0008159.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0008159.040",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0009790.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0010932.010",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0010932.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0010932.030",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0010987.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0013018.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0013061.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0013437.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0013741.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0016632.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0016943.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0017569.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0017570.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0017571.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0017572.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0017631.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0017632.010",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0017632.011",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0017632.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0017633.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0017634.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0017819.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0017859.061",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0022394.030",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0022394.040",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0022394.060",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0022427.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0022479.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0022479.010",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0022479.030",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0022480.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0023109.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0023386.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0023417.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024361.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0024513.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024543.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024578.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024842.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024844.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024845.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024846.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024847.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024860.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0024994.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025096.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025128.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025519.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0025519.245",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0025519.279",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0025520.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0025780.251",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025780.377",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0025780.848",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0025781.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025782.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025783.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025784.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025785.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025786.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025787.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0025915.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0025926.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026147.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026170.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026189.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026425.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026426.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026451.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026507.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026515.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026691.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026691.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026691.245",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026692.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026708.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026708.245",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026708.343",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0026709.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026709.040",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026709.110",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0026987.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027030.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027030.030",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027213.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027214.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027356.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027356.011.016",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027356.040",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027407.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027407.245",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027407.349",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027408.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027408.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027408.245",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027409.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027410.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027420.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027420.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027420.245",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027421.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027421.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027421.349",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027422.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027423.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027458.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027459.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027460.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027460.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027460.245",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027461.315",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027461.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027461.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027462.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027591.315",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027591.237",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027591.245",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027592.315",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027592.245",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027593.315",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027593.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027593.349",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027600.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027685.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027685.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027685.245",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027688.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027691.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027694.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027706.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027706.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027706.245",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027707.315",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027707.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027707.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027708.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027708.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027708.245",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027710.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027711.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027712.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027714.090",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027748.315",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027803.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027803.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027803.245",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0027804.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028292.209",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028292.237",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028292.245",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028293.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028339.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028486.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
+  },
+  {
+   "code": "0028487.000",
+   "date": "2026-12-20",
+   "event": "nový produkt"
   }
  ],
  "watch": {
+  "0006832.000": {
+   "product": "0006832",
+   "since": "2026-12-20"
+  },
+  "0006990.000": {
+   "product": "0006990",
+   "since": "2026-12-20"
+  },
+  "0008141.000": {
+   "product": "0008141",
+   "since": "2026-12-20"
+  },
+  "0009790.000": {
+   "product": "0009790",
+   "since": "2026-12-20"
+  },
+  "0010932.010": {
+   "product": "0010932",
+   "since": "2026-12-20"
+  },
+  "0010932.011.016": {
+   "product": "0010932",
+   "since": "2026-12-20"
+  },
+  "0013018.000": {
+   "product": "0013018",
+   "since": "2026-12-20"
+  },
+  "0013061.000": {
+   "product": "0013061",
+   "since": "2026-12-20"
+  },
+  "0013437.000": {
+   "product": "0013437",
+   "since": "2026-12-20"
+  },
   "0013539.090": {
    "note": "ručne – dodávateľ nemal skladom",
    "product": "0013539",
@@ -191,6 +2387,10 @@
   "0013650.090": {
    "note": "ručne – dodávateľ nemal skladom",
    "product": "0013650",
+   "since": "2026-12-20"
+  },
+  "0013741.000": {
+   "product": "0013741",
    "since": "2026-12-20"
   },
   "0013873.090": {
@@ -223,9 +2423,61 @@
    "product": "0015936",
    "since": "2026-12-20"
   },
+  "0016300.090": {
+   "product": "0016300",
+   "since": "2026-12-20"
+  },
+  "0016300.120": {
+   "product": "0016300",
+   "since": "2026-12-20"
+  },
   "0016310.010": {
    "note": "ručne – dodávateľ nemal skladom",
    "product": "0016310",
+   "since": "2026-12-20"
+  },
+  "0016943.000": {
+   "product": "0016943",
+   "since": "2026-12-20"
+  },
+  "0017569.000": {
+   "product": "0017569",
+   "since": "2026-12-20"
+  },
+  "0017570.000": {
+   "product": "0017570",
+   "since": "2026-12-20"
+  },
+  "0017571.000": {
+   "product": "0017571",
+   "since": "2026-12-20"
+  },
+  "0017572.000": {
+   "product": "0017572",
+   "since": "2026-12-20"
+  },
+  "0017631.000": {
+   "product": "0017631",
+   "since": "2026-12-20"
+  },
+  "0017632.010": {
+   "product": "0017632",
+   "since": "2026-12-20"
+  },
+  "0017632.011": {
+   "product": "0017632",
+   "since": "2026-12-20"
+  },
+  "0017632.011.016": {
+   "product": "0017632",
+   "since": "2026-12-20"
+  },
+  "0017634.000": {
+   "product": "0017634",
+   "since": "2026-12-20"
+  },
+  "0017819.000": {
+   "product": "0017819",
    "since": "2026-12-20"
   },
   "0021932.090": {
@@ -238,9 +2490,65 @@
    "product": "0022388",
    "since": "2026-12-20"
   },
+  "0022394.030": {
+   "product": "0022394",
+   "since": "2026-12-20"
+  },
+  "0022394.040": {
+   "product": "0022394",
+   "since": "2026-12-20"
+  },
+  "0022394.060": {
+   "product": "0022394",
+   "since": "2026-12-20"
+  },
+  "0022427.000": {
+   "product": "0022427",
+   "since": "2026-12-20"
+  },
+  "0022479.010": {
+   "product": "0022479",
+   "since": "2026-12-20"
+  },
+  "0022479.030": {
+   "product": "0022479",
+   "since": "2026-12-20"
+  },
+  "0022479.090": {
+   "product": "0022479",
+   "since": "2026-12-20"
+  },
+  "0022480.000": {
+   "product": "0022480",
+   "since": "2026-12-20"
+  },
+  "0023109.000": {
+   "product": "0023109",
+   "since": "2026-12-20"
+  },
   "0023290.110": {
    "note": "ručne – dodávateľ nemal skladom",
    "product": "0023290",
+   "since": "2026-12-20"
+  },
+  "0023386.000": {
+   "product": "0023386",
+   "since": "2026-12-20"
+  },
+  "0023417.000": {
+   "product": "0023417",
+   "since": "2026-12-20"
+  },
+  "0023596.030": {
+   "product": "0023596",
+   "since": "2026-12-20"
+  },
+  "0023596.040": {
+   "product": "0023596",
+   "since": "2026-12-20"
+  },
+  "0023596.070": {
+   "product": "0023596",
    "since": "2026-12-20"
   },
   "0023828.010": {
@@ -288,9 +2596,541 @@
    "product": "0024291",
    "since": "2026-12-20"
   },
+  "0024421.060": {
+   "product": "0024421",
+   "since": "2026-12-20"
+  },
+  "0024421.090": {
+   "product": "0024421",
+   "since": "2026-12-20"
+  },
+  "0024421.110": {
+   "product": "0024421",
+   "since": "2026-12-20"
+  },
+  "0024513.000": {
+   "product": "0024513",
+   "since": "2026-12-20"
+  },
+  "0024543.000": {
+   "product": "0024543",
+   "since": "2026-12-20"
+  },
+  "0024578.000": {
+   "product": "0024578",
+   "since": "2026-12-20"
+  },
   "0024691.090": {
    "note": "ručne – dodávateľ nemal skladom",
    "product": "0024691",
+   "since": "2026-12-20"
+  },
+  "0024842.000": {
+   "product": "0024842",
+   "since": "2026-12-20"
+  },
+  "0024844.000": {
+   "product": "0024844",
+   "since": "2026-12-20"
+  },
+  "0024845.000": {
+   "product": "0024845",
+   "since": "2026-12-20"
+  },
+  "0024846.000": {
+   "product": "0024846",
+   "since": "2026-12-20"
+  },
+  "0024847.000": {
+   "product": "0024847",
+   "since": "2026-12-20"
+  },
+  "0024860.000": {
+   "product": "0024860",
+   "since": "2026-12-20"
+  },
+  "0024994.000": {
+   "product": "0024994",
+   "since": "2026-12-20"
+  },
+  "0025096.000": {
+   "product": "0025096",
+   "since": "2026-12-20"
+  },
+  "0025128.000": {
+   "product": "0025128",
+   "since": "2026-12-20"
+  },
+  "0025361.000": {
+   "product": "0025361",
+   "since": "2026-12-20"
+  },
+  "0025707.010": {
+   "product": "0025707",
+   "since": "2026-12-20"
+  },
+  "0025780.251": {
+   "product": "0025780",
+   "since": "2026-12-20"
+  },
+  "0025781.090": {
+   "product": "0025781",
+   "since": "2026-12-20"
+  },
+  "0025782.090": {
+   "product": "0025782",
+   "since": "2026-12-20"
+  },
+  "0025783.090": {
+   "product": "0025783",
+   "since": "2026-12-20"
+  },
+  "0025784.090": {
+   "product": "0025784",
+   "since": "2026-12-20"
+  },
+  "0025785.090": {
+   "product": "0025785",
+   "since": "2026-12-20"
+  },
+  "0025786.090": {
+   "product": "0025786",
+   "since": "2026-12-20"
+  },
+  "0025787.090": {
+   "product": "0025787",
+   "since": "2026-12-20"
+  },
+  "0025926.000": {
+   "product": "0025926",
+   "since": "2026-12-20"
+  },
+  "0026147.000": {
+   "product": "0026147",
+   "since": "2026-12-20"
+  },
+  "0026170.000": {
+   "product": "0026170",
+   "since": "2026-12-20"
+  },
+  "0026189.090": {
+   "product": "0026189",
+   "since": "2026-12-20"
+  },
+  "0026425.090": {
+   "product": "0026425",
+   "since": "2026-12-20"
+  },
+  "0026426.090": {
+   "product": "0026426",
+   "since": "2026-12-20"
+  },
+  "0026451.000": {
+   "product": "0026451",
+   "since": "2026-12-20"
+  },
+  "0026507.000": {
+   "product": "0026507",
+   "since": "2026-12-20"
+  },
+  "0026515.000": {
+   "product": "0026515",
+   "since": "2026-12-20"
+  },
+  "0026570.000": {
+   "product": "0026570",
+   "since": "2026-12-20"
+  },
+  "0026603.110.700": {
+   "product": "0026603",
+   "since": "2026-12-20"
+  },
+  "0026691.209": {
+   "product": "0026691",
+   "since": "2026-12-20"
+  },
+  "0026691.237": {
+   "product": "0026691",
+   "since": "2026-12-20"
+  },
+  "0026691.245": {
+   "product": "0026691",
+   "since": "2026-12-20"
+  },
+  "0026692.090": {
+   "product": "0026692",
+   "since": "2026-12-20"
+  },
+  "0026708.209": {
+   "product": "0026708",
+   "since": "2026-12-20"
+  },
+  "0026708.245": {
+   "product": "0026708",
+   "since": "2026-12-20"
+  },
+  "0026708.343": {
+   "product": "0026708",
+   "since": "2026-12-20"
+  },
+  "0026923.000": {
+   "product": "0026923",
+   "since": "2026-12-20"
+  },
+  "0026934.553.027": {
+   "product": "0026934",
+   "since": "2026-12-20"
+  },
+  "0027022.553": {
+   "product": "0027022",
+   "since": "2026-12-20"
+  },
+  "0027030.030": {
+   "product": "0027030",
+   "since": "2026-12-20"
+  },
+  "0027030.090": {
+   "product": "0027030",
+   "since": "2026-12-20"
+  },
+  "0027042.553": {
+   "product": "0027042",
+   "since": "2026-12-20"
+  },
+  "0027098.232": {
+   "product": "0027098",
+   "since": "2026-12-20"
+  },
+  "0027098.553.027": {
+   "product": "0027098",
+   "since": "2026-12-20"
+  },
+  "0027110.553.027": {
+   "product": "0027110",
+   "since": "2026-12-20"
+  },
+  "0027118.553.027": {
+   "product": "0027118",
+   "since": "2026-12-20"
+  },
+  "0027213.000": {
+   "product": "0027213",
+   "since": "2026-12-20"
+  },
+  "0027214.000": {
+   "product": "0027214",
+   "since": "2026-12-20"
+  },
+  "0027215.553.026": {
+   "product": "0027215",
+   "since": "2026-12-20"
+  },
+  "0027344.011.016": {
+   "product": "0027344",
+   "since": "2026-12-20"
+  },
+  "0027344.040": {
+   "product": "0027344",
+   "since": "2026-12-20"
+  },
+  "0027344.090": {
+   "product": "0027344",
+   "since": "2026-12-20"
+  },
+  "0027356.011.016": {
+   "product": "0027356",
+   "since": "2026-12-20"
+  },
+  "0027356.040": {
+   "product": "0027356",
+   "since": "2026-12-20"
+  },
+  "0027407.209": {
+   "product": "0027407",
+   "since": "2026-12-20"
+  },
+  "0027407.245": {
+   "product": "0027407",
+   "since": "2026-12-20"
+  },
+  "0027407.349": {
+   "product": "0027407",
+   "since": "2026-12-20"
+  },
+  "0027408.209": {
+   "product": "0027408",
+   "since": "2026-12-20"
+  },
+  "0027408.237": {
+   "product": "0027408",
+   "since": "2026-12-20"
+  },
+  "0027408.245": {
+   "product": "0027408",
+   "since": "2026-12-20"
+  },
+  "0027409.000": {
+   "product": "0027409",
+   "since": "2026-12-20"
+  },
+  "0027410.000": {
+   "product": "0027410",
+   "since": "2026-12-20"
+  },
+  "0027420.209": {
+   "product": "0027420",
+   "since": "2026-12-20"
+  },
+  "0027420.237": {
+   "product": "0027420",
+   "since": "2026-12-20"
+  },
+  "0027420.245": {
+   "product": "0027420",
+   "since": "2026-12-20"
+  },
+  "0027421.209": {
+   "product": "0027421",
+   "since": "2026-12-20"
+  },
+  "0027421.237": {
+   "product": "0027421",
+   "since": "2026-12-20"
+  },
+  "0027421.349": {
+   "product": "0027421",
+   "since": "2026-12-20"
+  },
+  "0027422.000": {
+   "product": "0027422",
+   "since": "2026-12-20"
+  },
+  "0027423.000": {
+   "product": "0027423",
+   "since": "2026-12-20"
+  },
+  "0027458.090": {
+   "product": "0027458",
+   "since": "2026-12-20"
+  },
+  "0027459.090": {
+   "product": "0027459",
+   "since": "2026-12-20"
+  },
+  "0027460.209": {
+   "product": "0027460",
+   "since": "2026-12-20"
+  },
+  "0027460.237": {
+   "product": "0027460",
+   "since": "2026-12-20"
+  },
+  "0027460.245": {
+   "product": "0027460",
+   "since": "2026-12-20"
+  },
+  "0027461.209": {
+   "product": "0027461",
+   "since": "2026-12-20"
+  },
+  "0027461.237": {
+   "product": "0027461",
+   "since": "2026-12-20"
+  },
+  "0027461.315": {
+   "product": "0027461",
+   "since": "2026-12-20"
+  },
+  "0027462.000": {
+   "product": "0027462",
+   "since": "2026-12-20"
+  },
+  "0027593.237": {
+   "product": "0027593",
+   "since": "2026-12-20"
+  },
+  "0027593.315": {
+   "product": "0027593",
+   "since": "2026-12-20"
+  },
+  "0027593.349": {
+   "product": "0027593",
+   "since": "2026-12-20"
+  },
+  "0027600.000": {
+   "product": "0027600",
+   "since": "2026-12-20"
+  },
+  "0027666.040": {
+   "product": "0027666",
+   "since": "2026-12-20"
+  },
+  "0027666.090": {
+   "product": "0027666",
+   "since": "2026-12-20"
+  },
+  "0027666.110": {
+   "product": "0027666",
+   "since": "2026-12-20"
+  },
+  "0027685.209": {
+   "product": "0027685",
+   "since": "2026-12-20"
+  },
+  "0027685.237": {
+   "product": "0027685",
+   "since": "2026-12-20"
+  },
+  "0027685.245": {
+   "product": "0027685",
+   "since": "2026-12-20"
+  },
+  "0027688.000": {
+   "product": "0027688",
+   "since": "2026-12-20"
+  },
+  "0027691.000": {
+   "product": "0027691",
+   "since": "2026-12-20"
+  },
+  "0027694.000": {
+   "product": "0027694",
+   "since": "2026-12-20"
+  },
+  "0027706.209": {
+   "product": "0027706",
+   "since": "2026-12-20"
+  },
+  "0027706.237": {
+   "product": "0027706",
+   "since": "2026-12-20"
+  },
+  "0027706.245": {
+   "product": "0027706",
+   "since": "2026-12-20"
+  },
+  "0027707.209": {
+   "product": "0027707",
+   "since": "2026-12-20"
+  },
+  "0027707.237": {
+   "product": "0027707",
+   "since": "2026-12-20"
+  },
+  "0027707.315": {
+   "product": "0027707",
+   "since": "2026-12-20"
+  },
+  "0027708.209": {
+   "product": "0027708",
+   "since": "2026-12-20"
+  },
+  "0027708.237": {
+   "product": "0027708",
+   "since": "2026-12-20"
+  },
+  "0027708.245": {
+   "product": "0027708",
+   "since": "2026-12-20"
+  },
+  "0027710.000": {
+   "product": "0027710",
+   "since": "2026-12-20"
+  },
+  "0027711.000": {
+   "product": "0027711",
+   "since": "2026-12-20"
+  },
+  "0027712.000": {
+   "product": "0027712",
+   "since": "2026-12-20"
+  },
+  "0027714.090": {
+   "product": "0027714",
+   "since": "2026-12-20"
+  },
+  "0027750.070.700": {
+   "product": "0027750",
+   "since": "2026-12-20"
+  },
+  "0027772.120.700": {
+   "product": "0027772",
+   "since": "2026-12-20"
+  },
+  "0027803.209": {
+   "product": "0027803",
+   "since": "2026-12-20"
+  },
+  "0027803.237": {
+   "product": "0027803",
+   "since": "2026-12-20"
+  },
+  "0027803.245": {
+   "product": "0027803",
+   "since": "2026-12-20"
+  },
+  "0027804.000": {
+   "product": "0027804",
+   "since": "2026-12-20"
+  },
+  "0028083.000": {
+   "product": "0028083",
+   "since": "2026-12-20"
+  },
+  "0028292.209": {
+   "product": "0028292",
+   "since": "2026-12-20"
+  },
+  "0028292.237": {
+   "product": "0028292",
+   "since": "2026-12-20"
+  },
+  "0028292.245": {
+   "product": "0028292",
+   "since": "2026-12-20"
+  },
+  "0028293.000": {
+   "product": "0028293",
+   "since": "2026-12-20"
+  },
+  "0028339.000": {
+   "product": "0028339",
+   "since": "2026-12-20"
+  },
+  "0028347.553": {
+   "product": "0028347",
+   "since": "2026-12-20"
+  },
+  "0028453.030": {
+   "product": "0028453",
+   "since": "2026-12-20"
+  },
+  "0028453.090": {
+   "product": "0028453",
+   "since": "2026-12-20"
+  },
+  "0028453.110": {
+   "product": "0028453",
+   "since": "2026-12-20"
+  },
+  "0028486.000": {
+   "product": "0028486",
+   "since": "2026-12-20"
+  },
+  "0028487.000": {
+   "product": "0028487",
+   "since": "2026-12-20"
+  },
+  "0028491.030": {
+   "product": "0028491",
+   "since": "2026-12-20"
+  },
+  "0028491.040": {
+   "product": "0028491",
+   "since": "2026-12-20"
+  },
+  "0028491.553.026": {
+   "product": "0028491",
    "since": "2026-12-20"
   }
  }
