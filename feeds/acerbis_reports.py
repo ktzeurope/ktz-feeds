@@ -38,7 +38,7 @@ def lst(codes, limit=200) -> str:
 
 
 # ---------------------------------------------------------------- týždenný report
-def weekly(state: dict, report: list, today: date) -> str:
+def weekly(state: dict, report: list, today: date, on_req: str = "Momentálne nedostupné") -> str:
     since = (today - timedelta(days=7)).isoformat()
     events = [e for e in state.get("log", []) if e.get("date", "") > since]
     md = [f"# Acerbis – týždenný report {today.isoformat()}", ""]
@@ -52,7 +52,7 @@ def weekly(state: dict, report: list, today: date) -> str:
         md.append("- žiadne novinky ani naskladnenia")
     watch = state.get("watch", {})
     md += ["", f"## Sledované novinky – dodávateľ ich ešte nemá ({len(watch)})",
-           "Na webe majú „Na dotaz“, každý deň sa kontroluje acerbis4you.com."]
+           f"Na webe majú „{on_req}“, každý deň sa kontroluje acerbis4you.com."]
     md += [f"- `{v}` od {w.get('since', '?')}" for v, w in sorted(watch.items(), key=lambda x: x[1].get("since", ""))] or ["- žiadne"]
     cats = [r for r in report if r.get("category")]
     waiting = [c for r in cats for c in r.get("waiting_price", [])]
@@ -117,13 +117,13 @@ def classify(shop: dict[str, dict], stock: set[str], web: dict[str, str], acfg: 
     return res
 
 
-def quarterly_md(res: dict, total: int, today: date) -> str:
+def quarterly_md(res: dict, total: int, today: date, on_req: str = "Momentálne nedostupné") -> str:
     md = [f"# Acerbis – štvrťročná kontrola {today.isoformat()}", "",
           f"Produkty/varianty ACERBIS vo fullgas.shop: **{total}**. Nič sa nezmenilo – toto je návrh na schválenie.", "",
           "| Skupina | Počet | Návrh |", "|---|---:|---|",
           f"| Skladom u dodávateľa (acerbis4you.com) | {len(res['supplier_stock'])} | Dostupnosť 5-7 dní |",
-          f"| U dodávateľa nie je, Acerbis ho predáva (acerbis.com) | {len(res['on_request'])} | Na dotaz |",
-          f"| Nie je u dodávateľa ani na acerbis.com* | {len(res['not_found'])} | Na dotaz, zvážiť zmazanie + 301 |",
+          f"| U dodávateľa nie je, Acerbis ho predáva (acerbis.com) | {len(res['on_request'])} | {on_req} |",
+          f"| Nie je u dodávateľa ani na acerbis.com* | {len(res['not_found'])} | {on_req}, zvážiť zmazanie + 301 |",
           f"| Iný formát kódu (nedá sa overiť) | {len(res['other_code'])} | ručne |",
           "", "*acerbis.com sa kontroluje len v kategóriách nastavených v config.yaml – pri ostatných to neznamená, "
           "že výrobok skončil.", "",
@@ -145,7 +145,7 @@ def main(argv: list[str]) -> int:
     today = date.today()
     if cmd == "weekly":
         report = load(OUT_DIR / "acerbis-report.json", [])
-        (OUT_DIR / "acerbis-tyzden.md").write_text(weekly(state, report, today), "utf-8")
+        (OUT_DIR / "acerbis-tyzden.md").write_text(weekly(state, report, today, acfg["availability_on_request"]), "utf-8")
         return 0
     if cmd == "quarterly":
         url = os.environ.get("SHOPTET_EXPORT_URL", "")
@@ -163,7 +163,7 @@ def main(argv: list[str]) -> int:
             return 1
         web = load(CACHE_DIR / "acerbis_prices.json", {}).get("prices", {})
         res = classify(shop, stock, web, acfg)
-        (OUT_DIR / "acerbis-kontrola.md").write_text(quarterly_md(res, len(shop), today), "utf-8")
+        (OUT_DIR / "acerbis-kontrola.md").write_text(quarterly_md(res, len(shop), today, acfg["availability_on_request"]), "utf-8")
         (OUT_DIR / "acerbis-kontrola.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), "utf-8")
         return 0
     print(__doc__)

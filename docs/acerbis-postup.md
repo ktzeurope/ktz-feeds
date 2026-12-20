@@ -20,7 +20,7 @@ marketing.acerbis.it (JSON export kategórie)
   (je len v reporte `waiting_price` / týždennom reporte).
 - **Dostupnosť noviniek** (dostupnosť pri vypredaní, „Skladom“ rieši Shoptet sám podľa vlastného skladu):
   - acerbis4you.com ju má (aj 1 ks) → `Dostupnosť 5-7 dní`,
-  - nemá → `Na dotaz` (zákazník musí napísať, preveríme u dodávateľa),
+  - nemá → `Momentálne nedostupné` (zákazník môže objednať, povieme mu termín a môže počkať; zmena z „Na dotaz“ 20. 12. 2026),
   - novinka sa sleduje **každý deň, kým ju dodávateľ prvýkrát nemá skladom** (môže to trvať mesiace), potom sa prestane
     sledovať a ďalej ju kontroluje len štvrťročná kontrola. Stav v `cache/acerbis_state.json` (`watch`, `availability`, `log`).
 - Stav produktu sa zisťuje podľa exportu zo Shoptetu:
@@ -45,7 +45,7 @@ marketing.acerbis.it (JSON export kategórie)
 - **Štvrťročná kontrola** (pripomienka 15. 1., 4., 7., 10.): Actions › Feedy KTZ › Run workflow › akcia
   `stvrtrocna-kontrola` → issue „Acerbis – štvrťročná kontrola“ + `acerbis-kontrola.json`. Všetky produkty ACERBIS
   z exportu Shoptetu (všetky kategórie) porovná s acerbis4you: skladom → 5-7 dní, nie je u dodávateľa a Acerbis ho
-  predáva → Na dotaz, nie je nikde → kandidát na zmazanie + 301 (skill zmaz-produkt-fullgas). **Nič nemení** – po
+  predáva → Momentálne nedostupné, nie je nikde → kandidát na zmazanie + 301 (skill zmaz-produkt-fullgas). **Nič nemení** – po
   schválení sa kódy zapíšu do `cache/acerbis_state.json` → `availability` a denný feed ich pošle.
 
 ## Kedy beží
@@ -87,7 +87,7 @@ Keď Acerbis v danom behu nebeží, workflow prevezme posledný zverejnený `ace
 4. Skontrolovať, či v Shoptete už nie sú farby tej kategórie ako **samostatné produkty** → tie treba najprv zlúčiť na varianty (inak sa preskočia).
 5. Skontrolovať `COLOR_SK` v `feeds/acerbis.py` – nová farba, ktorá tam nie je, príde do Shoptetu v angličtine.
 6. Push → workflow beží hneď → skontrolovať `acerbis-report.json` a počet variantov bez fotky.
-7. Po importe do Shoptetu skontrolovať zobrazenie (dlaždice), názvy, ceny noviniek a dostupnosť (Na dotaz / 5-7 dní).
+7. Po importe do Shoptetu skontrolovať zobrazenie (dlaždice), názvy, ceny noviniek a dostupnosť (Momentálne nedostupné / 5-7 dní).
 
 ## Otvorené
 
@@ -96,6 +96,6 @@ Keď Acerbis v danom behu nebeží, workflow prevezme posledný zverejnený `ace
   - Honda CRF450R: produkty s `-3` a `-4`.
 - Beta 0023920 čierna: Marketing Tool ju už neukazuje, v exporte je len so skrytými fotkami – možno ju Acerbis už nevyrába (neoverené).
 - Čas automatického importu v Shoptete – neoverený.
-- Či dostupnosť `Na dotaz` (systémová, id -5) v Shoptete naozaj blokuje objednanie – neoverené (20. 12. 2026).
+- Či sa pri dostupnosti `Momentálne nedostupné` (systémová, id -3) dá v Shoptete objednať – neoverené (20. 12. 2026).
 - Či GitHub posiela mail o novom issue – mal by (cc @ktzeurope v texte), neoverené.
 - Parameter `Farba`: duplicitné významy `KTM oranžová` (1×) vs. `oranžová KTM` (12×), `šedá` vs. `sivá`; nefarebné hodnoty `Pravé`, `Ľavé`, `Farba 264–267` (po 1 produkte); 442 nepoužívaných hodnôt (tlačidlo „Zmazať nepoužívané hodnoty“).

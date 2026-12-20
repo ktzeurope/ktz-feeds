@@ -33,7 +33,7 @@ Produkty Acerbis z Marketing Tool (marketing.acerbis.it) priamo do Shoptetu – 
    (1× denne, „Nemeniť produkty a varianty, ktoré nie sú obsiahnuté v importovanom súbore“, URL podľa názvu **nemeniť**).
 
 Existujúcim produktom sa nemení cena, sklad, viditeľnosť ani dostupnosť – VOC cenníky a akcie sa robia ručne v Shoptete.
-Novinky sa denne kontrolujú na acerbis4you.com (dostupnosť Na dotaz / 5-7 dní), kým ich dodávateľ prvýkrát nemá.
+Novinky sa denne kontrolujú na acerbis4you.com (dostupnosť Momentálne nedostupné / 5-7 dní), kým ich dodávateľ prvýkrát nemá.
 Týždenný report a štvrťročná kontrola: `feeds/acerbis_reports.py`, podrobnosti v `docs/acerbis-postup.md`.
 Kategória s `>>` = produkt len v poslednej kategórii. **Nová kategória Acerbis = nový blok v `config.yaml` → `acerbis.categories`**
 (pribudne do toho istého `acerbis.xml`). Pred zaradením kategórie, ktorá už v Shoptete existuje ako samostatné farby, treba

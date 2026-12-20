@@ -47,7 +47,7 @@ acerbis:
   # Novinky (20. 12. 2026): nový produkt/farba sa pridá LEN s cenou z www.acerbis.com (predajná = štandardná cena,
   # zverejnený). Sklad u dodávateľa (acerbis4you.com, verejný katalóg = len tovar skladom) sa denne kontroluje len
   # pri sledovaných novinkách, kým ich dodávateľ prvýkrát nemá skladom. Názvy = presne ako v Shoptete › Dostupnosti.
-  availability_on_request: "Na dotaz"                  # dodávateľ nemá -> zákazník musí napísať
+  availability_on_request: "Momentálne nedostupné"     # dodávateľ nemá -> dá sa objednať, termín povieme zákazníkovi
   availability_supplier_stock: "Dostupnosť 5-7 dní"    # dodávateľ má (aj 1 ks)
   std_price:
     # štandardná cena = cena z www.acerbis.com (web_listing pri kategórii); dopĺňa sa LEN variantom, ktoré ju
