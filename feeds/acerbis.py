@@ -56,6 +56,7 @@ COLOR_SK = {
     "black/oran.": "čierna/oranžová", "green": "zelená", "white/blue": "biela/modrá",
     "orange/black": "oranžová/čierna", "orange/white": "oranžová/biela", "black/green": "čierna/zelená",
     "black/yell.": "čierna/žltá", "blue/white": "modrá/biela", "yellow": "žltá",
+    "yellow 2": "žltá 2",
 }
 BRAND_NICE = {"GAS GAS": "Gas Gas", "HUSQVARNA": "Husqvarna", "KAWASAKI": "Kawasaki", "YAMAHA": "Yamaha",
               "HONDA": "Honda", "SUZUKI": "Suzuki", "BETA": "Beta", "FANTIC": "Fantic", "SHERCO": "Sherco",
