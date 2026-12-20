@@ -1,7 +1,7 @@
 # Acerbis → fullgas.shop – postup a poznámky
 
 Prvá kategória: **Kryty pod motor** (Acerbis Skid Plates 10029). Ďalšie kategórie Acerbis sa robia rovnako, postup je nižšie.
-Posledná aktualizácia: 20. 12. 2026
+Posledná aktualizácia: 20. 12. 2026 (doplnený krok SEO pri novej kategórii)
 
 ## Ako to funguje
 
@@ -83,11 +83,33 @@ Keď Acerbis v danom behu nebeží, workflow prevezme posledný zverejnený `ace
 
 1. Na marketing.acerbis.it zistiť ID kategórie (napr. Skid Plates = 10029).
 2. V Shoptete zistiť ID cieľovej kategórie a jej celú cestu.
-3. Do `config.yaml` → `acerbis.categories` pridať blok podľa vzoru `kryty` (`acerbis_category`, `shoptet_category_id`, `category_text` s `>>` pred poslednou úrovňou, `default_category`, `product_noun`, `short_intro`, `web_listing` – stránka kategórie na www.acerbis.com, bez nej nevzniknú novinky, `min_items`).
-4. Skontrolovať, či v Shoptete už nie sú farby tej kategórie ako **samostatné produkty** → tie treba najprv zlúčiť na varianty (inak sa preskočia).
-5. Skontrolovať `COLOR_SK` v `feeds/acerbis.py` – nová farba, ktorá tam nie je, príde do Shoptetu v angličtine.
-6. Push → workflow beží hneď → skontrolovať `acerbis-report.json` a počet variantov bez fotky.
-7. Po importe do Shoptetu skontrolovať zobrazenie (dlaždice), názvy, ceny noviniek a dostupnosť (Momentálne nedostupné / 5-7 dní).
+3. **SEO a vyladenie kategórie (vždy, pred feedom)** – návrh dať Filipovi na schválenie, meniť až po „áno“:
+   - údaje: Collabim (projekt fullgas.shop 217413 – kľúčové slová, pozície, impresie), súčasný title/meta/texty kategórie,
+     značky a názvy produktov v kategórii, susedné kategórie (jednotný štýl názvov),
+   - **názov kategórie** (H1, menu) – jednotne so susednými (napr. „… na enduro a motokros“); URL meniť len s 301,
+   - **title, meta description, horný a spodný text** (TinyMCE description/secondDescription, `tinymce.triggerSave()`),
+   - **názvy produktov** – šablóna vo feede: `product_noun` + Acerbis + model + roky + „(aj …)“; podstatné meno musí
+     sedieť s tým, čo produkt naozaj je (napr. len spojka / len zapaľovanie / sada) – pri rozdielnych typoch v jednej
+     kategórii podstatné meno podľa EN názvu produktu,
+   - `short_intro` (krátky popis) a nadpisy popisu,
+   - parametrické SEO stránky podľa značky (vzor Pokročilé SEO id 122 pri krytoch pod motor), filter Model až na stránkach značiek,
+   - Shoptet páruje kategóriu podľa **názvu** → názov kategórie zafixovať v Shoptete **pred** krokom 4 a 5,
+     neskoršie premenovanie = najprv `config.yaml`, inak vznikne duplicitná kategória.
+4. Do `config.yaml` → `acerbis.categories` pridať blok podľa vzoru `kryty` (`acerbis_category`, `shoptet_category_id`, `category_text` s `>>` pred poslednou úrovňou, `default_category`, `product_noun`, `short_intro`, `web_listing` – stránka kategórie na www.acerbis.com, bez nej nevzniknú novinky, `min_items`).
+5. Skontrolovať, či v Shoptete už nie sú farby tej kategórie ako **samostatné produkty** → tie treba najprv zlúčiť na varianty (inak sa preskočia):
+   hlavný produkt (skladom → viditeľný → čierny) si nechá ID a URL, ostatné farby: kód + `-OLD`, skryť, sklad 0;
+   jednorazový import variantov cez GUID hlavného produktu (ceny, sklad, VOC cenníky z pôvodných produktov);
+   301 zo starých URL na hlavný produkt a overiť; `-OLD` produkty Filip zmaže ručne.
+6. Skontrolovať `COLOR_SK` v `feeds/acerbis.py` – nová farba, ktorá tam nie je, príde do Shoptetu v angličtine.
+7. Push → workflow beží hneď → skontrolovať `acerbis-report.json` a počet variantov bez fotky.
+8. Po importe do Shoptetu skontrolovať zobrazenie (dlaždice), názvy, ceny noviniek a dostupnosť (Momentálne nedostupné / 5-7 dní).
+
+### Rozpracované kategórie
+
+- **Kryty spojky a zapaľovania** (20. 12. 2026): Acerbis „Clutch / ignition cover protection“ (X-Power), 37 produktov na
+  acerbis.com, `web_listing` = `row/motorsport/plastics/engine-protection/clutch--ignition-cover-protection`;
+  Shoptet kategória id 21163 (URL /kryty-motora-na-motorku/), v nej 85 produktov, z toho 47 Acerbis = 28 kódov
+  (13 kódov rozdelených po farbách do 32 produktov). Stav: SEO návrh čaká na schválenie, potom zlúčenie + 301, potom feed.
 
 ## Otvorené
 
