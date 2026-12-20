@@ -187,7 +187,7 @@ Každá ďalšia kategória Acerbis sa robí rovnako. Úpravy idú cez JS v kart
 **Kryty motora (20. 12. 2026):** každý X-Power = sada krytu spojky aj zapaľovania (obe strany) → `product_noun` „Kryty motora“.
 Kategória premenovaná (predtým „Kryty spojky a zapaľovania na motorku“), nové title/meta/texty. „Veko“ do názvu nedávať –
 veko spojky je samotný diel motora (iná kategória). V kategórii sú aj produkty Polisport – tie feed nerieši.
-Zlúčenie: 63 farebných produktov → 32 produktov s variantmi, 39 starých `-OLD` (skryté, sklad 0), 39× 301 overené.
+Zlúčenie: 63 farebných produktov → 32 produktov s variantmi, 39 starých `-OLD` zmazaných 20. 12., 39× 301 overené.
 Prvý beh feedu: 37 produktov (32 aktualizácia, 5 noviniek s cenou), 0 preskočených, 0 konfliktov.
 Kľúčové slová v Collabime: tag `kryty-motora`.
 
@@ -199,7 +199,7 @@ Kľúčové slová v Collabime: tag `kryty-motora`.
 - Import podľa GUID **nepridá nový variant** k produktu, ktorý už má varianty – Shoptet ho založí ako NOVÝ produkt.
   Do SHOPITEM treba dať aj jeden existujúci variant (CODE + Farba), podľa neho sa produkt spáruje.
 - SHOPITEM bez `NAME` pri nespárovanom produkte = chyba EMPTY_NAME.
-- 20. 12. omylom vzniklo 10 skrytých produktov bez kategórie s variantom `KÓD.011.016-CHYBA` (id 347971–347998) – zmazať spolu s `-OLD`.
+- 20. 12. omylom vzniklo 10 skrytých produktov s variantom `KÓD.011.016-CHYBA` – 20. 12. zmazané spolu s 39 `-OLD` (Kryty motora).
 - Časté sťahovanie exportu Shoptetu (36 MB) vedie k 403 aj pre GitHub beh – počas migrácie sťahovať export čo najmenej.
 
 ## Otvorené
