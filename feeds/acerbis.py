@@ -243,14 +243,16 @@ def fetch_web_prices(path: str) -> dict[str, str]:
 
 def web_prices(name: str, cat: dict, store: dict, refresh_days: int, today: str) -> str | None:
     """Obnoví ceny kategórie z webu, ak sú staršie ako refresh_days. Vráti text chyby alebo None."""
-    path = cat.get("web_listing")
-    if not path:
+    paths = cat.get("web_listing")
+    if not paths:
         return None
+    paths = [paths] if isinstance(paths, str) else list(paths)
     last = store.setdefault("_checked", {}).get(name)
     if last and (date.fromisoformat(today) - date.fromisoformat(last)).days < refresh_days:
         return None
     try:
-        store.setdefault("prices", {}).update(fetch_web_prices(path))
+        for path in paths:
+            store.setdefault("prices", {}).update(fetch_web_prices(path))
         store["_checked"][name] = today
         return None
     except Exception as e:                      # web nedostupný -> použije sa posledná cache, skúsi sa zajtra
@@ -315,10 +317,42 @@ def log(state: dict, today: str, event: str, code: str) -> None:
 
 
 # ---------------------------------------------------------------- jeden produkt
+def product_noun(p: dict, cat: dict) -> tuple[str, str]:
+    """Podstatné meno do názvu a krátky úvod. `noun_rules` v config.yaml: [[regex na EN názov, noun, short_intro?], ...]
+    – prvé zhodné pravidlo vyhrá (kategória s rôznymi typmi produktov, napr. chrániče rúk vs. montážne sady)."""
+    en = p.get("ProductName_EN") or ""
+    for rule in cat.get("noun_rules") or []:
+        if re.search(rule[0], en, re.I):
+            return rule[1], (rule[2] if len(rule) > 2 else cat["short_intro"])
+    return cat["product_noun"], cat["short_intro"]
+
+
+def acerbis_sources(cat: dict) -> list[dict]:
+    """Zdroje kategórie: `sources` (viac stránok Marketing Tool do jednej kategórie Shoptetu, napr. full kity
+    všetkých značiek) alebo pôvodné acerbis_category / acerbis_page / acerbis_subcategories."""
+    if cat.get("sources"):
+        return [{"category": x["category"], "page": x.get("page", x["category"]), "subcategories": x.get("subcategories")}
+                for x in cat["sources"]]
+    return [{"category": cat["acerbis_category"], "page": cat.get("acerbis_page", cat["acerbis_category"]),
+             "subcategories": cat.get("acerbis_subcategories")}]
+
+
+def fetch_sources(cat: dict, token: str = "", fetch=None) -> dict[str, dict]:
+    fetch = fetch or fetch_acerbis
+    prods: dict[str, dict] = {}
+    for src in acerbis_sources(cat):
+        for code, p in fetch(src["category"], src["page"], token, src["subcategories"]).items():
+            prods.setdefault(code, p)
+    exclude = cat.get("exclude_name")
+    if exclude:
+        prods = {c: p for c, p in prods.items() if not re.search(exclude, p.get("ProductName_EN") or "", re.I)}
+    return prods
+
+
 def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
     apps = [(a["Brand"].strip(), m["Name"].strip(), m["Years"]) for a in p.get("Applications", []) for m in a["Models"]]
     brands = sorted({b for b, _, _ in apps}, key=lambda b: BRAND_PRIO.index(b) if b in BRAND_PRIO else 99)
-    noun = cat["product_noun"]
+    noun, intro = product_noun(p, cat)
     if apps:
         main = brands[0]
         shown = list(dict.fromkeys(m for b, m, _ in apps if b == main))
@@ -354,7 +388,7 @@ def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
         html.append(f"<p>Materiál: {escape(mat)}</p>")
     html.append(f"<p>Kód výrobcu: {code}</p>")
     fit = ", ".join(f"{BRAND_NICE.get(b, b)} {m} ({yr(y)})" for b, m, y in apps[:6]) + (" a ďalšie" if len(apps) > 6 else "")
-    short = f"{cat['short_intro']} Pasuje na: {fit}." if apps else cat["short_intro"]
+    short = f"{intro} Pasuje na: {fit}." if apps else intro
 
     params = OrderedDict([("Motocykel", list(dict.fromkeys(brands))),
                           ("Model", list(dict.fromkeys(f"{b} {m}" for b, m, _ in apps))),
@@ -585,8 +619,7 @@ def main() -> int:
         try:
             check_category(name, cat, shop_cats)
             web_err = web_prices(name, cat, store, refresh_days, today)
-            prods = fetch_acerbis(cat["acerbis_category"], cat.get("acerbis_page", cat["acerbis_category"]), token,
-                                  cat.get("acerbis_subcategories"))
+            prods = fetch_sources(cat, token)
             fetched[name] = {"prods": prods, "web_err": web_err}
         except CategoryMismatch as e:           # nesedí názov kategórie -> STOP pre túto kategóriu, mail
             report.append({"category": name, "error": safe_err(e), "category_mismatch": True})

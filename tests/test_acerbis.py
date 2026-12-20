@@ -275,3 +275,45 @@ def test_fetch_acerbis_subcategory_filter(monkeypatch):
     monkeypatch.setattr(a.requests, "Session", S)
     assert list(a.fetch_acerbis(28, "28", "", ["KTM"])) == ["0000001"]
     assert sorted(a.fetch_acerbis(28, "28")) == ["0000001", "0000009"]
+
+
+# ---------------------------------------------------------------- viac zdrojov, pravidlá názvov (21. 12. 2026)
+def test_fetch_sources_merges_pages_and_filters():
+    from feeds.acerbis import fetch_sources
+    calls = []
+
+    def fake(category, page, token, subcats):
+        calls.append((category, page, tuple(subcats or ())))
+        return {f"00{category}": {"Code": f"00{category}", "ProductName_EN": "FULL KIT"},
+                "0000001": {"Code": "0000001", "ProductName_EN": "SHOULDER PROTECTORS"}}
+    cat = {"sources": [{"category": 21, "page": "21-honda", "subcategories": ["Full Plastic Kits"]},
+                       {"category": 27, "page": "27-ktm", "subcategories": ["Full Plastic Kits"]}],
+           "exclude_name": "SHOULDER"}
+    prods = fetch_sources(cat, "", fake)
+    assert calls == [(21, "21-honda", ("Full Plastic Kits",)), (27, "27-ktm", ("Full Plastic Kits",))]
+    assert sorted(prods) == ["0021", "0027"]
+
+
+def test_fetch_sources_legacy():
+    from feeds.acerbis import acerbis_sources
+    assert acerbis_sources({"acerbis_category": 28, "acerbis_page": "28-tanks", "acerbis_subcategories": ["KTM"]}) == \
+        [{"category": 28, "page": "28-tanks", "subcategories": ["KTM"]}]
+    assert acerbis_sources({"acerbis_category": 10029}) == [{"category": 10029, "page": 10029, "subcategories": None}]
+
+
+def test_product_noun_rules():
+    from feeds.acerbis import product_noun
+    cat = {"product_noun": "Chrániče rúk", "short_intro": "Chrániče rúk Acerbis.",
+           "noun_rules": [["mounting", "Montážna sada chráničov rúk", "Montážna sada Acerbis."], ["replacement", "Náhradný diel chráničov rúk"]]}
+    assert product_noun({"ProductName_EN": "MOUNTING KIT X-FACTORY"}, cat) == ("Montážna sada chráničov rúk", "Montážna sada Acerbis.")
+    assert product_noun({"ProductName_EN": "REPLACEMENT PLASTIC"}, cat) == ("Náhradný diel chráničov rúk", "Chrániče rúk Acerbis.")
+    assert product_noun({"ProductName_EN": "X-FACTORY HANDGUARDS"}, cat) == ("Chrániče rúk", "Chrániče rúk Acerbis.")
+
+
+def test_web_prices_multiple_paths(monkeypatch):
+    import feeds.acerbis as a
+    seen = []
+    monkeypatch.setattr(a, "fetch_web_prices", lambda p: seen.append(p) or {p: "1.00"})
+    store = {}
+    assert a.web_prices("x", {"web_listing": ["a", "b"]}, store, 1, "2026-12-21") is None
+    assert seen == ["a", "b"] and store["prices"] == {"a": "1.00", "b": "1.00"}
