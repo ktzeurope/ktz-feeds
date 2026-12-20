@@ -145,7 +145,7 @@ Každá ďalšia kategória Acerbis sa robí rovnako. Úpravy idú cez JS v kart
 ### Checklist pre novú kategóriu (po schválení návrhu)
 1. Hlavná kategória: H1, title, meta, horný a spodný text (menu text a URL nechať).
 2. Doplniť Motocykel / Model / Rok výroby všetkým ne-Acerbis produktom; skontrolovať pokrytie filtra.
-3. Parametrické SEO podľa značky (nový parameter v Pokročilom SEO, ak ešte nie je) – všetky značky s produktmi, texty podľa vzoru, display zapnuté.
+3. Parametrické SEO podľa značky (nový parameter v Pokročilom SEO, ak ešte nie je – najprv pozrieť `/admin/parametricke-kategorie/`, často už existuje) – všetky značky s produktmi, texty podľa vzoru, display zapnuté. **Robí sa pri každej novej kategórii Acerbis.**
 4. Značky so skrytými produktmi vypnúť.
 5. Logá 300×300 nahrať a uložiť do `image`.
 6. CSS filtra Model (ID sekcií filtrov tejto kategórie, riadok na každú značku).
@@ -190,6 +190,18 @@ veko spojky je samotný diel motora (iná kategória). V kategórii sú aj produ
 Zlúčenie: 63 farebných produktov → 32 produktov s variantmi, 39 starých `-OLD` zmazaných 20. 12., 39× 301 overené.
 Prvý beh feedu: 37 produktov (32 aktualizácia, 5 noviniek s cenou), 0 preskočených, 0 konfliktov.
 Kľúčové slová v Collabime: tag `kryty-motora`.
+SEO podľa vzoru skidplate (20. 12. 2026): hlavná kategória (H1, title, meta, horný text s výzvou „vyberte značku“, spodný
+text H2), parametrické kategórie podľa značky = Pokročilé SEO **id 155** (Kryty motora: Motocykel), URL `/kategoria/kryty-motora-<znacka>/`.
+ID kombinácií: APRILIA 25115, BETA 25118, FANTIC 25121, HONDA 25124, HUSQVARNA 25127, KTM 25130, SUZUKI 25133,
+YAMAHA 25136, ROYAL ENFIELD 25139, GAS GAS 25142. Polia podľa vzoru (title „Kryty motora <Značka>“, metaTitle
+„Kryty motora <Značka> – Acerbis X-Power | Fullgas.shop“, meta, pageDescription s modelmi, pageSecondDescription H2
+*Prečo kryty motora na <Značka>* / *Acerbis X-Power* / *Ako vybrať správny kryt*). Logá prevzaté z krytov pod motor
+(`/user/categories/orig/logo-<znacka>-kryty.png` → upload ako `logo-<znacka>-kryty-motora.png`). Zapnuté: Beta, Fantic,
+Gas Gas, Honda, Husqvarna, KTM, Yamaha; vypnuté (skryté produkty): Suzuki, Aprilia (bez loga), Royal Enfield.
+CSS filtra Model je spoločné pre všetky kategórie (parameter 209/224) – doplnené riadky APRILIA, ROYAL ENFIELD, TRIUMPH, SHERCO.
+**Po prvom importe feedu:** zapnúť značky, ktoré majú viditeľné produkty (Suzuki DR-Z4S, CFMoto 450 MT – CFMOTO kombinácia
+ešte neexistuje, pridať cez pouzitelne-kombinacie), skontrolovať filter Model (produkty dostanú Model až z feedu)
+a starý parameter „Rok“ (id 230) vs. „Rok výroby“ z feedu.
 
 ### Poučenia zo zlúčenia (platí pre ďalšie kategórie)
 
