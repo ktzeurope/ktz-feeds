@@ -65,3 +65,12 @@ acerbis:
       short_intro: "Plastový kryt pod motor (skid plate) Acerbis."
       web_listing: "row/motorsport/plastics/engine-protection/skid-plates"   # www.acerbis.com, zdroj štandardnej ceny
       min_items: 80                # menej z Acerbis = chyba, feed sa nezverejní
+    kryty_motora:
+      acerbis_category: 10037      # X-Power (www.acerbis.com: Clutch / ignition cover protection) – sada krytu spojky aj zapaľovania
+      shoptet_category_id: 21163   # URL /kryty-motora-na-motorku/ (premenované 20. 12. 2026)
+      category_text: "Náhradné diely na motorku > Plasty a ochranné prvky na motorku >> Kryty motora na enduro a motokros"
+      default_category: "Náhradné diely na motorku > Plasty a ochranné prvky na motorku > Kryty motora na enduro a motokros"
+      product_noun: "Kryty motora"
+      short_intro: "Plastová ochrana krytov spojky a zapaľovania Acerbis X-Power."
+      web_listing: "row/motorsport/plastics/engine-protection/clutch--ignition-cover-protection"
+      min_items: 30
