@@ -22,7 +22,13 @@
   "0023828.130": "Momentálne nedostupné",
   "0023922.237": "Momentálne nedostupné",
   "0024291.090": "Momentálne nedostupné",
-  "0024691.090": "Momentálne nedostupné"
+  "0024691.090": "Momentálne nedostupné",
+  "0027434.090": "Dostupnosť 5-7 dní",
+  "0027573.090": "Dostupnosť 5-7 dní",
+  "0027606.040": "Dostupnosť 5-7 dní",
+  "0027606.090": "Dostupnosť 5-7 dní",
+  "0027770.090": "Dostupnosť 5-7 dní",
+  "0027771.090": "Dostupnosť 5-7 dní"
  },
  "log": [
   {
@@ -139,6 +145,36 @@
    "code": "0024691.090",
    "date": "2026-12-20",
    "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0027434.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027573.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027606.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027606.040",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027770.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
+  },
+  {
+   "code": "0027771.090",
+   "date": "2026-12-20",
+   "event": "nový produkt (skladom u dodávateľa)"
   }
  ],
  "watch": {
