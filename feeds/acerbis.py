@@ -61,6 +61,8 @@ COLOR_SK = {
     "black 700": "čierna", "natural 700": "priesvitná", "clear": "priesvitná", "blue 700": "modrá",
     "red 700": "červená", "grey 700": "sivá", "white 700": "biela", "orange 700": "oranžová",
     "yellow 700": "žltá", "blue 098": "modrá 2",
+    # bez farby (montážne sady, jednofarebné diely) – 21. 12. 2026
+    "master configuratore": "štandardná", "indefinito": "štandardná", "": "štandardná",
 }
 BRAND_NICE = {"GAS GAS": "Gas Gas", "HUSQVARNA": "Husqvarna", "KAWASAKI": "Kawasaki", "YAMAHA": "Yamaha",
               "HONDA": "Honda", "SUZUKI": "Suzuki", "BETA": "Beta", "FANTIC": "Fantic", "SHERCO": "Sherco",
@@ -429,6 +431,10 @@ def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
         own = [i["ImageUrl"] for i in visible if i["ColorCode"] == cc] or [i["ImageUrl"] for i in imgs_all if i["ColorCode"] == cc]
         images += [u for u in own if u not in images]
         variants.append((f"{code}.{cc}", color_sk(c), own[0] if own else None))
+    # dve farby s rovnakým slovenským názvom (napr. 325 a 719 = čierna/zelená) -> Shoptet odmietne produkt
+    # („duplicate parameters“) -> doplniť kód farby, rovnako ako pri migrácii 21. 12. 2026: „čierna/zelená (325)“
+    names = Counter(n for _, n, _ in variants)
+    variants = [(v, f"{n} ({v[len(code) + 1:]})" if names[n] > 1 else n, img) for v, n, img in variants]
     images += [u for u in dict.fromkeys(i["ImageUrl"] for i in visible) if u not in images]   # ostatné viditeľné fotky
     return dict(code=code, name=name, short=short, desc="".join(html), params=params, images=images, variants=variants,
                 apps_key=tuple(sorted((b, m) for b, m, _ in apps)), en_name=p.get("ProductName_EN", ""),

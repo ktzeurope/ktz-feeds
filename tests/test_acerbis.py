@@ -332,3 +332,15 @@ def test_color_sk_words_and_years():
     assert c("442 - orange fluo / black") == "oranžová fluo/čierna"
     assert c("279 - yellow//black") == "žltá/čierna"
     assert c("553 - standard") == "štandardná"
+
+
+def test_duplicate_color_names_get_code():
+    from feeds.acerbis import build_item, color_sk
+    assert color_sk({"ColorDescription_EN": "000 - Master configuratore"}) == "štandardná"
+    p = {"Code": "0022397", "ProductName_EN": "X", "Description_EN": "", "Applications": [],
+         "Colors": [{"ColorCode": "325", "ColorDescription_EN": "325 - black/green"},
+                    {"ColorCode": "719", "ColorDescription_EN": "719 - black/green"},
+                    {"ColorCode": "090", "ColorDescription_EN": "090 - black"}], "Images": []}
+    cat = {"product_noun": "Chrániče rúk", "short_intro": "x"}
+    names = {v: n for v, n, _ in build_item("0022397", p, {}, cat)["variants"]}
+    assert names == {"0022397.090": "čierna", "0022397.325": "čierna/zelená (325)", "0022397.719": "čierna/zelená (719)"}
