@@ -44,10 +44,16 @@ feeds:
 # inak import vytvorí novú duplicitnú kategóriu (stalo sa 19. 12. 2026 -> kategória 27976).
 acerbis:
   shoptet_manufacturer_id: 27      # ACERBIS v Shoptete
+  # Novinky (20. 12. 2026): nový produkt/farba sa pridá LEN s cenou z www.acerbis.com (predajná = štandardná cena,
+  # zverejnený). Sklad u dodávateľa (acerbis4you.com, verejný katalóg = len tovar skladom) sa denne kontroluje len
+  # pri sledovaných novinkách, kým ich dodávateľ prvýkrát nemá skladom. Názvy = presne ako v Shoptete › Dostupnosti.
+  availability_on_request: "Na dotaz"                  # dodávateľ nemá -> zákazník musí napísať
+  availability_supplier_stock: "Dostupnosť 5-7 dní"    # dodávateľ má (aj 1 ks)
   std_price:
     # štandardná cena = cena z www.acerbis.com (web_listing pri kategórii); dopĺňa sa LEN variantom, ktoré ju
     # v Shoptete nemajú (existujúcu nikdy neprepisuje). Web sa číta max. raz za refresh_days, 1 stránka na kategóriu.
-    refresh_days: 7
+    # 1 deň: nová cena na acerbis.com = novinka na fullgas.shop hneď na druhý deň
+    refresh_days: 1
   categories:
     kryty:
       acerbis_category: 10029      # Skid Plates
@@ -57,6 +63,5 @@ acerbis:
       default_category: "Náhradné diely na motorku > Plasty a ochranné prvky na motorku > Kryty pod motor na enduro a motokros"
       product_noun: "Kryt pod motor"
       short_intro: "Plastový kryt pod motor (skid plate) Acerbis."
-      availability: "Dostupnosť 5-7 dní"
       web_listing: "row/motorsport/plastics/engine-protection/skid-plates"   # www.acerbis.com, zdroj štandardnej ceny
       min_items: 80                # menej z Acerbis = chyba, feed sa nezverejní

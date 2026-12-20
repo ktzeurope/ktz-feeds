@@ -1,7 +1,7 @@
 # Acerbis → fullgas.shop – postup a poznámky
 
 Prvá kategória: **Kryty pod motor** (Acerbis Skid Plates 10029). Ďalšie kategórie Acerbis sa robia rovnako, postup je nižšie.
-Posledná aktualizácia: 19. 12. 2026
+Posledná aktualizácia: 20. 12. 2026
 
 ## Ako to funguje
 
@@ -14,11 +14,39 @@ marketing.acerbis.it (JSON export kategórie)
 
 - Jeden produkt Acerbis = jeden produkt v Shoptete, **farby = varianty** (parameter variantu `Farba`, kód variantu `KÓD.FARBA`, napr. `0024291.090`).
 - Feed posiela názov, popis (preložený EN → SK), kategóriu, fotky, parametre Motocykel / Model / Rok výroby a varianty s fotkou.
-- **Nikdy neposiela cenu, sklad ani viditeľnosť.** Nový produkt príde bez ceny a ostane skrytý, kým ho niekto nenacení. Ceny a cenníky VOC sa robia ručne.
+- **Existujúcim produktom nikdy nemení cenu, sklad, viditeľnosť ani dostupnosť** (výnimky nižšie). VOC cenníky a akčné ceny sa robia ručne.
+- **Novinky (od 20. 12. 2026):** nový produkt alebo nová farba ide do Shoptetu **len keď má cenu na www.acerbis.com**
+  – predajná aj štandardná cena = cena Acerbis, nový produkt hneď `VISIBILITY visible`. Bez ceny sa neposiela vôbec
+  (je len v reporte `waiting_price` / týždennom reporte).
+- **Dostupnosť noviniek** (dostupnosť pri vypredaní, „Skladom“ rieši Shoptet sám podľa vlastného skladu):
+  - acerbis4you.com ju má (aj 1 ks) → `Dostupnosť 5-7 dní`,
+  - nemá → `Na dotaz` (zákazník musí napísať, preveríme u dodávateľa),
+  - novinka sa sleduje **každý deň, kým ju dodávateľ prvýkrát nemá skladom** (môže to trvať mesiace), potom sa prestane
+    sledovať a ďalej ju kontroluje len štvrťročná kontrola. Stav v `cache/acerbis_state.json` (`watch`, `availability`, `log`).
 - Stav produktu sa zisťuje podľa exportu zo Shoptetu:
   - farby sú už varianty jedného produktu → aktualizácia cez GUID,
   - kód v Shoptete nie je → nový produkt,
   - niektorá farba je ešte samostatný produkt → **preskočí sa** (je v `acerbis-report.json` → `skipped_not_migrated`), najprv treba ručná migrácia na varianty.
+
+## Sklad dodávateľa – acerbis4you.com (Prodeals BVBA)
+
+- Kód sa páruje 1:1: SKU u nich = `AC ` + náš kód variantu (`AC 0024253.313`).
+- Číta sa **verejný katalóg (GraphQL) bez prihlásenia** – v katalógu sú len kusy skladom, vypredaný kus z neho zmizne
+  (overené 20. 12. 2026 na skid plates: všetkých 170 zobrazených kusov „In stock“, chýbajúce farby nemajú ani stránku).
+  Prihlásenie by ukázalo len počet kusov – netreba, heslo sa nikde neukladá.
+- 1 požiadavka na 50 kódov, pauza 2 s, len sledované novinky → ich server sa nezaťažuje.
+- Keď acerbis4you nie je dostupný, dostupnosti sa v ten deň nemenia (chyba je v reporte).
+
+## Týždenný report a štvrťročná kontrola
+
+- **Týždenný report:** každý pondelok po rannom behu nový issue „Acerbis – týždenný report“ (GitHub pošle mail):
+  novinky a naskladnenia za 7 dní, sledované novinky, kódy bez ceny na acerbis.com, chyby. Ručne: Actions › Feedy KTZ ›
+  Run workflow › akcia `tyzdenny-report`.
+- **Štvrťročná kontrola** (pripomienka 15. 1., 4., 7., 10.): Actions › Feedy KTZ › Run workflow › akcia
+  `stvrtrocna-kontrola` → issue „Acerbis – štvrťročná kontrola“ + `acerbis-kontrola.json`. Všetky produkty ACERBIS
+  z exportu Shoptetu (všetky kategórie) porovná s acerbis4you: skladom → 5-7 dní, nie je u dodávateľa a Acerbis ho
+  predáva → Na dotaz, nie je nikde → kandidát na zmazanie + 301 (skill zmaz-produkt-fullgas). **Nič nemení** – po
+  schválení sa kódy zapíšu do `cache/acerbis_state.json` → `availability` a denný feed ich pošle.
 
 ## Kedy beží
 
@@ -55,11 +83,11 @@ Keď Acerbis v danom behu nebeží, workflow prevezme posledný zverejnený `ace
 
 1. Na marketing.acerbis.it zistiť ID kategórie (napr. Skid Plates = 10029).
 2. V Shoptete zistiť ID cieľovej kategórie a jej celú cestu.
-3. Do `config.yaml` → `acerbis.categories` pridať blok podľa vzoru `kryty` (`acerbis_category`, `shoptet_category_id`, `category_text` s `>>` pred poslednou úrovňou, `default_category`, `product_noun`, `short_intro`, `availability`, `min_items`).
+3. Do `config.yaml` → `acerbis.categories` pridať blok podľa vzoru `kryty` (`acerbis_category`, `shoptet_category_id`, `category_text` s `>>` pred poslednou úrovňou, `default_category`, `product_noun`, `short_intro`, `web_listing` – stránka kategórie na www.acerbis.com, bez nej nevzniknú novinky, `min_items`).
 4. Skontrolovať, či v Shoptete už nie sú farby tej kategórie ako **samostatné produkty** → tie treba najprv zlúčiť na varianty (inak sa preskočia).
 5. Skontrolovať `COLOR_SK` v `feeds/acerbis.py` – nová farba, ktorá tam nie je, príde do Shoptetu v angličtine.
 6. Push → workflow beží hneď → skontrolovať `acerbis-report.json` a počet variantov bez fotky.
-7. Po importe do Shoptetu skontrolovať zobrazenie (dlaždice), názvy a nové produkty bez ceny → nacenit.
+7. Po importe do Shoptetu skontrolovať zobrazenie (dlaždice), názvy, ceny noviniek a dostupnosť (Na dotaz / 5-7 dní).
 
 ## Otvorené
 
@@ -68,4 +96,6 @@ Keď Acerbis v danom behu nebeží, workflow prevezme posledný zverejnený `ace
   - Honda CRF450R: produkty s `-3` a `-4`.
 - Beta 0023920 čierna: Marketing Tool ju už neukazuje, v exporte je len so skrytými fotkami – možno ju Acerbis už nevyrába (neoverené).
 - Čas automatického importu v Shoptete – neoverený.
+- Či dostupnosť `Na dotaz` (systémová, id -5) v Shoptete naozaj blokuje objednanie – neoverené (20. 12. 2026).
+- Či GitHub posiela mail o novom issue – mal by (cc @ktzeurope v texte), neoverené.
 - Parameter `Farba`: duplicitné významy `KTM oranžová` (1×) vs. `oranžová KTM` (12×), `šedá` vs. `sivá`; nefarebné hodnoty `Pravé`, `Ľavé`, `Farba 264–267` (po 1 produkte); 442 nepoužívaných hodnôt (tlačidlo „Zmazať nepoužívané hodnoty“).

@@ -27,12 +27,14 @@ Produkty Acerbis z Marketing Tool (marketing.acerbis.it) priamo do Shoptetu – 
 2. Odseky popisov preloží EN → SK (Google, rovnaké limity; hotové preklady v `cache/acerbis.json`, dajú sa opraviť ručne).
 3. Podľa exportu zo Shoptetu zistí stav každého produktu:
    - farby už sú varianty jedného produktu → pošle sa s jeho GUID (aktualizácia textov, fotiek, kompatibility, rokov),
-   - kód nie je nikde → nový produkt **bez ceny** (skrytý, kým sa nenacení),
+   - kód nie je nikde → nový produkt **len s cenou z www.acerbis.com** (zverejnený; bez ceny sa neposiela),
    - farba je ešte samostatný produkt → **preskočí sa** (inak CODE_CONFLICT), zoznam v `acerbis-report.json`.
 4. **Jeden spoločný výstup pre všetky kategórie:** `https://ktzeurope.github.io/ktz-feeds/acerbis.xml` → Shoptet → Automatické importy
    (1× denne, „Nemeniť produkty a varianty, ktoré nie sú obsiahnuté v importovanom súbore“, URL podľa názvu **nemeniť**).
 
-Nikdy sa neposiela cena, sklad ani viditeľnosť – ceny a VOC cenníky sa robia ručne v Shoptete.
+Existujúcim produktom sa nemení cena, sklad, viditeľnosť ani dostupnosť – VOC cenníky a akcie sa robia ručne v Shoptete.
+Novinky sa denne kontrolujú na acerbis4you.com (dostupnosť Na dotaz / 5-7 dní), kým ich dodávateľ prvýkrát nemá.
+Týždenný report a štvrťročná kontrola: `feeds/acerbis_reports.py`, podrobnosti v `docs/acerbis-postup.md`.
 Kategória s `>>` = produkt len v poslednej kategórii. **Nová kategória Acerbis = nový blok v `config.yaml` → `acerbis.categories`**
 (pribudne do toho istého `acerbis.xml`). Pred zaradením kategórie, ktorá už v Shoptete existuje ako samostatné farby, treba
 jednorazovú migráciu na varianty (inak sa jej produkty preskočia).

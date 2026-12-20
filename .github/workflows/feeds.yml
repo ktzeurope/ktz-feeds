@@ -4,12 +4,19 @@ on:
   schedule:
     - cron: "17 */2 * * *"   # každé 2 hodiny (preklady); Acerbis len v behu o 04:17 UTC (05:17 SK v zime)
   workflow_dispatch:           # ručné spustenie z GitHubu (vrátane Acerbisu)
+    inputs:
+      akcia:
+        description: "Čo spraviť navyše (feed beží vždy)"
+        type: choice
+        default: nic
+        options: [nic, tyzdenny-report, stvrtrocna-kontrola]
   push:                        # po zmene kódu alebo config.yaml (napr. nová kategória Acerbis) hneď
     branches: [main]
     paths: ["config.yaml", "feeds/**", ".github/workflows/**"]
 
 permissions:
   contents: write
+  issues: write                # týždenný report a štvrťročná kontrola Acerbis = issue (GitHub pošle mail)
   pages: write
   id-token: write
 
@@ -63,10 +70,33 @@ jobs:
         if: always()
         run: |
           mkdir -p public
-          for f in acerbis.xml acerbis-report.json; do
+          for f in acerbis.xml acerbis-report.json acerbis-kontrola.json; do
             [ -f "public/$f" ] && continue
             curl -fsSL "https://ktzeurope.github.io/ktz-feeds/$f" -o "public/$f" || echo "Predošlý $f sa nepodarilo stiahnuť"
           done
+
+      # Acerbis: týždenný report v pondelok po rannom behu (alebo ručne) a štvrťročná kontrola (len ručne) -> issue
+      - name: Acerbis – týždenný report
+        continue-on-error: true      # chyba reportu nesmie zastaviť zverejnenie feedov
+        if: always() && (inputs.akcia == 'tyzdenny-report' || (github.event_name == 'schedule' && steps.acerbis_when.outputs.run == 'true'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ inputs.akcia }}" != "tyzdenny-report" ] && [ "$(date -u +%u)" != "1" ]; then exit 0; fi
+          python -m feeds.acerbis_reports weekly
+          printf '\ncc @ktzeurope\n' >> public/acerbis-tyzden.md
+          gh issue create --title "Acerbis – týždenný report $(date -u +%F)" --body-file public/acerbis-tyzden.md
+
+      - name: Acerbis – štvrťročná kontrola
+        continue-on-error: true
+        if: always() && inputs.akcia == 'stvrtrocna-kontrola'
+        env:
+          SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m feeds.acerbis_reports quarterly
+          printf '\nCelý návrh: https://ktzeurope.github.io/ktz-feeds/acerbis-kontrola.json\n\ncc @ktzeurope\n' >> public/acerbis-kontrola.md
+          gh issue create --title "Acerbis – štvrťročná kontrola $(date -u +%F)" --body-file public/acerbis-kontrola.md
 
       - name: Uložiť cache prekladov
         if: always()

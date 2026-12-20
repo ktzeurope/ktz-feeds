@@ -7,13 +7,17 @@ Pre každú kategóriu z config.yaml (sekcia `acerbis`):
      kategóriu) – nesedí => kategória sa nepošle, beh skončí chybou a GitHub pošle mail,
   4. podľa exportu zo Shoptetu (secret SHOPTET_EXPORT_URL) zistí, ktoré produkty už existujú:
        - farby už sú varianty jedného produktu  -> pošle sa s jeho GUID (aktualizácia),
-       - kód nie je nikde                        -> nový produkt (bez ceny = skrytý, kým sa nenacení),
+       - kód nie je nikde                        -> nový produkt, ALE len keď má cenu na www.acerbis.com
+                                                    (predajná aj štandardná cena = cena Acerbis, zverejnený),
        - kód je ešte samostatný produkt (nemigrovaný) -> PRESKOČÍ sa (inak CODE_CONFLICT), je v reporte,
   5. štandardnú cenu (odporúčaná cena Acerbis z www.acerbis.com) doplní LEN variantom, ktoré ju v Shoptete
      nemajú; web sa sťahuje max. raz za `std_price.refresh_days` (1 stránka zoznamu na kategóriu, cache/acerbis_prices.json),
-  6. všetky kategórie zapíše do jedného public/acerbis.xml pre automatický import Shoptetu.
+  6. novinky (nové varianty s cenou) sleduje v cache/acerbis_state.json, kým ich acerbis4you.com prvýkrát nemá skladom:
+     skladom u dodávateľa -> „Dostupnosť 5-7 dní“, inak „Na dotaz“ (dostupnosť pri vypredaní, len pri sledovaných kódoch),
+  7. všetky kategórie zapíše do jedného public/acerbis.xml pre automatický import Shoptetu.
 
-Predajná cena, sklad ani viditeľnosť sa nikdy neposielajú (prázdna PRICE_VAT = cena sa nemení, nový produkt bez ceny).
+Pri existujúcich produktoch sa predajná cena, sklad, viditeľnosť ani dostupnosť neposielajú (prázdna PRICE_VAT = cena sa
+nemení); dostupnosť len pri kódoch v state["availability"] (novinky + schválené zmeny zo štvrťročnej kontroly).
 
 Spustenie:  SHOPTET_EXPORT_URL=... GOOGLE_TRANSLATE_KEY=... python -m feeds.acerbis
 """
@@ -41,6 +45,7 @@ CACHE_DIR = ROOT / "cache"
 OUT_DIR = ROOT / "public"
 BASE = "https://marketing.acerbis.it"
 WEB = "https://www.acerbis.com"     # verejný e-shop Acerbis – zdroj štandardnej (odporúčanej) ceny
+A4Y = "https://acerbis4you.com"     # B2B e-shop dodávateľa (Prodeals) – verejný katalóg = len tovar skladom
 PAGES = "https://ktzeurope.github.io/ktz-feeds"
 FEED_FILE = "acerbis.xml"          # jeden spoločný feed pre všetky kategórie Acerbis
 
@@ -237,6 +242,63 @@ def web_prices(name: str, cat: dict, store: dict, refresh_days: int, today: str)
         return safe_err(e)
 
 
+# ---------------------------------------------------------------- acerbis4you (sklad dodávateľa)
+def a4y_sku(vcode: str) -> str:
+    return f"AC {vcode}"
+
+
+def a4y_in_stock(vcodes: list[str], batch: int = 50, pause: float = 2.0, session=None) -> set[str]:
+    """Kódy variantov ('0024253.313'), ktoré acerbis4you.com práve ponúka.
+    Verejný katalóg (GraphQL, bez prihlásenia) ukazuje len tovar skladom – vypredaný kus z katalógu zmizne
+    (overené 20. 12. 2026 na skid plates: všetky zobrazené kusy „In stock“). Jedna požiadavka na 50 kódov."""
+    import time
+    s = session or requests.Session()
+    s.headers.setdefault("User-Agent", "Mozilla/5.0 (ktz-feeds; fullgas.shop - Acerbis dealer)")
+    found: set[str] = set()
+    todo = sorted(set(vcodes))
+    for i in range(0, len(todo), batch):
+        part = todo[i:i + batch]
+        skus = ",".join(json.dumps(a4y_sku(v)) for v in part)
+        q = "{products(filter:{sku:{in:[%s]}},pageSize:%d){items{sku}}}" % (skus, len(part) + 10)
+        r = s.post(f"{A4Y}/graphql", json={"query": q}, timeout=60)
+        r.raise_for_status()
+        j = r.json()
+        if j.get("errors") or "data" not in j:
+            raise RuntimeError(f"acerbis4you: {str(j.get('errors'))[:200]}")
+        for it in j["data"]["products"]["items"] or []:
+            sku = (it.get("sku") or "").strip()
+            if sku.startswith("AC "):
+                found.add(sku[3:])
+        if i + batch < len(todo):
+            time.sleep(pause)
+    return found
+
+
+def update_watch(state: dict, stock: set[str] | None, acfg: dict, today: str) -> dict:
+    """Sledované novinky: skladom u dodávateľa -> 5-7 dní a prestanú sa sledovať; inak Na dotaz.
+    stock=None (acerbis4you nedostupný) -> dostupnosti sa nemenia."""
+    watch, avail = state.setdefault("watch", {}), state.setdefault("availability", {})
+    res = {"now_in_stock": [], "still_on_request": []}
+    if stock is None:
+        return res
+    for v in sorted(watch):
+        if v in stock:
+            avail[v] = acfg["availability_supplier_stock"]
+            del watch[v]
+            res["now_in_stock"].append(v)
+            log(state, today, "naskladnené u dodávateľa", v)
+        else:
+            avail[v] = acfg["availability_on_request"]
+            res["still_on_request"].append(v)
+    return res
+
+
+def log(state: dict, today: str, event: str, code: str) -> None:
+    lg = state.setdefault("log", [])
+    lg.append({"date": today, "event": event, "code": code})
+    del lg[:-500]
+
+
 # ---------------------------------------------------------------- jeden produkt
 def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
     apps = [(a["Brand"].strip(), m["Name"].strip(), m["Years"]) for a in p.get("Applications", []) for m in a["Models"]]
@@ -309,9 +371,14 @@ def disambiguate(items: list[dict]) -> None:
             it["name"] += f" – {hint}"
 
 
-def to_xml(it: dict, guid: str | None, cat: dict, std: dict[str, str] | None = None) -> str:
-    """std: kód varianty -> štandardná cena, ktorá sa má doplniť (len varianty, ktoré ju v Shoptete nemajú)."""
-    std = std or {}
+def to_xml(it: dict, guid: str | None, cat: dict, std: dict[str, str] | None = None,
+           price: dict[str, str] | None = None, avail: dict[str, str] | None = None,
+           variants: list | None = None) -> str:
+    """std:   kód varianty -> štandardná cena na doplnenie (len varianty, ktoré ju v Shoptete nemajú),
+    price: kód NOVÉHO varianty -> cena z www.acerbis.com (predajná aj štandardná; existujúce varianty nikdy),
+    avail: kód varianty -> dostupnosť pri vypredaní (len sledované/schválené kódy, ostatné sa nemenia),
+    variants: ktoré varianty poslať (default všetky); nový produkt -> VISIBILITY visible."""
+    std, price, avail = std or {}, price or {}, avail or {}
     x = ["<SHOPITEM>"]
     if guid:
         x.append(f"<GUID>{guid}</GUID>")
@@ -326,24 +393,47 @@ def to_xml(it: dict, guid: str | None, cat: dict, std: dict[str, str] | None = N
     x.append("<INFORMATION_PARAMETERS>" + "".join(
         f"<INFORMATION_PARAMETER><NAME>{escape(k)}</NAME>" + "".join(f"<VALUE>{escape(v)}</VALUE>" for v in vs) + "</INFORMATION_PARAMETER>"
         for k, vs in it["params"].items() if vs) + "</INFORMATION_PARAMETERS>")
-    x.append(f"<AVAILABILITY_OUT_OF_STOCK>{escape(cat['availability'])}</AVAILABILITY_OUT_OF_STOCK><VARIANTS>")
-    for vcode, col, img in it["variants"]:
+    if not guid:
+        x.append("<VISIBILITY>visible</VISIBILITY>")     # nový produkt vzniká len s cenou -> hneď zverejnený
+    x.append("<VARIANTS>")
+    for vcode, col, img in (it["variants"] if variants is None else variants):
+        pv = price.get(vcode)
         x.append(f"<VARIANT><CODE>{vcode}</CODE><PARAMETERS><PARAMETER><NAME>Farba</NAME><VALUE>{escape(col)}</VALUE>"
-                 "</PARAMETER></PARAMETERS><PRICE_VAT></PRICE_VAT>"
-                 + (f"<STANDARD_PRICE>{std[vcode]}</STANDARD_PRICE>" if vcode in std else "")
+                 "</PARAMETER></PARAMETERS>"
+                 + (f"<PRICE_VAT>{pv}</PRICE_VAT><STANDARD_PRICE>{pv}</STANDARD_PRICE>" if pv else
+                    "<PRICE_VAT></PRICE_VAT>" + (f"<STANDARD_PRICE>{std[vcode]}</STANDARD_PRICE>" if vcode in std else ""))
+                 + (f"<AVAILABILITY_OUT_OF_STOCK>{escape(avail[vcode])}</AVAILABILITY_OUT_OF_STOCK>" if vcode in avail else "")
                  + (f"<IMAGE_REF>{escape(img)}</IMAGE_REF>" if img else "") + "</VARIANT>")
     x.append("</VARIANTS></SHOPITEM>")
     return "".join(x)
 
 
+def variant_price(vcode: str, code: str, prices: dict[str, str]) -> str | None:
+    """Cena konkrétnej farby z www.acerbis.com; cena kódu len keď web pri kóde nemá ceny po farbách."""
+    if vcode in prices:
+        return prices[vcode]
+    if code in prices and not any(k.startswith(code + ".") for k in prices):
+        return prices[code]
+    return None
+
+
 # ---------------------------------------------------------------- beh
 def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, translator, budget: Budget,
                  cache: dict[str, str], shop_std: dict[str, float] | None = None,
-                 prices: dict[str, str] | None = None) -> dict:
+                 prices: dict[str, str] | None = None, state: dict | None = None,
+                 acfg: dict | None = None, today: str = "", stock: set[str] | None = None) -> dict:
+    prices = prices or {}
+    state = state if state is not None else {}
+    acfg = acfg or {"availability_on_request": "Na dotaz", "availability_supplier_stock": "Dostupnosť 5-7 dní"}
+    today = today or date.today().isoformat()
+    watch, avail = state.setdefault("watch", {}), state.setdefault("availability", {})
     if len(prods) < cat.get("min_items", 1):
         raise RuntimeError(f"{name}: z Acerbis prišlo len {len(prods)} produktov (min {cat['min_items']}) – výstup sa nezverejní")
-    # preklad chýbajúcich odsekov
-    missing = sorted({t for p in prods.values() for t in paragraphs_en(p.get("Description_EN"))})
+    # preklad chýbajúcich odsekov – len produkty, ktoré do feedu naozaj pôjdu (existujúce alebo s cenou)
+    def wanted(code: str, p: dict) -> bool:
+        vs = [f"{code}.{c['ColorCode']}" for c in p.get("Colors", [])]
+        return any(v in shop for v in vs) or any(variant_price(v, code, prices) for v in vs)
+    missing = sorted({t for c, p in prods.items() if wanted(c, p) for t in paragraphs_en(p.get("Description_EN"))})
     missing = [t for t in missing if h(t) not in cache]
     todo = [t for t in missing if translator and budget.take(len(t))]
     if todo:
@@ -352,13 +442,19 @@ def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, trans
 
     items, waiting, skipped, conflicts = [], [], [], []
     for code, p in sorted(prods.items()):
+        if not wanted(code, p):
+            items.append({"code": code, "_no_price": True})
+            continue
         if any(h(t) not in cache for t in paragraphs_en(p.get("Description_EN"))):
             waiting.append(code)            # čaká na preklad (limit) – zatiaľ sa nepošle
             continue
         items.append(build_item(code, p, cache, cat))
+    no_price = [i["code"] for i in items if i.get("_no_price")]
+    items = [i for i in items if not i.get("_no_price")]
     disambiguate(items)
 
     out, new, updated, std_filled, std_missing = [], 0, 0, [], []
+    new_variants, no_price_variants = [], []
     for it in items:
         hits = [shop[v[0]] for v in it["variants"] if v[0] in shop]
         if any(not is_var for _, is_var in hits):
@@ -369,20 +465,47 @@ def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, trans
             conflicts.append(it["code"])        # farby rozdelené vo viacerých produktoch
             continue
         guid = guids.pop() if guids else None
+        # nová farba (nie je v Shoptete) ide do feedu len s cenou z www.acerbis.com; existujúce farby vždy
+        send, price = [], {}
+        for v in it["variants"]:
+            if v[0] in shop:
+                send.append(v)
+                continue
+            pv = variant_price(v[0], it["code"], prices)
+            if not pv:
+                no_price_variants.append(v[0])
+                continue
+            send.append(v)
+            price[v[0]] = pv
+            new_variants.append(v[0])
+            if v[0] not in watch and v[0] not in avail:
+                kind = "nový produkt" if guid is None else "nová farba"
+                if stock is not None and v[0] in stock:     # dodávateľ ju už má -> 5-7 dní, netreba sledovať
+                    avail[v[0]] = acfg["availability_supplier_stock"]
+                    log(state, today, f"{kind} (skladom u dodávateľa)", v[0])
+                else:                                       # novinka -> sledovať, kým ju dodávateľ prvýkrát nemá
+                    watch[v[0]] = {"since": today, "product": it["code"]}
+                    avail[v[0]] = acfg["availability_on_request"]
+                    log(state, today, kind, v[0])
+        if not send:
+            continue
         new += guid is None
         updated += guid is not None
         std = {}
-        for vcode, *_ in it["variants"]:     # štandardná cena len tam, kde v Shoptete chýba – existujúcu neprepisuje
-            price = (prices or {}).get(vcode) or (prices or {}).get(it["code"])
-            if price and not (shop_std or {}).get(vcode):
-                std[vcode] = price
+        for vcode, *_ in send:                  # štandardná cena len tam, kde v Shoptete chýba – existujúcu neprepisuje
+            if vcode in price:
+                continue
+            pv = variant_price(vcode, it["code"], prices)
+            if pv and not (shop_std or {}).get(vcode):
+                std[vcode] = pv
         std_filled.extend(std)
-        if any(not (shop_std or {}).get(v) and not (prices or {}).get(v) and not (prices or {}).get(it["code"])
-               for v, *_ in it["variants"]):
+        if any(not (shop_std or {}).get(v) and v not in price and not variant_price(v, it["code"], prices)
+               for v, *_ in send):
             std_missing.append(it["code"])
-        out.append(to_xml(it, guid, cat, std))
+        out.append(to_xml(it, guid, cat, std, price, avail, send))
 
     return {"category": name, "acerbis_products": len(prods), "in_feed": len(out), "updated": updated, "new": new,
+            "new_variants": new_variants, "waiting_price": no_price, "waiting_price_variants": no_price_variants,
             "translated_now": len(todo), "chars_now": sum(map(len, todo)), "waiting_translation": waiting,
             "skipped_not_migrated": skipped, "conflicts": conflicts,
             "std_price_filled": std_filled, "std_price_unknown": std_missing, "_items": out}
@@ -432,16 +555,52 @@ def main() -> int:
         (OUT_DIR / "acerbis-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), "utf-8")
         return 1
 
+    state_file = CACHE_DIR / "acerbis_state.json"
+    state = json.loads(state_file.read_text("utf-8")) if state_file.exists() else {}
+    today = date.today().isoformat()
     report, failed, items, ok, seen, mismatch = [], False, [], 0, set(), False
+
+    # 1) kategórie: kontrola názvu, ceny z webu, data z Marketing Tool
+    fetched: dict[str, dict] = {}
     for name in list(acfg["categories"]):
         cat = acfg["categories"][name]
         try:
             check_category(name, cat, shop_cats)
-            web_err = web_prices(name, cat, store, refresh_days, date.today().isoformat())
-            r = run_category(name, cat, fetch_acerbis(cat["acerbis_category"], cat.get("acerbis_page", cat["acerbis_category"]), token),
-                             shop, translator, budget, cache, shop_std, store.get("prices", {}))
-            if web_err:
-                r["web_prices_error"] = web_err     # len upozornenie v reporte, feed sa zverejní s cenami z cache
+            web_err = web_prices(name, cat, store, refresh_days, today)
+            prods = fetch_acerbis(cat["acerbis_category"], cat.get("acerbis_page", cat["acerbis_category"]), token)
+            fetched[name] = {"prods": prods, "web_err": web_err}
+        except CategoryMismatch as e:           # nesedí názov kategórie -> STOP pre túto kategóriu, mail
+            report.append({"category": name, "error": safe_err(e), "category_mismatch": True})
+            failed = mismatch = True
+        except Exception as e:                  # zlá kategória: jej produkty sa v tomto behu len neaktualizujú
+            report.append({"category": name, "error": safe_err(e)})
+            failed = True
+
+    # 2) sklad u dodávateľa – len sledované novinky a nové farby s cenou (1 požiadavka na 50 kódov)
+    prices = store.get("prices", {})
+    cand = set(state.get("watch", {}))
+    for f in fetched.values():
+        for code, p in f["prods"].items():
+            for c in p.get("Colors", []):
+                v = f"{code}.{c['ColorCode']}"
+                if v not in shop and variant_price(v, code, prices):
+                    cand.add(v)
+    stock, stock_err = None, None
+    if cand:
+        try:
+            stock = a4y_in_stock(sorted(cand))
+        except Exception as e:                  # dodávateľ nedostupný -> dostupnosti sa dnes nemenia
+            stock_err = safe_err(e)
+    watch_res = update_watch(state, stock, acfg, today)
+
+    # 3) feed
+    for name, f in fetched.items():
+        cat = acfg["categories"][name]
+        try:
+            r = run_category(name, cat, f["prods"], shop, translator, budget, cache, shop_std, prices,
+                             state, acfg, today, stock)
+            if f["web_err"]:
+                r["web_prices_error"] = f["web_err"]   # len upozornenie v reporte, feed sa zverejní s cenami z cache
             for x in r.pop("_items"):            # ten istý kód v 2 kategóriách -> do feedu len raz
                 m = re.search(r"<CODE>([^<.]+)\.", x)
                 if m and m.group(1) in seen:
@@ -452,12 +611,11 @@ def main() -> int:
             report.append(r)
             if r["conflicts"]:
                 failed = True                   # upozornenie mailom z GitHubu
-        except CategoryMismatch as e:           # nesedí názov kategórie -> STOP pre túto kategóriu, mail
-            report.append({"category": name, "error": safe_err(e), "category_mismatch": True})
-            failed = mismatch = True
-        except Exception as e:                  # zlá kategória: jej produkty sa v tomto behu len neaktualizujú
+        except Exception as e:
             report.append({"category": name, "error": safe_err(e)})
             failed = True
+    report.append({"supplier_stock": {"checked": len(cand), "in_stock": len(stock or ()), "error": stock_err,
+                                      "watching": sorted(state.get("watch", {})), **watch_res}})
     if ok or mismatch:
         # pri nesediacej kategórii sa NESMIE ponechať starý feed (mal by starý názov -> duplicitná kategória);
         # zverejní sa feed len s overenými kategóriami (aj prázdny) -> Shoptet nič nezmení
@@ -467,6 +625,7 @@ def main() -> int:
     report.append({"feed": FEED_FILE, "products": len(items)})
     cache_file.write_text(json.dumps(cache, ensure_ascii=False, indent=0, sort_keys=True), "utf-8")
     price_file.write_text(json.dumps(store, ensure_ascii=False, indent=0, sort_keys=True), "utf-8")
+    state_file.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
     budget.save()
     print(json.dumps(report, ensure_ascii=False, indent=2))
     OUT_DIR.mkdir(exist_ok=True)

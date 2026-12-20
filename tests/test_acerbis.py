@@ -16,20 +16,102 @@ class Fake:
         return ["Montážna sada je súčasťou balenia" for _ in texts]
 
 
-def run(tmp_path, monkeypatch, shop):
+ACFG = {"availability_on_request": "Na dotaz", "availability_supplier_stock": "Dostupnosť 5-7 dní"}
+
+
+def run(tmp_path, monkeypatch, shop, prices=None, state=None, stock=None):
     monkeypatch.setattr(a, "OUT_DIR", tmp_path)
     b = a.Budget(1000, 1000, tmp_path / "_u.json")
-    r = a.run_category("t", CAT, {"0000001": P}, shop, Fake(), b, {})
+    r = a.run_category("t", CAT, {"0000001": P}, shop, Fake(), b, {}, prices=prices,
+                       state=state if state is not None else {}, acfg=ACFG, today="2026-12-21", stock=stock)
     a.write_feed(r.pop("_items"))
     return r, (tmp_path / "acerbis.xml").read_text("utf-8")
 
 
-def test_new_product_without_price(tmp_path, monkeypatch):
-    r, xml = run(tmp_path, monkeypatch, {})
-    assert r["new"] == 1 and "<GUID>" not in xml
+def test_new_product_without_price_is_not_sent(tmp_path, monkeypatch):
+    st = {}
+    r, xml = run(tmp_path, monkeypatch, {}, state=st)
+    assert r["new"] == 0 and r["in_feed"] == 0 and "<SHOPITEM>" not in xml
+    assert r["waiting_price"] == ["0000001"] and not st["watch"]
+
+
+def test_new_product_with_price_is_visible_and_watched(tmp_path, monkeypatch):
+    st = {}
+    r, xml = run(tmp_path, monkeypatch, {}, prices={"0000001.090": "89.95"}, state=st, stock=set())
+    assert r["new"] == 1 and "<GUID>" not in xml and "<VISIBILITY>visible</VISIBILITY>" in xml
     assert "Kryt pod motor Acerbis Honda CRF 300 L 2021–2022" in xml
-    assert "<PRICE_VAT></PRICE_VAT>" in xml and "<STOCK>" not in xml
+    assert "<PRICE_VAT>89.95</PRICE_VAT><STANDARD_PRICE>89.95</STANDARD_PRICE>" in xml
+    assert "<AVAILABILITY_OUT_OF_STOCK>Na dotaz</AVAILABILITY_OUT_OF_STOCK>" in xml
+    assert "0000001.110" not in xml                 # červená nemá cenu na acerbis.com -> zatiaľ nie
+    assert r["waiting_price_variants"] == ["0000001.110"] and "<STOCK>" not in xml
     assert "<VALUE>HONDA CRF 300 L</VALUE>" in xml and "<VALUE>2021</VALUE>" in xml
+    assert list(st["watch"]) == ["0000001.090"] and st["availability"]["0000001.090"] == "Na dotaz"
+    assert st["log"][-1]["event"] == "nový produkt"
+
+
+def test_new_product_already_in_supplier_stock(tmp_path, monkeypatch):
+    st = {}
+    r, xml = run(tmp_path, monkeypatch, {}, prices={"0000001.090": "89.95"}, state=st, stock={"0000001.090"})
+    assert "<AVAILABILITY_OUT_OF_STOCK>Dostupnosť 5-7 dní</AVAILABILITY_OUT_OF_STOCK>" in xml
+    assert not st["watch"] and st["availability"]["0000001.090"] == "Dostupnosť 5-7 dní"
+
+
+def test_existing_product_new_color_only_with_price(tmp_path, monkeypatch):
+    st = {}
+    shop = {"0000001.090": ("G1", True)}
+    r, xml = run(tmp_path, monkeypatch, shop, state=st)
+    assert "<GUID>G1</GUID>" in xml and "0000001.110" not in xml and "<VISIBILITY>" not in xml
+    assert "<PRICE_VAT></PRICE_VAT>" in xml and "AVAILABILITY_OUT_OF_STOCK" not in xml   # existujúca farba sa nemení
+    r, xml = run(tmp_path, monkeypatch, shop, prices={"0000001.110": "99.95"}, state=st, stock=set())
+    assert "<CODE>0000001.110</CODE>" in xml and "<PRICE_VAT>99.95</PRICE_VAT>" in xml
+    assert xml.count("AVAILABILITY_OUT_OF_STOCK>Na dotaz") == 1 and st["log"][-1]["event"] == "nová farba"
+
+
+def test_watch_until_first_supplier_stock():
+    st = {"watch": {"0000001.090": {"since": "2026-12-01", "product": "0000001"}, "0000002.090": {}},
+          "availability": {}}
+    res = a.update_watch(st, {"0000001.090"}, ACFG, "2026-12-21")
+    assert res["now_in_stock"] == ["0000001.090"] and list(st["watch"]) == ["0000002.090"]
+    assert st["availability"] == {"0000001.090": "Dostupnosť 5-7 dní", "0000002.090": "Na dotaz"}
+    # dodávateľ nedostupný -> nič sa nemení
+    before = repr(st)
+    a.update_watch(st, None, ACFG, "2026-12-22")
+    assert repr(st) == before
+
+
+class FakeResp:
+    def __init__(self, items):
+        self.items = items
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return {"data": {"products": {"items": [{"sku": s} for s in self.items]}}}
+
+
+class FakeSession:
+    def __init__(self, have):
+        self.have, self.calls, self.headers = have, [], {}
+
+    def post(self, url, json, timeout):
+        import re
+        self.calls.append(json["query"])
+        asked = re.findall(r'"AC ([^"]+)"', json["query"])
+        return FakeResp([f"AC {c}" for c in asked if c in self.have] + ["CY 0028030.090"])
+
+
+def test_a4y_in_stock_batches():
+    s = FakeSession({"0000001.090", "0000003.110"})
+    codes = [f"000000{i}.090" for i in range(1, 8)] + ["0000003.110"]
+    got = a.a4y_in_stock(codes, batch=3, pause=0, session=s)
+    assert got == {"0000001.090", "0000003.110"} and len(s.calls) == 3
+    assert 'sku:{in:["AC 0000001.090"' in s.calls[0]
+
+
+def test_variant_price_fallback():
+    assert a.variant_price("1.090", "1", {"1": "10.00"}) == "10.00"           # web nemá ceny po farbách
+    assert a.variant_price("1.110", "1", {"1": "10.00", "1.090": "10.00"}) is None
 
 
 def test_existing_variants_get_guid(tmp_path, monkeypatch):
@@ -104,7 +186,7 @@ def test_std_price_only_where_missing(tmp_path, monkeypatch):
     b = a.Budget(1000, 1000, tmp_path / "_u.json")
     shop = {"0000001.090": ("G1", True), "0000001.110": ("G1", True)}
     r = a.run_category("t", CAT, {"0000001": P}, shop, Fake(), b, {},
-                       shop_std={"0000001.090": 79.95, "0000001.110": 0.0}, prices=a.parse_web_prices(WEB))
+                       shop_std={"0000001.090": 79.95, "0000001.110": 0.0}, prices=a.parse_web_prices(WEB), acfg=ACFG)
     xml = "".join(r["_items"])
     assert r["std_price_filled"] == ["0000001.110"]
     assert "<STANDARD_PRICE>99.95</STANDARD_PRICE>" in xml and "79.95" not in xml and xml.count("<STANDARD_PRICE>") == 1
@@ -120,3 +202,38 @@ def test_web_prices_refresh_weekly(monkeypatch):
     assert len(calls) == 1                          # menej ako 7 dní -> web sa nečíta
     a.web_prices("t", cat, store, 7, "2026-12-26")
     assert len(calls) == 2 and store["prices"]["0000001"] == "89.95"
+
+
+def test_main_end_to_end(tmp_path, monkeypatch):
+    import json
+    import shutil
+    root = tmp_path / "repo"
+    (root / "cache").mkdir(parents=True)
+    shutil.copy(a.ROOT / "config.yaml", root / "config.yaml")
+    monkeypatch.setattr(a, "ROOT", root)
+    monkeypatch.setattr(a, "CACHE_DIR", root / "cache")
+    monkeypatch.setattr(a, "OUT_DIR", root / "public")
+    monkeypatch.setenv("SHOPTET_EXPORT_URL", "https://x/export")
+    monkeypatch.delenv("GOOGLE_TRANSLATE_KEY", raising=False)
+    cat = a.yaml.safe_load((root / "config.yaml").read_text("utf-8"))["acerbis"]["categories"]["kryty"]
+    shop_cats = {str(cat["shoptet_category_id"]): {a.cat_path(cat["default_category"])}}
+    monkeypatch.setattr(a, "fetch_shop", lambda url, m: ({"0000002.090": ("G2", True)}, shop_cats, {}))
+    monkeypatch.setattr(a, "web_prices", lambda *x: None)
+    p2 = {**P, "Code": "0000002"}
+    monkeypatch.setattr(a, "fetch_acerbis", lambda *x: {"0000001": P, "0000002": p2})
+    asked = []
+    monkeypatch.setattr(a, "a4y_in_stock", lambda codes: asked.extend(codes) or set())
+    (root / "cache" / "acerbis_prices.json").write_text(json.dumps({"prices": {"0000001.090": "89.95"}}))
+    (root / "cache" / "acerbis.json").write_text(json.dumps({a.h("Mounting kit included"): "Montážna sada"}))
+    cat_min = dict(cat, min_items=1)
+    conf = a.yaml.safe_load((root / "config.yaml").read_text("utf-8"))
+    conf["acerbis"]["categories"]["kryty"] = cat_min
+    (root / "config.yaml").write_text(a.yaml.safe_dump(conf, allow_unicode=True), "utf-8")
+    assert a.main() == 0
+    xml = (root / "public" / "acerbis.xml").read_text("utf-8")
+    st = json.loads((root / "cache" / "acerbis_state.json").read_text("utf-8"))
+    assert asked == ["0000001.090"]                      # dodávateľ sa pýta len na novinku
+    assert xml.count("<SHOPITEM>") == 2 and "<GUID>G2</GUID>" in xml
+    assert list(st["watch"]) == ["0000001.090"]
+    rep = json.loads((root / "public" / "acerbis-report.json").read_text("utf-8"))
+    assert rep[-2]["supplier_stock"]["watching"] == ["0000001.090"]
