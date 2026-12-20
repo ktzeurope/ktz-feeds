@@ -183,6 +183,7 @@ Každá ďalšia kategória Acerbis sa robí rovnako. Úpravy idú cez JS v kart
 |---|---|---|---|
 | `kryty` | Skid Plates 10029 | Kryty pod motor na enduro a motokros (21091) | od 19. 12. 2026 |
 | `kryty_motora` | X-Power 10037 (www.acerbis.com: Clutch / ignition cover protection) | Kryty motora na enduro a motokros (21163, URL /kryty-motora-na-motorku/) | od 20. 12. 2026 |
+| `nadrze` | Tanks 28 – len podkategórie podľa značky (`acerbis_subcategories`) | Palivové nádrže na motorku (22192, URL /palivova-nadrz-na-motorku/) | od 21. 12. 2026 |
 
 **Kryty motora (20. 12. 2026):** každý X-Power = sada krytu spojky aj zapaľovania (obe strany) → `product_noun` „Kryty motora“.
 Kategória premenovaná (predtým „Kryty spojky a zapaľovania na motorku“), nové title/meta/texty. „Veko“ do názvu nedávať –
@@ -203,6 +204,21 @@ CSS filtra Model je spoločné pre všetky kategórie (parameter 209/224) – do
 ešte neexistuje, pridať cez pouzitelne-kombinacie), skontrolovať filter Model (produkty dostanú Model až z feedu)
 a starý parameter „Rok“ (id 230) vs. „Rok výroby“ z feedu.
 
+**Palivové nádrže (20. 12. 2026):** Acerbis Tanks (28) obsahuje aj viečka, kohúty, montážne sady, aux nádrže a príslušenstvo →
+config `acerbis_subcategories` berie len podkategórie podľa značky (116 nádrží / 240 farieb). **Nová značka u Acerbis = doplniť
+do zoznamu**, inak sa jej nádrže nedostanú do feedu. Kód farby nádrží má bodku (`090.700`, `120.700`) – opravený regex cien
+z acerbis.com (`color-090.700.svg`). Nové farby v `COLOR_SK`: `natural 700`/`clear` = **priesvitná**, `black 700` = čierna atď.
+Názov produktu má objem z EN názvu (`name_capacity: true` → „… – 12 l“). Kategória premenovaná na „Palivové nádrže na motorku“
+(menu „Palivové nádrže“, URL bez zmeny), nové title/meta/horný a spodný text (bez sľubu montáže – servis robí len pneumatiky a pitbike).
+Zlúčenie: 198 farebných produktov → 90 produktov s variantmi (hlavný = sklad → viditeľný → čierny), 108 `-OLD` (99 farieb
++ 9 starých kódov, ktoré Acerbis už nemá: `0013551.*.700`, `0022566.090/.120`, `0022761.*.700`, `0022925.*.770`, `0023172.120`),
+301 zo starých URL. Opravené kódy: `0023950.121` (preklep, čierna) → `0023950.090.700`, `0023950.120` → `.120.700`,
+`0017468.120.700` → `0017468.120`. Všetky nádrže zviditeľnené (Filip 20. 12.), produkty len v kategórii 22192.
+Ceny a VOC40/VOC20 sa preniesli z pôvodných produktov (pozor: štandardná cena je väčšinou 399,95 – nie cena Acerbis).
+Kľúčové slová v Collabime: tag `nadrze`.
+**Po prvom importe feedu:** Pokročilé SEO podľa značky (parameter Motocykel pre kategóriu 22192 ešte neexistuje – založiť),
+texty značiek, logá, display podľa viditeľných produktov, kontrola filtra Model (CSS 209/224 je spoločné).
+
 ### Poučenia zo zlúčenia (platí pre ďalšie kategórie)
 
 - Kódy oranžovej KTM majú tvar `KÓD.011.016` (Acerbis ColorCode `011.016`) – pri hľadaní produktov nefiltrovať len `\d{7}\.\d{3}`,
@@ -212,6 +228,8 @@ a starý parameter „Rok“ (id 230) vs. „Rok výroby“ z feedu.
   Do SHOPITEM treba dať aj jeden existujúci variant (CODE + Farba), podľa neho sa produkt spáruje.
 - SHOPITEM bez `NAME` pri nespárovanom produkte = chyba EMPTY_NAME.
 - 20. 12. omylom vzniklo 10 skrytých produktov s variantom `KÓD.011.016-CHYBA` – 20. 12. zmazané spolu s 39 `-OLD` (Kryty motora).
+- Kód v Shoptete môže mať preklep (0023950.121 s názvom „| 0023950.090“) – pred zlúčením porovnať kódy s farbami Acerbis
+  aj s názvom produktu.
 - Časté sťahovanie exportu Shoptetu (36 MB) vedie k 403 aj pre GitHub beh – počas migrácie sťahovať export čo najmenej.
 
 ## Otvorené
