@@ -1,7 +1,7 @@
 # Acerbis → fullgas.shop – postup a poznámky
 
 Prvá kategória: **Kryty pod motor** (Acerbis Skid Plates 10029). Ďalšie kategórie Acerbis sa robia rovnako, postup je nižšie.
-Posledná aktualizácia: 20. 12. 2026 (doplnený krok SEO pri novej kategórii)
+Posledná aktualizácia: 20. 12. 2026 (doplnený vzor SEO kategórie a podkategórií podľa krytov pod motor)
 
 ## Ako to funguje
 
@@ -79,6 +79,79 @@ Keď Acerbis v danom behu nebeží, workflow prevezme posledný zverejnený `ace
 - **Zobrazenie v e-shope:** na stránke kategórie prejsť produkty a pozrieť, či majú dlaždice (`.advanced-parameter`) alebo `select` vo formulári `#product-detail-form`.
 - **Zdroj Acerbis:** JSON `…/json/v22/motorsport/<kategória>/products?format=JSON&token=…` – pri produkte `Colors` (ColorCode) a `Images` (ColorCode, HiddenInWeb). Token je na stránke kategórie v odkaze Export a je viazaný na reláciu.
 
+## SEO kategórie a podkategórií – vzor Kryty pod motor (skidplaty, 19. 12. 2026)
+
+Takto je vyladená kategória **Kryty pod motor** (Shoptet id 21091, URL `/kategoria/motocyklove-kryty-pod-motor/`).
+Každá ďalšia kategória Acerbis sa robí rovnako. Úpravy idú cez JS v karte fullgas.shop (fetch admin stránky → FormData →
+`__csrf__` z `#react-widgets` data-common → POST → znova načítať a overiť).
+
+### 1. Hlavná kategória (/admin/kategorie-detail/?id=N)
+- **H1 (pole `title`):** „Kryty pod motor na enduro a motokros“. Text v menu (`linkText`, „Kryty pod motor“) a URL sa **nemenia**.
+- **Title (`metaTitle`):** „Kryty pod motor na enduro a cross (skid plate) | Fullgas.shop“ – hlavné slovo + synonymum/EN výraz + značka obchodu.
+- **Meta description:** čo to je, aké značky produktov (Acerbis, Cross Pro, Polisport, Zeta), plast/hliník, výber podľa značky a modelu, predajňa Senica.
+- **Horný text (`description`):** 1 odsek – čo produkt chráni, aké značky a materiály máme, výzva „vyberte značku nižšie alebo model vo filtri“.
+- **Spodný text (`secondDescription`):** H2 sekcie – *Plastový alebo hliníkový?* / *Ako vybrať na svoj motocykel* (model + ročník) / *Montáž a poradenstvo v Senici*.
+- Nepísať nepravdy typu „pasujú na všetky značky“.
+
+### 2. Podkategórie podľa značky = parametrické kategórie (Pokročilé SEO)
+- Na webe vyzerajú ako bežné podkategórie, ale sú to kombinácie parametra **Motocykel** (Pokročilé SEO id **122**).
+  Zoznam: `/admin/kombinacie-parametricke-kategorie/?id=122`, úprava `/admin/uprava-kombinacie/?id=<comboId>&cid=122`.
+- ID kombinácií: BETA 24188, FANTIC 24191, GAS GAS 24194, HONDA 24197, HUSQVARNA 24200, KAWASAKI 24203, KTM 24206,
+  SUZUKI 24209, YAMAHA 24212, ROYAL ENFIELD 24215, HUSABERG 27958, SHERCO 27961, TRIUMPH 27964, BIMOTA 27967, CFMOTO 27970, AJP 27973.
+- **Nová značka:** `/admin/kombinacie-parametricke-kategorie/pouzitelne-kombinacie/?id=122` → POST `action=setNew`,
+  `paramKeys[]`, `url[k]` = `kryty-pod-motor-<znacka>`, `title[k]` = „Kryty pod motor <Značka>“. Značka sa ponúkne až keď
+  ju má aspoň jeden produkt v parametri Motocykel → najprv doplniť parametre produktom (bod 4).
+- **Polia každej značky:** `title` „Kryty pod motor <Značka>“; `metaTitle` „Kryt pod motor <Značka> – skid plate na motorku | Fullgas.shop“;
+  `metaDescription` „Kryty pod motor (skid plate) pre <Značka> <modely>. Plastové aj hliníkové, kompatibilita podľa modelu a ročníka. Predajňa a servis v Senici.“;
+  `pageDescription` 1 odsek so značkou a jej modelmi (zo skutočných hodnôt filtra Model na stránke značky);
+  `pageSecondDescription` H2 *Prečo kryt pod motor na <Značka>* / *Plastový alebo hliníkový kryt* / *Ako vybrať správny kryt*;
+  `displayList` + `displayDetail` zapnuté.
+- **Značka, ktorej produkty sú na webe skryté, sa vypne** (odškrtnúť `displayList` a `displayDetail`) – inak stránka
+  ukazuje všetky produkty kategórie = duplicitný obsah. 19. 12. vypnuté: Sherco, Triumph, Royal Enfield. Zapnúť, keď
+  sa ich produkty zviditeľnia.
+- Texty sa píšu všeobecne pre všetky materiály v kategórii (nie len pre Acerbis plast).
+
+### 3. Logá značiek
+- Zdroj Wikimedia Commons / Wikidata (P154). Prerobiť na **štvorec 300×300 px, biele pozadie, okraj 6 px**, PNG,
+  názov `logo-<znacka>-kryty.png`.
+- Nahranie: POST `/admin/action/ParametricCategoryEdit/UploadImage/?id=<comboId>&cid=122` (polia `name`, `fieldName=image`,
+  `__csrf__`, `Filedata`) → odpoveď `.data` = cesta (`/user/categories/orig/…`) → **uložiť ju do poľa `image`** formulára
+  kombinácie (samotný upload obrázok nepriradí).
+- Široké logá (Honda, Fantic, CFMOTO) sú v dlaždici menšie – Shoptet tam dáva štvorec, väčšie len úpravou šablóny.
+
+### 4. Filtrovacie parametre produktov
+- Každý produkt v kategórii musí mať **Motocykel / Model / Rok výroby** (Acerbis ich má z feedu, ostatné – Cross Pro,
+  Zeta, Polisport… – doplniť ručne v admine, `informationParameterName[]` + `informationParameterValue[i][]`,
+  existujúce hodnoty zachovať a len pridať).
+- Formát hodnôt rovnaký ako Acerbis: Motocykel veľkými (`KTM`, `GAS GAS`), Model = `ZNAČKA MODEL` (`KTM EXC-F 250`,
+  `HUSQVARNA FE 501`), Rok výroby = jednotlivé roky.
+- Kontrola: filter Motocykel na hlavnej kategórii musí pokryť **všetky viditeľné produkty** (pri krytoch 83/83).
+- Produkty, ktoré do kategórie nepatria (pri krytoch: chránič riadidiel Yamaha PW50, 2× Polisport PDS Protector), presunúť – čaká na Filipa.
+
+### 5. Filter Model až po výbere značky (CSS v Nastavenia › HTML kódy › hlavička)
+- Filter **Motocykel** = `.filter-section-parametric-id-209`, **Model** = `.filter-section-parametric-id-224` (ID sú pri inej kategórii iné – zistiť na webe).
+- Model je skrytý, kým nie je zaškrtnutá značka; po zaškrtnutí ukáže **len modely zaškrtnutej značky** (pravidlo
+  pre každú značku: `#category-filter-hover:has(.…-209 input[value="KTM"]:checked) .…-224 fieldset > div:has(> input[name="pv[]"][value^="KTM "]:not(:disabled)) {display:block}`).
+- Pravidlá musia vychádzať z **zaškrtnutých inputov v `#category-filter-hover`** (`:has()`), nie z triedy `body` – Shoptet
+  pri AJAX prechode medzi značkami nechá starú triedu `body`.
+- Na stránkach značiek (`body.subtype-category-parametric`) sa skryjú neaktívne (disabled) modely.
+- Motocykel je nad Modelom (CSS `order` vo flexe filtrov).
+- **Nová značka = pridať do CSS jej riadok**, inak sa jej modely po zaškrtnutí nezobrazia.
+
+### 6. Parametrické kategórie podľa modelu (Pokročilé SEO id 125)
+- 166 kombinácií model × kryty, SEO vyplnené (title, metaTitle, metaDescription, pageDescription), ale URL sú
+  **301 presmerované na stránky značiek**. Rozhodnutie 19. 12.: **nechať, nemazať, nemeniť.**
+
+### Checklist pre novú kategóriu (po schválení návrhu)
+1. Hlavná kategória: H1, title, meta, horný a spodný text (menu text a URL nechať).
+2. Doplniť Motocykel / Model / Rok výroby všetkým ne-Acerbis produktom; skontrolovať pokrytie filtra.
+3. Parametrické SEO podľa značky (nový parameter v Pokročilom SEO, ak ešte nie je) – všetky značky s produktmi, texty podľa vzoru, display zapnuté.
+4. Značky so skrytými produktmi vypnúť.
+5. Logá 300×300 nahrať a uložiť do `image`.
+6. CSS filtra Model (ID sekcií filtrov tejto kategórie, riadok na každú značku).
+7. Produkty, ktoré do kategórie nepatria → návrh na presun.
+8. Kontrola na webe: H1, title, meta, počet produktov na stránkach značiek, logá, filter Model po kliknutí na značku aj po AJAX prechode medzi značkami.
+
 ## Nová kategória Acerbis – postup
 
 1. Na marketing.acerbis.it zistiť ID kategórie (napr. Skid Plates = 10029).
@@ -92,7 +165,7 @@ Keď Acerbis v danom behu nebeží, workflow prevezme posledný zverejnený `ace
      sedieť s tým, čo produkt naozaj je (napr. len spojka / len zapaľovanie / sada) – pri rozdielnych typoch v jednej
      kategórii podstatné meno podľa EN názvu produktu,
    - `short_intro` (krátky popis) a nadpisy popisu,
-   - parametrické SEO stránky podľa značky (vzor Pokročilé SEO id 122 pri krytoch pod motor), filter Model až na stránkach značiek,
+   - parametrické SEO stránky podľa značky, logá, filtre a CSS filtra Model – **presne podľa sekcie „SEO kategórie a podkategórií – vzor Kryty pod motor“ nižšie** (checklist na konci sekcie),
    - Shoptet páruje kategóriu podľa **názvu** → názov kategórie zafixovať v Shoptete **pred** krokom 4 a 5,
      neskoršie premenovanie = najprv `config.yaml`, inak vznikne duplicitná kategória.
 4. Do `config.yaml` → `acerbis.categories` pridať blok podľa vzoru `kryty` (`acerbis_category`, `shoptet_category_id`, `category_text` s `>>` pred poslednou úrovňou, `default_category`, `product_noun`, `short_intro`, `web_listing` – stránka kategórie na www.acerbis.com, bez nej nevzniknú novinky, `min_items`).
