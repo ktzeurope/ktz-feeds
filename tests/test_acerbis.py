@@ -227,7 +227,7 @@ def test_main_end_to_end(tmp_path, monkeypatch):
     (root / "cache" / "acerbis.json").write_text(json.dumps({a.h("Mounting kit included"): "Montážna sada"}))
     cat_min = dict(cat, min_items=1)
     conf = a.yaml.safe_load((root / "config.yaml").read_text("utf-8"))
-    conf["acerbis"]["categories"]["kryty"] = cat_min
+    conf["acerbis"]["categories"] = {"kryty": cat_min}     # ostatné kategórie nie sú v exporte testu
     (root / "config.yaml").write_text(a.yaml.safe_dump(conf, allow_unicode=True), "utf-8")
     assert a.main() == 0
     xml = (root / "public" / "acerbis.xml").read_text("utf-8")
@@ -237,3 +237,41 @@ def test_main_end_to_end(tmp_path, monkeypatch):
     assert list(st["watch"]) == ["0000001.090"]
     rep = json.loads((root / "public" / "acerbis-report.json").read_text("utf-8"))
     assert rep[-2]["supplier_stock"]["watching"] == ["0000001.090"]
+
+
+def test_capacity_and_tank_color_codes():
+    assert a.capacity("FUEL TANK FOR HONDA CRF 250 L-M 12,5L") == "12,5 l"
+    assert a.capacity("FUEL TANK FOR KTM 17L") == "17 l"
+    assert a.capacity("FUEL TANKS FOR YAMAHA 5L") == "5 l"
+    assert a.capacity("FUEL TANK FOR SUZUKI") == ""
+    assert a.color_sk({"ColorDescription_EN": "090.700 - Black 700"}) == "čierna"
+    assert a.color_sk({"ColorDescription_EN": "120.700 - Natural 700"}) == "priesvitná"
+    html = ('<div class="card-product"><a class="js-card-product" href="/x/0026306"></a>'
+            '<button class="button-thumb-color" content-image="https://m/colors/color-090.700.svg" product-price="369.95"></button>'
+            '<button class="button-thumb-color" content-image="https://m/colors/color-120.700.svg" product-price="379.95"></button></div>')
+    pr = a.parse_web_prices(html)
+    assert pr["0026306.090.700"] == "369.95" and pr["0026306.120.700"] == "379.95"
+
+
+def test_tank_name_with_capacity():
+    p = {**P, "ProductName_EN": "FUEL TANK FOR KTM 12L"}
+    it = a.build_item("0000001", p, {a.h(x): x for x in a.paragraphs_en(p.get("Description_EN"))},
+                      {"product_noun": "Palivová nádrž", "short_intro": "x", "name_capacity": True})
+    assert it["name"].startswith("Palivová nádrž Acerbis") and "– 12 l" in it["name"]
+
+
+def test_fetch_acerbis_subcategory_filter(monkeypatch):
+    class R:
+        def __init__(s, text="", j=None): s.text, s._j = text, j
+        def raise_for_status(s): pass
+        def json(s): return s._j
+    j = {"Categories": [{"SubCategories": [
+        {"Description_EN": "KTM", "Products": [{"Code": "0000001"}]},
+        {"Description_EN": "Gas Caps", "Products": [{"Code": "0000009"}]}]}]}
+    class S:
+        headers = {}
+        def get(s, url, **k):
+            return R('format=CSV&token=' + "a" * 30) if "/json/" not in url else R(j=j)
+    monkeypatch.setattr(a.requests, "Session", S)
+    assert list(a.fetch_acerbis(28, "28", "", ["KTM"])) == ["0000001"]
+    assert sorted(a.fetch_acerbis(28, "28")) == ["0000001", "0000009"]
