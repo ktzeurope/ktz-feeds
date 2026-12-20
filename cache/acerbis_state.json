@@ -1,4 +1,261 @@
 {
- "availability": {},
- "watch": {}
+ "availability": {
+  "0013539.090": "Momentálne nedostupné",
+  "0013540.020": "Momentálne nedostupné",
+  "0013650.090": "Momentálne nedostupné",
+  "0013873.090": "Momentálne nedostupné",
+  "0013922.020": "Momentálne nedostupné",
+  "0013975.090": "Momentálne nedostupné",
+  "0013976.090": "Momentálne nedostupné",
+  "0013985.090": "Momentálne nedostupné",
+  "0015936.010": "Momentálne nedostupné",
+  "0016310.010": "Momentálne nedostupné",
+  "0021932.090": "Momentálne nedostupné",
+  "0022388.090": "Momentálne nedostupné",
+  "0023290.110": "Momentálne nedostupné",
+  "0023828.010": "Momentálne nedostupné",
+  "0023828.030": "Momentálne nedostupné",
+  "0023828.040": "Momentálne nedostupné",
+  "0023828.060": "Momentálne nedostupné",
+  "0023828.090": "Momentálne nedostupné",
+  "0023828.110": "Momentálne nedostupné",
+  "0023828.130": "Momentálne nedostupné",
+  "0023922.237": "Momentálne nedostupné",
+  "0024291.090": "Momentálne nedostupné",
+  "0024691.090": "Momentálne nedostupné"
+ },
+ "log": [
+  {
+   "code": "0013539.090",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0013540.020",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0013650.090",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0013873.090",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0013922.020",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0013975.090",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0013976.090",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0013985.090",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0015936.010",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0016310.010",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0021932.090",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0022388.090",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0023290.110",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0023828.090",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0023828.010",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0023828.030",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0023828.040",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0023828.060",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0023828.110",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0023828.130",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0023922.237",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0024291.090",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  },
+  {
+   "code": "0024691.090",
+   "date": "2026-12-20",
+   "event": "ručne Momentálne nedostupné (dodávateľ nemá)"
+  }
+ ],
+ "watch": {
+  "0013539.090": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0013539",
+   "since": "2026-12-20"
+  },
+  "0013540.020": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0013540",
+   "since": "2026-12-20"
+  },
+  "0013650.090": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0013650",
+   "since": "2026-12-20"
+  },
+  "0013873.090": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0013873",
+   "since": "2026-12-20"
+  },
+  "0013922.020": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0013922",
+   "since": "2026-12-20"
+  },
+  "0013975.090": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0013975",
+   "since": "2026-12-20"
+  },
+  "0013976.090": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0013976",
+   "since": "2026-12-20"
+  },
+  "0013985.090": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0013985",
+   "since": "2026-12-20"
+  },
+  "0015936.010": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0015936",
+   "since": "2026-12-20"
+  },
+  "0016310.010": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0016310",
+   "since": "2026-12-20"
+  },
+  "0021932.090": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0021932",
+   "since": "2026-12-20"
+  },
+  "0022388.090": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0022388",
+   "since": "2026-12-20"
+  },
+  "0023290.110": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0023290",
+   "since": "2026-12-20"
+  },
+  "0023828.010": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0023828",
+   "since": "2026-12-20"
+  },
+  "0023828.030": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0023828",
+   "since": "2026-12-20"
+  },
+  "0023828.040": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0023828",
+   "since": "2026-12-20"
+  },
+  "0023828.060": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0023828",
+   "since": "2026-12-20"
+  },
+  "0023828.090": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0023828",
+   "since": "2026-12-20"
+  },
+  "0023828.110": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0023828",
+   "since": "2026-12-20"
+  },
+  "0023828.130": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0023828",
+   "since": "2026-12-20"
+  },
+  "0023922.237": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0023922",
+   "since": "2026-12-20"
+  },
+  "0024291.090": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0024291",
+   "since": "2026-12-20"
+  },
+  "0024691.090": {
+   "note": "ručne – dodávateľ nemal skladom",
+   "product": "0024691",
+   "since": "2026-12-20"
+  }
+ }
 }
