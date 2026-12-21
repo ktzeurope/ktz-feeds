@@ -350,6 +350,10 @@ def test_universal_name():
     from feeds.acerbis import build_item, model_name
     assert model_name("MX UNIKO VENTED HANDGUARDS") == "MX Uniko Vented"
     assert model_name("X-FACTORY HANDGUARDS FOR KTM") == "X-Factory"
+    assert model_name("TEKETMAGNET SWINGARM PROTECTION K-H-G") == "Teketmagnet K-H-G"
+    assert model_name("X-BRAKE 2.0 DISC COVER") == "X-Brake 2.0"
+    assert model_name("ACERBIS CHAIN GUIDE") == ""
+    assert model_name("MOUNTING ARGON STANDARD") == "Argon Standard"
     brands = ["KTM", "HONDA", "YAMAHA", "KAWASAKI", "SUZUKI"]
     p = {"Code": "0009846", "ProductName_EN": "MX UNIKO VENTED HANDGUARDS", "Description_EN": "", "Images": [],
          "Colors": [{"ColorCode": "090", "ColorDescription_EN": "090 - black"}],

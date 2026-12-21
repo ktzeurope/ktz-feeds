@@ -375,7 +375,10 @@ def fetch_sources(cat: dict, token: str = "", fetch=None) -> dict[str, dict]:
 
 
 UNIVERSAL_BRANDS = 3                # viac značiek ako toto -> názov „… – univerzálne“
-GENERIC_EN = {"HANDGUARDS", "HANDGUARD", "HAND", "GUARDS", "GUARD", "KIT", "COMPLETE", "SPARE", "PARTS"}
+GENERIC_EN = {"HANDGUARDS", "HANDGUARD", "HAND", "GUARDS", "GUARD", "KIT", "COMPLETE", "SPARE", "PARTS", "ACERBIS",
+              "MOUNTING", "MONT", "DISC", "COVER", "FORK", "GAITERS", "GAITER", "SHOE", "SWINGARM", "PROTECTION",
+              "PROTECTIONS", "PROTECTOR", "PROTECTORS", "CHAIN", "GUIDE", "SLIDER", "REPLACEMENT", "INSERTS",
+              "BRAKE", "LEVER", "LEVERS"}   # typ výrobku je už v slovenskom podstatnom mene
 
 
 def model_name(en: str) -> str:
@@ -392,7 +395,8 @@ def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
     if len(brands) > UNIVERSAL_BRANDS:
         # pasuje na veľa značiek (napr. chrániče rúk na 20 značiek) -> krátky názov, kompatibilita je v popise
         # a parametroch (rozhodnutie 21. 12. 2026)
-        name = f"{noun} Acerbis {model_name(p.get('ProductName_EN', ''))} – univerzálne".replace("  ", " ")
+        model = model_name(p.get("ProductName_EN", ""))
+        name = f"{noun} Acerbis {model} – univerzálne" if model else f"{noun} Acerbis – univerzálne"
     elif apps:
         main = brands[0]
         shown = list(dict.fromkeys(m for b, m, _ in apps if b == main))
