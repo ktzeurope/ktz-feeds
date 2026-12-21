@@ -137,6 +137,10 @@ Každá ďalšia kategória Acerbis sa robí rovnako. Úpravy idú cez JS v kart
 - Na stránkach značiek (`body.subtype-category-parametric`) sa skryjú neaktívne (disabled) modely.
 - Motocykel je nad Modelom (CSS `order` vo flexe filtrov).
 - **Nová značka = pridať do CSS jej riadok**, inak sa jej modely po zaškrtnutí nezobrazia.
+- **Filter sa musí kategórii priradiť:** Nastavenia › Parametre na filtrovanie › Model (`/admin/parametricky-filter-detail/?id=224`),
+  Motocykel (id 209), Rok (id 230) – zaškrtnúť kategóriu a uložiť tlačidlom „Uložiť“ (POST cez fetch nefunguje, `addedPageIds` dopĺňa JS).
+  Bez toho sa filter v kategórii nezobrazí, aj keď produkty parameter majú. Vzor skidplate: Model + Motocykel áno, Rok nie
+  (feed posiela „Rok výroby“, ktorý nie je filtrovací; starý „Rok“ majú len staré produkty → neúplný filter).
 
 ### 6. Parametrické kategórie podľa modelu (Pokročilé SEO id 125)
 - 166 kombinácií model × kryty, SEO vyplnené (title, metaTitle, metaDescription, pageDescription), ale URL sú
@@ -203,6 +207,8 @@ CSS filtra Model je spoločné pre všetky kategórie (parameter 209/224) – do
 **Po prvom importe feedu:** zapnúť značky, ktoré majú viditeľné produkty (Suzuki DR-Z4S, CFMoto 450 MT – CFMOTO kombinácia
 ešte neexistuje, pridať cez pouzitelne-kombinacie), skontrolovať filter Model (produkty dostanú Model až z feedu)
 a starý parameter „Rok“ (id 230) vs. „Rok výroby“ z feedu.
+**21. 12. 2026 po importe hotové:** filter Model (224) priradený kategórii 21163, filter Rok (230) odobratý; zapnuté Suzuki,
+pridané CFMOTO (kombinácia 27979, logo, texty); Aprilia a Royal Enfield ostávajú vypnuté (bez viditeľných produktov).
 
 **Palivové nádrže (20. 12. 2026):** Acerbis Tanks (28) obsahuje aj viečka, kohúty, montážne sady, aux nádrže a príslušenstvo →
 config `acerbis_subcategories` berie len podkategórie podľa značky (116 nádrží / 240 farieb). **Nová značka u Acerbis = doplniť
