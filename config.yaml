@@ -112,8 +112,8 @@ acerbis:
       acerbis_category: 10036      # Fork Protections (Fork Shoe Cover + Accessories)
       acerbis_page: "10036-fork-protections"
       shoptet_category_id: 21097
-      category_text: "Náhradné diely na motorku > Plasty a ochranné prvky na motorku >> Kryty vidlíc na motorku"
-      default_category: "Náhradné diely na motorku > Plasty a ochranné prvky na motorku > Kryty vidlíc na motorku"
+      category_text: "Náhradné diely na motorku > Plasty a ochranné prvky na motorku >> Kryty vidlic na motorku"
+      default_category: "Náhradné diely na motorku > Plasty a ochranné prvky na motorku > Kryty vidlic na motorku"
       product_noun: "Chrániče vidlíc"
       short_intro: "Plastové chrániče vidlíc Acerbis."
       noun_rules:
@@ -162,8 +162,8 @@ acerbis:
       acerbis_category: 10032      # Chain Guides & Chain Sliders
       acerbis_page: "10032-chain-guides---chain-sliders"
       shoptet_category_id: 20830
-      category_text: "Náhradné diely na motorku > Rám na motorku > Kývná vidlica / prepákovanie na motorku >> Lízatká a vodítka reťaze na motorku"
-      default_category: "Náhradné diely na motorku > Rám na motorku > Kývná vidlica / prepákovanie na motorku > Lízatká a vodítka reťaze na motorku"
+      category_text: "Náhradné diely na motorku > Rám na motorku > Kývná vidlica / prepákovanie na motorku >> Lízatka a vodítka reťaze na motorku"
+      default_category: "Náhradné diely na motorku > Rám na motorku > Kývná vidlica / prepákovanie na motorku > Lízatka a vodítka reťaze na motorku"
       product_noun: "Vodítko reťaze"
       short_intro: "Vodítko reťaze Acerbis."
       noun_rules:
