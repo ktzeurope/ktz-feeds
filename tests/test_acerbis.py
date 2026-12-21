@@ -344,3 +344,16 @@ def test_duplicate_color_names_get_code():
     cat = {"product_noun": "Chrániče rúk", "short_intro": "x"}
     names = {v: n for v, n, _ in build_item("0022397", p, {}, cat)["variants"]}
     assert names == {"0022397.090": "čierna", "0022397.325": "čierna/zelená (325)", "0022397.719": "čierna/zelená (719)"}
+
+
+def test_universal_name():
+    from feeds.acerbis import build_item, model_name
+    assert model_name("MX UNIKO VENTED HANDGUARDS") == "MX Uniko Vented"
+    assert model_name("X-FACTORY HANDGUARDS FOR KTM") == "X-Factory"
+    brands = ["KTM", "HONDA", "YAMAHA", "KAWASAKI", "SUZUKI"]
+    p = {"Code": "0009846", "ProductName_EN": "MX UNIKO VENTED HANDGUARDS", "Description_EN": "", "Images": [],
+         "Colors": [{"ColorCode": "090", "ColorDescription_EN": "090 - black"}],
+         "Applications": [{"Brand": b, "Models": [{"Name": "X", "Years": [2020]}]} for b in brands]}
+    it = build_item("0009846", p, {}, {"product_noun": "Chrániče rúk", "short_intro": "x"})
+    assert it["name"] == "Chrániče rúk Acerbis MX Uniko Vented – univerzálne"
+    assert it["params"]["Motocykel"] == brands          # kompatibilita ostáva v parametroch

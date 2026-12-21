@@ -374,11 +374,26 @@ def fetch_sources(cat: dict, token: str = "", fetch=None) -> dict[str, dict]:
     return prods
 
 
+UNIVERSAL_BRANDS = 3                # viac značiek ako toto -> názov „… – univerzálne“
+GENERIC_EN = {"HANDGUARDS", "HANDGUARD", "HAND", "GUARDS", "GUARD", "KIT", "COMPLETE", "SPARE", "PARTS"}
+
+
+def model_name(en: str) -> str:
+    """'MX UNIKO VENTED HANDGUARDS FOR KTM' -> 'MX Uniko Vented' (model z anglického názvu bez typu výrobku)."""
+    head = re.split(r"\s+FOR\s+", en or "", maxsplit=1, flags=re.I)[0]
+    words = [w for w in re.split(r"\s+", head.strip()) if w and w.upper() not in GENERIC_EN]
+    return " ".join(w if (len(w) <= 3 or any(ch.isdigit() for ch in w)) else w.title() for w in words)
+
+
 def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
     apps = [(a["Brand"].strip(), m["Name"].strip(), m["Years"]) for a in p.get("Applications", []) for m in a["Models"]]
     brands = sorted({b for b, _, _ in apps}, key=lambda b: BRAND_PRIO.index(b) if b in BRAND_PRIO else 99)
     noun, intro = product_noun(p, cat)
-    if apps:
+    if len(brands) > UNIVERSAL_BRANDS:
+        # pasuje na veľa značiek (napr. chrániče rúk na 20 značiek) -> krátky názov, kompatibilita je v popise
+        # a parametroch (rozhodnutie 21. 12. 2026)
+        name = f"{noun} Acerbis {model_name(p.get('ProductName_EN', ''))} – univerzálne".replace("  ", " ")
+    elif apps:
         main = brands[0]
         shown = list(dict.fromkeys(m for b, m, _ in apps if b == main))
         txt = " / ".join(shown[:3]) + (" …" if len(shown) > 3 else "")
