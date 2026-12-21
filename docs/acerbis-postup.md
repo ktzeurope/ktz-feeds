@@ -141,6 +141,13 @@ Každá ďalšia kategória Acerbis sa robí rovnako. Úpravy idú cez JS v kart
   Motocykel (id 209), Rok (id 230) – zaškrtnúť kategóriu a uložiť tlačidlom „Uložiť“ (POST cez fetch nefunguje, `addedPageIds` dopĺňa JS).
   Bez toho sa filter v kategórii nezobrazí, aj keď produkty parameter majú. Vzor skidplate: Model + Motocykel áno, Rok nie
   (feed posiela „Rok výroby“, ktorý nie je filtrovací; starý „Rok“ majú len staré produkty → neúplný filter).
+- **21. 12. 2026:** Model (224) aj Motocykel (209) priradené všetkým 12 kategóriám feedu (21091, 21163, 22192, 21088, 21097,
+  23202, 22186, 23199, 20830, 21106, 20872, 690); Rok (230) ostal len pri 21091 (vypnutý pri 21088, 21106, 21163).
+  Strom kategórií v detaile filtra sa načítava postupne – zbaliteľné vetvy (Nádrže, Rám › Kývna vidlica, Sedadlá, Riadidlá,
+  Ochrana brzdového kotúča) treba rozbaliť kliknutím na `span.node-closed`, inak checkbox podkategórie neexistuje.
+- **HTML kódy majú limit 8192 znakov na pole.** Hlavička (6 217) obsahuje pôvodné riadky značiek + BENELLI, ďalších 22 značiek
+  (DUCATI … BUELL, aj „Univerzálny“) je v **pätičke** v bloku „Filter Model: dalsie znacky“ – pätička má 8 056/8 192, je takmer plná.
+  Ďalšia značka už nevojde → treba skrátiť pravidlá (napr. jedno pravidlo so zoznamom selektorov) alebo externý CSS súbor.
 
 ### 6. Parametrické kategórie podľa modelu (Pokročilé SEO id 125)
 - 166 kombinácií model × kryty, SEO vyplnené (title, metaTitle, metaDescription, pageDescription), ale URL sú
