@@ -198,8 +198,8 @@ acerbis:
         - {category: 10120, page: "10120-specific-open-handguards", params: {Typ: "Otvorené (motocross)"}}
         - {category: 10124, page: "10124-universal-open-handguards", params: {Typ: "Otvorené (motocross)"}}
       shoptet_category_id: 690
-      category_text: "Náhradné diely na motorku > Riadidlá a ovládanie na motorku >> Kryty páčok na motorku - Blastre"
-      default_category: "Náhradné diely na motorku > Riadidlá a ovládanie na motorku > Kryty páčok na motorku - Blastre"
+      category_text: "Náhradné diely na motorku > Riadidlá a ovládanie na motorku >> Blastre na motorku – chrániče rúk a páčok"
+      default_category: "Náhradné diely na motorku > Riadidlá a ovládanie na motorku > Blastre na motorku – chrániče rúk a páčok"
       product_noun: "Chrániče rúk"
       short_intro: "Chrániče rúk (blastre) Acerbis."
       noun_rules:
