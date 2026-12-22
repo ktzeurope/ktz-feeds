@@ -2,7 +2,7 @@ name: Feedy KTZ
 
 on:
   schedule:
-    - cron: "17 */2 * * *"   # každé 2 hodiny (preklady); Acerbis len v behu o 04:17 UTC (05:17 SK v zime)
+    - cron: "17 */2 * * *"   # každé 2 hodiny (preklady); Acerbis len v behu o 02:17 UTC (03:17 SK v zime) – pred importom Shoptetu 05:30 SK
   workflow_dispatch:           # ručné spustenie z GitHubu (vrátane Acerbisu)
     inputs:
       akcia:
@@ -48,11 +48,11 @@ jobs:
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
         run: python -m feeds.translate
 
-      # Acerbis stačí 1× denne: v plánovaných behoch len o 04:17 UTC (pri meškaní GitHubu do 05:59), pri ručnom spustení a po push vždy
+      # Acerbis stačí 1× denne: v plánovaných behoch len o 02:17 UTC (pri meškaní GitHubu do 03:59; Shoptet importuje 05:30 SK = 04:30 UTC), pri ručnom spustení a po push vždy
       - name: Acerbis – má bežať?
         id: acerbis_when
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ] || case "$(date -u +%H)" in 04|05) true;; *) false;; esac; then
+          if [ "${{ github.event_name }}" != "schedule" ] || case "$(date -u +%H)" in 02|03) true;; *) false;; esac; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"

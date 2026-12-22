@@ -52,10 +52,10 @@ marketing.acerbis.it (JSON export kategórie)
 
 | Čo | Kedy |
 |---|---|
-| Acerbis feed | 1× denne o 04:17 UTC (05:17 SK v zime); pri meškaní GitHubu do 05:59 UTC |
+| Acerbis feed | 1× denne o 02:17 UTC (03:17 SK v zime); pri meškaní GitHubu do 03:59 UTC (zmenené 22. 12. 2026 – 22. 12. GitHub spustil beh o 04:17 UTC až o 05:08 UTC, po importe Shoptetu) |
 | Acerbis feed hneď | po každom push do `config.yaml`, `feeds/**`, `.github/workflows/**` a pri ručnom spustení (Actions › Feedy KTZ › Run workflow) |
 | Preklady pre Mergado (YCF, Tomanon) | každé 2 hodiny, ten istý workflow |
-| Import do Shoptetu | 1× denne, čas importu v Shoptete **neoverený** – mal by byť po 07:00 SK |
+| Import do Shoptetu | automatický import #82 úplný 1× denne o **05:30 SK** (overené v histórii importov 22. 12. 2026); feed musí byť hotový skôr |
 
 **Export Shoptetu sa sťahuje max. 1× denne (od 22. 12. 2026):** prvý beh dňa (UTC) ho stiahne do `shoptet-export.xml`
 (actions/cache, kľúč = dátum), ďalšie behy v ten deň (push, ručné spustenie, kontrola, migrácia) použijú ten istý súbor cez
