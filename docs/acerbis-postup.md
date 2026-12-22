@@ -264,7 +264,11 @@ STARK FUTURE 27997 (URL /blastre-stark/). Zmazané staré kombinácie s 0 produk
 Logá `logo-<znacka>-blastre.png` 300×300 (z krytov pod motor; Aprilia, Ducati, Rieju, TM z Wikimedia Commons, Kove, Vent, Stark Future len text názvu – dlaždica bez loga vyzerá zle). BMW a Morini bez zmeny.
 Pokročilé SEO **id 83** (Typ): po prvom importe s Typom zmazať staré kombinácie (Motocross, Enduro, Náhadné diely, Montážna sada,
 Dual road, Pitbike, ATV), založiť *Uzavreté s výstuhou (enduro)* na URL `enduro-blastre-na-motorku` a *Otvorené (motocross)* na
-`blastre-na-motocross` (zachovať staré URL), ostatné URL 301 na kategóriu. Renthal Clean Grips (kryty rukovätí) v kategórii nepatria – riešiť s Filipom.
+`blastre-na-motocross` (zachovať staré URL), ostatné URL 301 na kategóriu.
+**Prelinkovaná kategória (22. 12.):** blastre ostávajú v Riadidlách (690), v Plastoch a ochranných prvkoch (20935) je prázdna kategória
+„Blastre“ (id 28000, URL `/kategoria/blastre-presmerovane/`) + 301 na `/kategoria/blastre-na-motorku/` – dlaždica pre ľudí, ktorí blastre
+hľadajú v plastoch (Filip tak rieši viac kategórií). Obrázok kategórie: POST `/admin/action/CategoryDetail/UploadImage/?id=N`
+(name, fieldName=image, __csrf__, Filedata) a potom uložiť formulár kategórie s poľom `image` = vrátená cesta (orig). Renthal Clean Grips (kryty rukovätí) v kategórii nepatria – riešiť s Filipom.
 
 ### Poučenia zo zlúčenia (platí pre ďalšie kategórie)
 
