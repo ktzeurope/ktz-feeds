@@ -57,6 +57,11 @@ marketing.acerbis.it (JSON export kategórie)
 | Preklady pre Mergado (YCF, Tomanon) | každé 2 hodiny, ten istý workflow |
 | Import do Shoptetu | 1× denne, čas importu v Shoptete **neoverený** – mal by byť po 07:00 SK |
 
+**Export Shoptetu sa sťahuje max. 1× denne (od 22. 12. 2026):** prvý beh dňa (UTC) ho stiahne do `shoptet-export.xml`
+(actions/cache, kľúč = dátum), ďalšie behy v ten deň (push, ručné spustenie, kontrola, migrácia) použijú ten istý súbor cez
+`feeds/shop_cache.py`. Dôvod: pri častom sťahovaní Shoptet vracia 403 a treba generovať nový hash. Dôsledok: zmeny v Shoptete
+z toho dňa feed uvidí až na druhý deň. Ručne export Shoptetu (prehliadač, skripty) sťahovať čo najmenej.
+
 Keď Acerbis v danom behu nebeží, workflow prevezme posledný zverejnený `acerbis.xml`, aby feed na Pages nezmizol.
 
 ## Dlaždice vs. rozbaľovací zoznam variantov (vyriešené 19. 12. 2026)
