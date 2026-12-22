@@ -191,12 +191,12 @@ acerbis:
       web_listing: "row/motorsport/plastics/seats"
       min_items: 30
     chranice_ruk:
-      sources:
-        - {category: 10124, page: "10124-universal-open-handguards"}
-        - {category: 10120, page: "10120-specific-open-handguards"}
-        - {category: 10121, page: "10121-closed-handguards"}
-        - {category: 10122, page: "10122-handguards-mounts"}
-        - {category: 10123, page: "10123-handguards-replacements"}
+      sources:                     # poradie = priorita parametra Typ (produkt vo viacerých sekciách dostane Typ prvej)
+        - {category: 10122, page: "10122-handguards-mounts", params: {Typ: "Montážne sady"}}
+        - {category: 10123, page: "10123-handguards-replacements", params: {Typ: "Náhradné diely"}}
+        - {category: 10121, page: "10121-closed-handguards", params: {Typ: "Uzavreté s výstuhou (enduro)"}}
+        - {category: 10120, page: "10120-specific-open-handguards", params: {Typ: "Otvorené (motocross)"}}
+        - {category: 10124, page: "10124-universal-open-handguards", params: {Typ: "Otvorené (motocross)"}}
       shoptet_category_id: 690
       category_text: "Náhradné diely na motorku > Riadidlá a ovládanie na motorku >> Kryty páčok na motorku - Blastre"
       default_category: "Náhradné diely na motorku > Riadidlá a ovládanie na motorku > Kryty páčok na motorku - Blastre"

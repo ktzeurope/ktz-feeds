@@ -362,3 +362,15 @@ def test_universal_name():
     it = build_item("0009846", p, {}, {"product_noun": "Chrániče rúk", "short_intro": "x"})
     assert it["name"] == "Chrániče rúk Acerbis MX Uniko Vented – univerzálne"
     assert it["params"]["Motocykel"] == brands          # kompatibilita ostáva v parametroch
+
+
+def test_source_params_typ():
+    srcs = {"sources": [{"category": 1, "page": "1-a", "params": {"Typ": "Montážne sady"}},
+                        {"category": 2, "page": "2-b", "params": {"Typ": "Otvorené (motocross)"}}],
+            "product_noun": "Chrániče rúk", "short_intro": "x"}
+    data = {1: {"0000001": {**P, "Code": "0000001"}}, 2: {"0000001": {**P, "Code": "0000001"}, "0000002": {**P, "Code": "0000002"}}}
+    prods = a.fetch_sources(srcs, fetch=lambda c, page, tok, sub: data[c])
+    assert prods["0000001"]["_params"] == {"Typ": "Montážne sady"}           # prvý zdroj vyhrá
+    assert prods["0000002"]["_params"] == {"Typ": "Otvorené (motocross)"}
+    it = a.build_item("0000002", prods["0000002"], {a.h(x): x for x in a.paragraphs_en(P.get("Description_EN"))}, srcs)
+    assert it["params"]["Typ"] == ["Otvorené (motocross)"]

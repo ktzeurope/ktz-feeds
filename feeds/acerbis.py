@@ -367,8 +367,8 @@ def acerbis_sources(cat: dict) -> list[dict]:
     """Zdroje kategórie: `sources` (viac stránok Marketing Tool do jednej kategórie Shoptetu, napr. full kity
     všetkých značiek) alebo pôvodné acerbis_category / acerbis_page / acerbis_subcategories."""
     if cat.get("sources"):
-        return [{"category": x["category"], "page": x.get("page", x["category"]), "subcategories": x.get("subcategories")}
-                for x in cat["sources"]]
+        return [{"category": x["category"], "page": x.get("page", x["category"]), "subcategories": x.get("subcategories"),
+                 "params": x.get("params")} for x in cat["sources"]]
     return [{"category": cat["acerbis_category"], "page": cat.get("acerbis_page", cat["acerbis_category"]),
              "subcategories": cat.get("acerbis_subcategories")}]
 
@@ -378,6 +378,9 @@ def fetch_sources(cat: dict, token: str = "", fetch=None) -> dict[str, dict]:
     prods: dict[str, dict] = {}
     for src in acerbis_sources(cat):
         for code, p in fetch(src["category"], src["page"], token, src["subcategories"]).items():
+            if code not in prods and src.get("params"):
+                # parametre podľa zdroja (napr. Typ blastrov podľa sekcie Acerbis) – prvý zdroj vyhrá (22. 12. 2026)
+                p = {**p, "_params": dict(src["params"])}
             prods.setdefault(code, p)
     exclude = cat.get("exclude_name")
     if exclude:
@@ -448,6 +451,8 @@ def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
     params = OrderedDict([("Motocykel", list(dict.fromkeys(brands))),
                           ("Model", list(dict.fromkeys(f"{b} {m}" for b, m, _ in apps))),
                           ("Rok výroby", sorted({y for *_, ys in apps for y in ys}))])
+    for k, v in (p.get("_params") or {}).items():
+        params[k] = v if isinstance(v, list) else [v]
     rank = {c["ColorCode"]: black_rank(c["ColorCode"], color_sk(c)) for c in p.get("Colors", [])}
     imgs_all = sorted(p.get("Images", []), key=lambda i: (rank.get(i["ColorCode"], 0 if i["ColorCode"] == "090" else 3),
                                                           i["ColorCode"], i.get("OrderNumber") or 0))
