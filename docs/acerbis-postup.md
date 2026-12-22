@@ -249,11 +249,11 @@ Ne-Acerbis produkty (16) nastavené ručne 22. 12. (Barkbusters VPS, Ufo Claw, P
 Ufo Flame, ZETA Impact, „Dual road biele“, „s držiakmi modré“ = otvorené; Barkbusters kit = montážne sady).
 Úprava informačných parametrov produktu cez POST formulára `/admin/produkty-detail/` – parametre sa párujú podľa PORADIA polí
 `informationParameterName[]` / `informationParameterValue[i][]`; celý blok treba poskladať nanovo v pôvodnom poradí (inak sa hodnoty posunú).
-Pokročilé SEO **id 86** (Motocykel): URL bez kategórie (`/blastre-ktm/`), title „Blastre <Značka> – chrániče rúk na motorku“,
+Pokročilé SEO **id 86** (Motocykel): URL bez kategórie (`/blastre-ktm/`), title (= H1 aj text dlaždice v kategórii, Filip chce krátky) „Blastre na <Značka>“ / „Univerzálne blastre“,
 metaTitle „Blastre <Značka> – chrániče rúk a páčok | Fullgas.shop“, displayList+displayDetail zapnuté pre 22 značiek (≥ 20 produktov
 + Royal Enfield, CFMoto) a Univerzálne. Nové kombinácie: KOVE 27982, ROYAL ENFIELD 27985, BIMOTA 27988, CFMOTO 27991, VENT 27994,
 STARK FUTURE 27997 (URL /blastre-stark/). Zmazané staré kombinácie s 0 produktmi: ROYAL, STARK, Supermoto (301 /blastre-supermoto/ → kategória).
-Logá `logo-<znacka>-blastre.png` (z krytov pod motor); bez loga: Aprilia, Ducati, Kove, Rieju, TM, Vent, Stark Future. BMW a Morini bez zmeny.
+Logá `logo-<znacka>-blastre.png` 300×300 (z krytov pod motor; Aprilia, Ducati, Rieju, TM z Wikimedia Commons, Kove, Vent, Stark Future len text názvu – dlaždica bez loga vyzerá zle). BMW a Morini bez zmeny.
 Pokročilé SEO **id 83** (Typ): po prvom importe s Typom zmazať staré kombinácie (Motocross, Enduro, Náhadné diely, Montážna sada,
 Dual road, Pitbike, ATV), založiť *Uzavreté s výstuhou (enduro)* na URL `enduro-blastre-na-motorku` a *Otvorené (motocross)* na
 `blastre-na-motocross` (zachovať staré URL), ostatné URL 301 na kategóriu. Renthal Clean Grips (kryty rukovätí) v kategórii nepatria – riešiť s Filipom.
