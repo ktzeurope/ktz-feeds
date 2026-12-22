@@ -162,6 +162,9 @@ Každá ďalšia kategória Acerbis sa robí rovnako. Úpravy idú cez JS v kart
 najviac **8 hlavných MX/enduro značiek**: KTM, Husqvarna, Gas Gas, Honda, Yamaha, Kawasaki, Suzuki, Beta (ak má značka stránku).
 Ostatné stránky značiek ostávajú (displayDetail, SEO, logo), len bez dlaždice. Platí pre kryty pod motor (122), kryty motora (155),
 blastre (86) a každú ďalšiu kategóriu. Pitbike kategórie (motor, vek) sa neredukujú.
+Logá dlaždíc = **štvorcový znak značky orezaný bez okrajov** (Filip 22. 12.), súbory `znak-<znacka>.png` 300×300: Gas Gas „G“,
+Honda krídlo, Husqvarna koruna, Suzuki „S“, Yamaha ladičky (Wikimedia Commons), Beta červený znak; KTM a Kawasaki znak nemajú →
+nápis na plnom štvorci (KTM oranžová, Kawasaki zelená s bielym nápisom). Nahraté v 86, 122 aj 155.
 
 ### Checklist pre novú kategóriu (po schválení návrhu)
 1. Hlavná kategória: H1, title, meta, horný a spodný text (menu text a URL nechať).
