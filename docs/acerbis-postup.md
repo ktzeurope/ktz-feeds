@@ -200,6 +200,7 @@ Každá ďalšia kategória Acerbis sa robí rovnako. Úpravy idú cez JS v kart
 | `kryty` | Skid Plates 10029 | Kryty pod motor na enduro a motokros (21091) | od 19. 12. 2026 |
 | `kryty_motora` | X-Power 10037 (www.acerbis.com: Clutch / ignition cover protection) | Kryty motora na enduro a motokros (21163, URL /kryty-motora-na-motorku/) | od 20. 12. 2026 |
 | `nadrze` | Tanks 28 – len podkategórie podľa značky (`acerbis_subcategories`) | Palivové nádrže na motorku (22192, URL /palivova-nadrz-na-motorku/) | od 21. 12. 2026 |
+| `chranice_ruk` | Handguards 10120–10124 (`sources` s `params.Typ`) | Blastre na motorku – chrániče rúk a páčok (690, URL /blastre-na-motorku/) | v configu (dátum neoverený) |
 
 **Kryty motora (20. 12. 2026):** každý X-Power = sada krytu spojky aj zapaľovania (obe strany) → `product_noun` „Kryty motora“.
 Kategória premenovaná (predtým „Kryty spojky a zapaľovania na motorku“), nové title/meta/texty. „Veko“ do názvu nedávať –
@@ -236,6 +237,26 @@ Ceny a VOC40/VOC20 sa preniesli z pôvodných produktov (pozor: štandardná cen
 Kľúčové slová v Collabime: tag `nadrze`.
 **Po prvom importe feedu:** Pokročilé SEO podľa značky (parameter Motocykel pre kategóriu 22192 ešte neexistuje – založiť),
 texty značiek, logá, display podľa viditeľných produktov, kontrola filtra Model (CSS 209/224 je spoločné).
+
+**Blastre / chrániče rúk (22. 12. 2026):** kategória 690 premenovaná na „Blastre na motorku – chrániče rúk a páčok“
+(URL bez zmeny, menu „Blastre na motorku“), nové title/meta/horný a spodný text (H2). Collabim: *blastre na motorku* 90,
+*chrániče rúk na motorku* 50, *blastre* 30, *chrániče páčok na motorku* 30, *blastre ktm* 20; „otvorené/uzavreté blastre“ bez hľadanosti.
+**Parameter Typ (filter 58) je spoločný s pneumatikami** (Motocross, Enduro, Dual road, Cestná, Classic) – hodnoty sa NEPREMENOVÁVAJÚ,
+blastre majú vlastné hodnoty: *Otvorené (motocross)* / *Uzavreté s výstuhou (enduro)* / *Montážne sady* / *Náhradné diely*.
+Feed posiela Typ pre Acerbis podľa sekcie Marketing Tool (`sources[].params`, prvý zdroj vyhrá: montážne sady → náhradné diely →
+uzavreté → otvorené). Informačný parameter s rovnakým názvom ako filtrovací (Typ, Motocykel, Model) Shoptet uloží do filtra.
+Ne-Acerbis produkty (16) nastavené ručne 22. 12. (Barkbusters VPS, Ufo Claw, Polisport Integral, Racetech Raptor, ZETA Armor = uzavreté;
+Ufo Flame, ZETA Impact, „Dual road biele“, „s držiakmi modré“ = otvorené; Barkbusters kit = montážne sady).
+Úprava informačných parametrov produktu cez POST formulára `/admin/produkty-detail/` – parametre sa párujú podľa PORADIA polí
+`informationParameterName[]` / `informationParameterValue[i][]`; celý blok treba poskladať nanovo v pôvodnom poradí (inak sa hodnoty posunú).
+Pokročilé SEO **id 86** (Motocykel): URL bez kategórie (`/blastre-ktm/`), title „Blastre <Značka> – chrániče rúk na motorku“,
+metaTitle „Blastre <Značka> – chrániče rúk a páčok | Fullgas.shop“, displayList+displayDetail zapnuté pre 22 značiek (≥ 20 produktov
++ Royal Enfield, CFMoto) a Univerzálne. Nové kombinácie: KOVE 27982, ROYAL ENFIELD 27985, BIMOTA 27988, CFMOTO 27991, VENT 27994,
+STARK FUTURE 27997 (URL /blastre-stark/). Zmazané staré kombinácie s 0 produktmi: ROYAL, STARK, Supermoto (301 /blastre-supermoto/ → kategória).
+Logá `logo-<znacka>-blastre.png` (z krytov pod motor); bez loga: Aprilia, Ducati, Kove, Rieju, TM, Vent, Stark Future. BMW a Morini bez zmeny.
+Pokročilé SEO **id 83** (Typ): po prvom importe s Typom zmazať staré kombinácie (Motocross, Enduro, Náhadné diely, Montážna sada,
+Dual road, Pitbike, ATV), založiť *Uzavreté s výstuhou (enduro)* na URL `enduro-blastre-na-motorku` a *Otvorené (motocross)* na
+`blastre-na-motocross` (zachovať staré URL), ostatné URL 301 na kategóriu. Renthal Clean Grips (kryty rukovätí) v kategórii nepatria – riešiť s Filipom.
 
 ### Poučenia zo zlúčenia (platí pre ďalšie kategórie)
 
