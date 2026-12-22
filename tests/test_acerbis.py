@@ -111,7 +111,8 @@ def test_a4y_in_stock_batches():
 
 def test_variant_price_fallback():
     assert a.variant_price("1.090", "1", {"1": "10.00"}) == "10.00"           # web nemá ceny po farbách
-    assert a.variant_price("1.110", "1", {"1": "10.00", "1.090": "10.00"}) is None
+    assert a.variant_price("1.110", "1", {"1": "10.00", "1.090": "10.00"}) == "10.00"   # farba bez ceny = cena inej farby
+    assert a.variant_price("2.110", "2", {"1": "10.00"}) is None
 
 
 def test_existing_variants_get_guid(tmp_path, monkeypatch):
@@ -222,7 +223,7 @@ def test_main_end_to_end(tmp_path, monkeypatch):
     p2 = {**P, "Code": "0000002"}
     monkeypatch.setattr(a, "fetch_acerbis", lambda *x: {"0000001": P, "0000002": p2})
     asked = []
-    monkeypatch.setattr(a, "a4y_in_stock", lambda codes: asked.extend(codes) or set())
+    monkeypatch.setattr(a, "a4y_stock", lambda codes: asked.extend(codes) or {})
     (root / "cache" / "acerbis_prices.json").write_text(json.dumps({"prices": {"0000001.090": "89.95"}}))
     (root / "cache" / "acerbis.json").write_text(json.dumps({a.h("Mounting kit included"): "Montážna sada"}))
     cat_min = dict(cat, min_items=1)
@@ -232,7 +233,7 @@ def test_main_end_to_end(tmp_path, monkeypatch):
     assert a.main() == 0
     xml = (root / "public" / "acerbis.xml").read_text("utf-8")
     st = json.loads((root / "cache" / "acerbis_state.json").read_text("utf-8"))
-    assert asked == ["0000001.090"]                      # dodávateľ sa pýta len na novinku
+    assert asked == ["0000001.090", "0000001.110", "0000002.110"]   # dodávateľ sa pýta na všetky farby mimo Shoptetu
     assert xml.count("<SHOPITEM>") == 2 and "<GUID>G2</GUID>" in xml
     assert list(st["watch"]) == ["0000001.090"]
     rep = json.loads((root / "public" / "acerbis-report.json").read_text("utf-8"))

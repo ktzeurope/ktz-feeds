@@ -131,7 +131,7 @@ def fetch_acerbis(category: int, page: str, token: str = "", subcats: list[str] 
     """Token v odkazoch Export je viazaný na reláciu (cookie) -> najprv otvoriť stránku kategórie,
     z nej vziať aktuálny token a JSON stiahnuť v tej istej relácii. ACERBIS_TOKEN je len záloha.
     subcats: len tieto podkategórie Acerbis (Description_EN) – napr. pri Tanks len nádrže podľa značiek,
-    bez viečok, kohútov a montážnych sád (tie patria do iných kategórií Shoptetu)."""
+    bez viečiek, kohútov a montážnych sád (tie patria do iných kategórií Shoptetu)."""
     s = requests.Session()
     s.headers["User-Agent"] = "Mozilla/5.0 (ktz-feeds)"
     html = s.get(f"{BASE}/motorsport/{page}", timeout=120)
@@ -290,18 +290,25 @@ def a4y_sku(vcode: str) -> str:
 
 
 def a4y_in_stock(vcodes: list[str], batch: int = 50, pause: float = 2.0, session=None) -> set[str]:
-    """Kódy variantov ('0024253.313'), ktoré acerbis4you.com práve ponúka.
+    """Kódy variantov ('0024253.313'), ktoré acerbis4you.com práve ponúka (bez cien)."""
+    return set(a4y_stock(vcodes, batch, pause, session))
+
+
+def a4y_stock(vcodes: list[str], batch: int = 50, pause: float = 2.0, session=None) -> dict[str, str]:
+    """Kódy variantov ('0024253.313'), ktoré acerbis4you.com práve ponúka -> ich cena (s DPH, '89.95'; '' = bez ceny).
     Verejný katalóg (GraphQL, bez prihlásenia) ukazuje len tovar skladom – vypredaný kus z katalógu zmizne
-    (overené 20. 12. 2026 na skid plates: všetky zobrazené kusy „In stock“). Jedna požiadavka na 50 kódov."""
+    (overené 20. 12. 2026 na skid plates: všetky zobrazené kusy „In stock“). Jedna požiadavka na 50 kódov.
+    Cena sa použije len pri produktoch, ktoré www.acerbis.com vôbec nepredáva (rozhodnutie 22. 12. 2026)."""
     import time
     s = session or requests.Session()
     s.headers.setdefault("User-Agent", "Mozilla/5.0 (ktz-feeds; fullgas.shop - Acerbis dealer)")
-    found: set[str] = set()
+    found: dict[str, str] = {}
     todo = sorted(set(vcodes))
     for i in range(0, len(todo), batch):
         part = todo[i:i + batch]
         skus = ",".join(json.dumps(a4y_sku(v)) for v in part)
-        q = "{products(filter:{sku:{in:[%s]}},pageSize:%d){items{sku}}}" % (skus, len(part) + 10)
+        q = ("{products(filter:{sku:{in:[%s]}},pageSize:%d){items{sku price_range{minimum_price"
+             "{regular_price{value}}}}}}" % (skus, len(part) + 10))
         r = s.post(f"{A4Y}/graphql", json={"query": q}, timeout=60)
         r.raise_for_status()
         j = r.json()
@@ -310,7 +317,11 @@ def a4y_in_stock(vcodes: list[str], batch: int = 50, pause: float = 2.0, session
         for it in j["data"]["products"]["items"] or []:
             sku = (it.get("sku") or "").strip()
             if sku.startswith("AC "):
-                found.add(sku[3:])
+                try:
+                    val = float(it["price_range"]["minimum_price"]["regular_price"]["value"])
+                    found[sku[3:]] = f"{val:.2f}" if val > 0 else ""
+                except (KeyError, TypeError, ValueError):
+                    found[sku[3:]] = ""
         if i + batch < len(todo):
             time.sleep(pause)
     return found
@@ -509,12 +520,12 @@ def to_xml(it: dict, guid: str | None, cat: dict, std: dict[str, str] | None = N
 
 
 def variant_price(vcode: str, code: str, prices: dict[str, str]) -> str | None:
-    """Cena konkrétnej farby z www.acerbis.com; cena kódu len keď web pri kóde nemá ceny po farbách."""
+    """Cena konkrétnej farby z www.acerbis.com; farba, ktorú web neukazuje, dostane cenu inej farby toho istého
+    produktu (prices[code] = cena prvej farby na webe; rozhodnutie 22. 12. 2026 – farby jedného produktu majú na
+    acerbis.com rovnakú cenu)."""
     if vcode in prices:
         return prices[vcode]
-    if code in prices and not any(k.startswith(code + ".") for k in prices):
-        return prices[code]
-    return None
+    return prices.get(code)
 
 
 # ---------------------------------------------------------------- beh
@@ -676,19 +687,27 @@ def main() -> int:
             report.append({"category": name, "error": safe_err(e)})
             failed = True
 
-    # 2) sklad u dodávateľa – len sledované novinky a nové farby s cenou (1 požiadavka na 50 kódov)
+    # 2) sklad u dodávateľa – sledované novinky a všetky farby, ktoré v Shoptete ešte nie sú (1 požiadavka na 50 kódov)
     prices = store.get("prices", {})
     cand = set(state.get("watch", {}))
     for f in fetched.values():
         for code, p in f["prods"].items():
             for c in p.get("Colors", []):
                 v = f"{code}.{c['ColorCode']}"
-                if v not in shop and variant_price(v, code, prices):
+                if v not in shop:
                     cand.add(v)
-    stock, stock_err = None, None
+    stock, stock_err, a4y_priced = None, None, []
     if cand:
         try:
-            stock = a4y_in_stock(sorted(cand))
+            sp = a4y_stock(sorted(cand))
+            stock = set(sp)
+            # produkt, ktorý www.acerbis.com vôbec nepredáva, ale dodávateľ ho má skladom -> cena z acerbis4you
+            # (len skladové farby; rozhodnutie 22. 12. 2026)
+            prices = dict(prices)
+            for v, pv in sp.items():
+                if pv and not variant_price(v, v.split(".", 1)[0], store.get("prices", {})):
+                    prices[v] = pv
+                    a4y_priced.append(v)
         except Exception as e:                  # dodávateľ nedostupný -> dostupnosti sa dnes nemenia
             stock_err = safe_err(e)
     watch_res = update_watch(state, stock, acfg, today)
@@ -715,6 +734,7 @@ def main() -> int:
             report.append({"category": name, "error": safe_err(e)})
             failed = True
     report.append({"supplier_stock": {"checked": len(cand), "in_stock": len(stock or ()), "error": stock_err,
+                                      "priced_from_supplier": sorted(a4y_priced),
                                       "watching": sorted(state.get("watch", {})), **watch_res}})
     if ok or mismatch:
         # pri nesediacej kategórii sa NESMIE ponechať starý feed (mal by starý názov -> duplicitná kategória);
