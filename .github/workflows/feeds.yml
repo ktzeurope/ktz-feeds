@@ -96,7 +96,7 @@ jobs:
         if: always()
         run: |
           mkdir -p public
-          for f in acerbis.xml acerbis-report.json acerbis-kontrola.json; do
+          for f in acerbis.xml acerbis-report.json acerbis-kontrola.json acerbis-ceny.csv; do
             [ -f "public/$f" ] && continue
             curl -fsSL "https://ktzeurope.github.io/ktz-feeds/$f" -o "public/$f" || echo "Predošlý $f sa nepodarilo stiahnuť"
           done
