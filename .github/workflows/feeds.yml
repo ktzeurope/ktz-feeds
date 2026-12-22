@@ -58,6 +58,28 @@ jobs:
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # Export Shoptetu max. 1× denne (pri častom sťahovaní Shoptet vráti 403 a treba nový hash) – 22. 12. 2026
+      - name: Shoptet export – dátum
+        id: day
+        run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Shoptet export – cache na deň
+        id: shopcache
+        if: steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov'
+        uses: actions/cache@v4
+        with:
+          path: shoptet-export.xml
+          key: shoptet-export-${{ steps.day.outputs.d }}
+
+      - name: Shoptet export – stiahnuť (len prvý beh dňa)
+        if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov') && steps.shopcache.outputs.cache-hit != 'true'
+        env:
+          SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
+        run: |
+          sep='?'; case "$SHOPTET_EXPORT_URL" in *\?*) sep='&';; esac
+          curl -fsS --max-time 300 "${SHOPTET_EXPORT_URL}${sep}manufacturerId=27" -o shoptet-export.xml || { echo "Export Shoptetu sa nepodarilo stiahnuť"; rm -f shoptet-export.xml; }
+          ls -l shoptet-export.xml || true
+
       - name: Acerbis -> Shoptet
         id: acerbis
         if: steps.acerbis_when.outputs.run == 'true'
@@ -66,7 +88,7 @@ jobs:
           ACERBIS_TOKEN: ${{ secrets.ACERBIS_TOKEN }}
           SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
-        run: python -m feeds.acerbis
+        run: python -m feeds.shop_cache feeds.acerbis
 
       # GitHub Pages sa nasadzuje celé -> keď Acerbis nebežal alebo spadol bez výstupu, prevziať jeho posledné
       # zverejnené súbory (inak by Shoptet dostal 404)
@@ -98,7 +120,7 @@ jobs:
           SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          python -m feeds.acerbis_reports quarterly
+          python -m feeds.shop_cache feeds.acerbis_reports quarterly
           printf '\nCelý návrh: https://ktzeurope.github.io/ktz-feeds/acerbis-kontrola.json\n\ncc @ktzeurope\n' >> public/acerbis-kontrola.md
           gh issue create --title "Acerbis – štvrťročná kontrola $(date -u +%F)" --body-file public/acerbis-kontrola.md
 
@@ -109,7 +131,7 @@ jobs:
           SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
           ACERBIS_TOKEN: ${{ secrets.ACERBIS_TOKEN }}
           MIGRACIA_KATEGORIE: ${{ inputs.kategorie }}
-        run: python -m feeds.acerbis_migrate
+        run: python -m feeds.shop_cache feeds.acerbis_migrate
 
       - name: Uložiť cache prekladov
         if: always()
