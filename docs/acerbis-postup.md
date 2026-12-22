@@ -158,6 +158,11 @@ Každá ďalšia kategória Acerbis sa robí rovnako. Úpravy idú cez JS v kart
 - 166 kombinácií model × kryty, SEO vyplnené (title, metaTitle, metaDescription, pageDescription), ale URL sú
   **301 presmerované na stránky značiek**. Rozhodnutie 19. 12.: **nechať, nemazať, nemeniť.**
 
+**Dlaždice značiek v kategórii (Filip 22. 12. 2026):** v kategóriách Acerbis (plasty) zobrazovať v zozname (displayList)
+najviac **8 hlavných MX/enduro značiek**: KTM, Husqvarna, Gas Gas, Honda, Yamaha, Kawasaki, Suzuki, Beta (ak má značka stránku).
+Ostatné stránky značiek ostávajú (displayDetail, SEO, logo), len bez dlaždice. Platí pre kryty pod motor (122), kryty motora (155),
+blastre (86) a každú ďalšiu kategóriu. Pitbike kategórie (motor, vek) sa neredukujú.
+
 ### Checklist pre novú kategóriu (po schválení návrhu)
 1. Hlavná kategória: H1, title, meta, horný a spodný text (menu text a URL nechať).
 2. Doplniť Motocykel / Model / Rok výroby všetkým ne-Acerbis produktom; skontrolovať pokrytie filtra.
