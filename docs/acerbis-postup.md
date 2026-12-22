@@ -250,8 +250,8 @@ Ufo Flame, ZETA Impact, „Dual road biele“, „s držiakmi modré“ = otvore
 Úprava informačných parametrov produktu cez POST formulára `/admin/produkty-detail/` – parametre sa párujú podľa PORADIA polí
 `informationParameterName[]` / `informationParameterValue[i][]`; celý blok treba poskladať nanovo v pôvodnom poradí (inak sa hodnoty posunú).
 Pokročilé SEO **id 86** (Motocykel): URL bez kategórie (`/blastre-ktm/`), title (= H1 aj text dlaždice v kategórii, Filip chce krátky) „Blastre na <Značka>“ / „Univerzálne blastre“,
-metaTitle „Blastre <Značka> – chrániče rúk a páčok | Fullgas.shop“, displayDetail zapnuté pre 22 značiek + Univerzálne; dlaždice v kategórii (displayList) len 10 hlavných MX/enduro značiek
-(KTM, Husqvarna, Gas Gas, Honda, Yamaha, Kawasaki, Suzuki, Beta, Sherco, Fantic) – 24 dlaždíc zaberalo celú stránku (Filip 22. 12.). Nové kombinácie: KOVE 27982, ROYAL ENFIELD 27985, BIMOTA 27988, CFMOTO 27991, VENT 27994,
+metaTitle „Blastre <Značka> – chrániče rúk a páčok | Fullgas.shop“, displayDetail zapnuté pre 22 značiek + Univerzálne; dlaždice v kategórii (displayList) len 8 hlavných MX/enduro značiek
+(KTM, Husqvarna, Gas Gas, Honda, Yamaha, Kawasaki, Suzuki, Beta) – 24 dlaždíc zaberalo celú stránku (Filip 22. 12.). Nové kombinácie: KOVE 27982, ROYAL ENFIELD 27985, BIMOTA 27988, CFMOTO 27991, VENT 27994,
 STARK FUTURE 27997 (URL /blastre-stark/). Zmazané staré kombinácie s 0 produktmi: ROYAL, STARK, Supermoto (301 /blastre-supermoto/ → kategória).
 Logá `logo-<znacka>-blastre.png` 300×300 (z krytov pod motor; Aprilia, Ducati, Rieju, TM z Wikimedia Commons, Kove, Vent, Stark Future len text názvu – dlaždica bez loga vyzerá zle). BMW a Morini bez zmeny.
 Pokročilé SEO **id 83** (Typ): po prvom importe s Typom zmazať staré kombinácie (Motocross, Enduro, Náhadné diely, Montážna sada,
