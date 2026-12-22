@@ -225,10 +225,32 @@ def shop_std_prices(xml_bytes: bytes) -> dict[str, float]:
     return out
 
 
+def shop_info(xml_bytes: bytes) -> dict[str, tuple[str, float]]:
+    """kód varianty -> (názov produktu v Shoptete, aktuálna predajná cena s DPH; 0 = neznáma)."""
+    out: dict[str, tuple[str, float]] = {}
+    for it in ET.fromstring(xml_bytes).iter("SHOPITEM"):
+        name = (it.findtext("NAME") or "").strip()
+        for v in it.iter("VARIANT"):
+            vc = (v.findtext("CODE") or "").strip()
+            if not vc:
+                continue
+            try:
+                pv = float((v.findtext("PRICE_VAT") or "0").replace(",", "."))
+            except ValueError:
+                pv = 0.0
+            out[vc] = (name, pv)
+    return out
+
+
+SHOP_INFO: dict[str, tuple[str, float]] = {}      # naplní fetch_shop (názvy a ceny pre report a porovnanie cien)
+
+
 def fetch_shop(url: str, manufacturer_id: int) -> tuple[dict[str, tuple[str, bool]], dict[str, set[str]], dict[str, float]]:
     sep = "&" if "?" in url else "?"
     r = requests.get(f"{url}{sep}manufacturerId={manufacturer_id}", timeout=300)
     r.raise_for_status()
+    SHOP_INFO.clear()
+    SHOP_INFO.update(shop_info(r.content))
     return shop_index(r.content), shop_category_paths(r.content), shop_std_prices(r.content)
 
 
@@ -537,7 +559,10 @@ def variant_price(vcode: str, code: str, prices: dict[str, str]) -> str | None:
 def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, translator, budget: Budget,
                  cache: dict[str, str], shop_std: dict[str, float] | None = None,
                  prices: dict[str, str] | None = None, state: dict | None = None,
-                 acfg: dict | None = None, today: str = "", stock: set[str] | None = None) -> dict:
+                 acfg: dict | None = None, today: str = "", stock: set[str] | None = None,
+                 web: dict[str, str] | None = None) -> dict:
+    """web: ceny len z www.acerbis.com (bez cien z acerbis4you) – pri acfg["update_prices"] sa nimi prepíše predajná
+    aj štandardná cena EXISTUJÚCICH variantov (rozhodnutie Filipa 22. 12. 2026: ceny podľa acerbis.com)."""
     prices = prices or {}
     state = state if state is not None else {}
     acfg = acfg or {"availability_on_request": "Na dotaz", "availability_supplier_stock": "Dostupnosť 5-7 dní"}
@@ -569,7 +594,7 @@ def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, trans
     items = [i for i in items if not i.get("_no_price")]
     disambiguate(items)
 
-    out, new, updated, std_filled, std_missing = [], 0, 0, [], []
+    out, new, updated, std_filled, std_missing, price_changes = [], 0, 0, [], [], []
     new_variants, no_price_variants = [], []
     for it in items:
         hits = [shop[v[0]] for v in it["variants"] if v[0] in shop]
@@ -586,6 +611,12 @@ def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, trans
         for v in it["variants"]:
             if v[0] in shop:
                 send.append(v)
+                wp = variant_price(v[0], it["code"], web) if (web is not None and acfg.get("update_prices")) else None
+                if wp:
+                    price[v[0]] = wp
+                    old = (SHOP_INFO.get(v[0]) or ("", 0.0))[1]
+                    if abs(old - float(wp)) >= 0.01:
+                        price_changes.append({"code": v[0], "old": round(old, 2), "new": float(wp)})
                 continue
             pv = variant_price(v[0], it["code"], prices)
             if not pv:
@@ -624,7 +655,27 @@ def run_category(name: str, cat: dict, prods: dict[str, dict], shop: dict, trans
             "new_variants": new_variants, "waiting_price": no_price, "waiting_price_variants": no_price_variants,
             "translated_now": len(todo), "chars_now": sum(map(len, todo)), "waiting_translation": waiting,
             "skipped_not_migrated": skipped, "conflicts": conflicts,
-            "std_price_filled": std_filled, "std_price_unknown": std_missing, "_items": out}
+            "std_price_filled": std_filled, "std_price_unknown": std_missing, "price_changes": price_changes,
+            "_items": out}
+
+
+def write_price_compare(allv: dict[str, tuple[str, str]], a4y: dict[str, str], web: dict[str, str]) -> None:
+    """public/acerbis-ceny.csv: ceny www.acerbis.com vs. acerbis4you pre farby, ktoré má dodávateľ skladom
+    (verejný katalóg acerbis4you ukazuje len tovar skladom). Názov zo Shoptetu, inak anglický z Acerbis."""
+    import csv
+    OUT_DIR.mkdir(exist_ok=True)
+    with open(OUT_DIR / "acerbis-ceny.csv", "w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.writer(fh, delimiter=";")
+        w.writerow(["Kód", "Názov produktu", "Cena acerbis.com", "Cena acerbis4you", "Rozdiel €", "Rozdiel %", "Cena na e-shope"])
+        for v in sorted(a4y):
+            code, en = allv.get(v, (v.split(".", 1)[0], ""))
+            name, shop_price = SHOP_INFO.get(v, (en, 0.0))
+            wp, ap = variant_price(v, code, web), a4y.get(v) or ""
+            diff = pct = ""
+            if wp and ap:
+                diff = f"{float(ap) - float(wp):.2f}"
+                pct = f"{(float(ap) / float(wp) - 1) * 100:.1f}"
+            w.writerow([v, name or en, wp or "", ap, diff, pct, f"{shop_price:.2f}" if shop_price else ""])
 
 
 def write_feed(items: list[str]) -> None:
@@ -695,34 +746,38 @@ def main() -> int:
     # 2) sklad u dodávateľa – sledované novinky a všetky farby, ktoré v Shoptete ešte nie sú (1 požiadavka na 50 kódov)
     prices = store.get("prices", {})
     cand = set(state.get("watch", {}))
+    allv: dict[str, tuple[str, str]] = {}           # všetky farby Acerbis -> (kód produktu, EN názov) pre porovnanie cien
     for f in fetched.values():
         for code, p in f["prods"].items():
             for c in p.get("Colors", []):
                 v = f"{code}.{c['ColorCode']}"
+                allv[v] = (code, p.get("ProductName_EN") or "")
                 if v not in shop:
                     cand.add(v)
     stock, stock_err, a4y_priced = None, None, []
-    if cand:
+    if cand or allv:
         try:
-            sp = a4y_stock(sorted(cand))
+            sp = a4y_stock(sorted(cand | set(allv)))   # všetky farby: aj porovnanie cien acerbis.com vs acerbis4you
             stock = set(sp)
             # produkt, ktorý www.acerbis.com vôbec nepredáva, ale dodávateľ ho má skladom -> cena z acerbis4you
             # (len skladové farby; rozhodnutie 22. 12. 2026)
             prices = dict(prices)
             for v, pv in sp.items():
-                if pv and not variant_price(v, v.split(".", 1)[0], store.get("prices", {})):
+                if v not in shop and pv and not variant_price(v, v.split(".", 1)[0], store.get("prices", {})):
                     prices[v] = pv
                     a4y_priced.append(v)
         except Exception as e:                  # dodávateľ nedostupný -> dostupnosti sa dnes nemenia
             stock_err = safe_err(e)
     watch_res = update_watch(state, stock, acfg, today)
+    if stock is not None:
+        write_price_compare(allv, sp, store.get("prices", {}))
 
     # 3) feed
     for name, f in fetched.items():
         cat = acfg["categories"][name]
         try:
             r = run_category(name, cat, f["prods"], shop, translator, budget, cache, shop_std, prices,
-                             state, acfg, today, stock)
+                             state, acfg, today, stock, store.get("prices", {}))
             if f["web_err"]:
                 r["web_prices_error"] = f["web_err"]   # len upozornenie v reporte, feed sa zverejní s cenami z cache
             for x in r.pop("_items"):            # ten istý kód v 2 kategóriách -> do feedu len raz

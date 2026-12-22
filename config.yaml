@@ -49,6 +49,8 @@ acerbis:
   # pri sledovaných novinkách, kým ich dodávateľ prvýkrát nemá skladom. Názvy = presne ako v Shoptete › Dostupnosti.
   availability_on_request: "Momentálne nedostupné"     # dodávateľ nemá -> dá sa objednať, termín povieme zákazníkovi
   availability_supplier_stock: "Dostupnosť 5-7 dní"    # dodávateľ má (aj 1 ks)
+  update_prices: true          # predajná aj štandardná cena existujúcich variantov = cena z www.acerbis.com (Filip 22. 12. 2026);
+                               # produkty, ktoré acerbis.com nepredáva (cena z acerbis4you / bez ceny), sa nemenia
   std_price:
     # štandardná cena = cena z www.acerbis.com (web_listing pri kategórii); dopĺňa sa LEN variantom, ktoré ju
     # v Shoptete nemajú (existujúcu nikdy neprepisuje). Web sa číta max. raz za refresh_days, 1 stránka na kategóriu.

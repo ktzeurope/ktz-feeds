@@ -233,7 +233,7 @@ def test_main_end_to_end(tmp_path, monkeypatch):
     assert a.main() == 0
     xml = (root / "public" / "acerbis.xml").read_text("utf-8")
     st = json.loads((root / "cache" / "acerbis_state.json").read_text("utf-8"))
-    assert asked == ["0000001.090", "0000001.110", "0000002.110"]   # dodávateľ sa pýta na všetky farby mimo Shoptetu
+    assert asked == ["0000001.090", "0000001.110", "0000002.090", "0000002.110"]   # všetky farby (aj porovnanie cien)
     assert xml.count("<SHOPITEM>") == 2 and "<GUID>G2</GUID>" in xml
     assert list(st["watch"]) == ["0000001.090"]
     rep = json.loads((root / "public" / "acerbis-report.json").read_text("utf-8"))
@@ -374,3 +374,25 @@ def test_source_params_typ():
     assert prods["0000002"]["_params"] == {"Typ": "Otvorené (motocross)"}
     it = a.build_item("0000002", prods["0000002"], {a.h(x): x for x in a.paragraphs_en(P.get("Description_EN"))}, srcs)
     assert it["params"]["Typ"] == ["Otvorené (motocross)"]
+
+
+def test_update_prices_existing_variant():
+    p = {**P}
+    cache = {a.h(x): x for x in a.paragraphs_en(p.get("Description_EN"))}
+    shop = {"0000001.090": ("G1", True), "0000001.110": ("G1", True)}
+    a.SHOP_INFO.clear(); a.SHOP_INFO.update({"0000001.090": ("Kryt", 80.0), "0000001.110": ("Kryt", 89.95)})
+    web = {"0000001.090": "89.95", "0000001": "89.95"}
+    acfg = {"availability_on_request": "x", "availability_supplier_stock": "y", "update_prices": True}
+    r = a.run_category("t", {"min_items": 1, "product_noun": "Kryt", "short_intro": "x", "shoptet_category_id": 1,
+                             "category_text": "A", "default_category": "A"},
+                       {"0000001": p}, shop, None, a.Budget(10**6, 10**6, a.Path("/nonexistent/u.json")), cache, {}, web, {}, acfg, "2026-12-22",
+                       set(), web)
+    xml = r["_items"][0]
+    assert "<CODE>0000001.090</CODE>" in xml and xml.count("<PRICE_VAT>89.95</PRICE_VAT>") == 2
+    assert r["price_changes"] == [{"code": "0000001.090", "old": 80.0, "new": 89.95}]
+    acfg["update_prices"] = False
+    r = a.run_category("t", {"min_items": 1, "product_noun": "Kryt", "short_intro": "x", "shoptet_category_id": 1,
+                             "category_text": "A", "default_category": "A"},
+                       {"0000001": p}, shop, None, a.Budget(10**6, 10**6, a.Path("/nonexistent/u.json")), cache, {}, web, {}, acfg, "2026-12-22",
+                       set(), web)
+    assert "<PRICE_VAT>89.95</PRICE_VAT>" not in r["_items"][0] and r["price_changes"] == []
