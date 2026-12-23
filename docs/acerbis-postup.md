@@ -270,6 +270,15 @@ Dual road, Pitbike, ATV), založiť *Uzavreté s výstuhou (enduro)* na URL `end
 hľadajú v plastoch (Filip tak rieši viac kategórií). Obrázok kategórie: POST `/admin/action/CategoryDetail/UploadImage/?id=N`
 (name, fieldName=image, __csrf__, Filedata) a potom uložiť formulár kategórie s poľom `image` = vrátená cesta (orig). Renthal Clean Grips (kryty rukovätí) v kategórii nepatria – riešiť s Filipom.
 
+**Ceny podľa acerbis.com (23. 12. 2026, Filip):** `acerbis.update_prices: true` – predajná aj štandardná cena existujúcich
+variantov = cena z www.acerbis.com (produkty, ktoré acerbis.com nepredáva, sa nemenia). V automatickom importe #82 musí byť
+zapnuté **Cena** aj **Štandardná cena** – 22. 12. bola zapnutá len štandardná, ráno 23. 12. preto vznikli falošné zľavy
+(preškrtnutá cena Acerbis nad starou predajnou); opravené ručným importom 23. 12. 23:00. Report má `price_changes` (kód, stará,
+nová), porovnanie acerbis.com vs. acerbis4you je v `acerbis-ceny.csv` na Pages.
+**Export Shoptetu 403 (23. 12.):** Shoptet občas vráti 403 aj pri 1 stiahnutí denne. Workflow skúša 3× (po 2 min) a pri
+neúspechu použije export z predošlého dňa (actions/cache restore-keys). Starší export môže mať starý názov premenovanej
+kategórie -> `acerbis.export_renames` v config.yaml (feeds/shop_cache.py ho nahradí); po premenovaní v exporte riadok zmazať.
+
 ### Poučenia zo zlúčenia (platí pre ďalšie kategórie)
 
 - Kódy oranžovej KTM majú tvar `KÓD.011.016` (Acerbis ColorCode `011.016`) – pri hľadaní produktov nefiltrovať len `\d{7}\.\d{3}`,
