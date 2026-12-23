@@ -19,6 +19,21 @@ CACHE = Path(os.environ.get("SHOPTET_EXPORT_FILE", "shoptet-export.xml"))
 _orig_get = requests.get
 
 
+def _renamed(data: bytes) -> bytes:
+    """Starší export (z cache predošlého dňa, keď Shoptet vráti 403) môže mať ešte pôvodný názov kategórie, ktorú sme
+    medzitým premenovali -> config.yaml `acerbis.export_renames: {"starý názov": "nový názov"}` ho tu nahradí,
+    aby kontrola kategórie nezastavila feed (23. 12. 2026, blastre). Po premenovaní v exporte sa riadok dá zmazať."""
+    try:
+        import yaml
+        root = Path(__file__).resolve().parent.parent
+        ren = (yaml.safe_load((root / "config.yaml").read_text("utf-8")).get("acerbis") or {}).get("export_renames") or {}
+    except Exception:
+        return data
+    for old, new in ren.items():
+        data = data.replace(old.encode("utf-8"), new.encode("utf-8"))
+    return data
+
+
 def _get(url, *args, **kwargs):
     shop = os.environ.get("SHOPTET_EXPORT_URL", "")
     if shop and str(url).startswith(shop):
@@ -26,7 +41,7 @@ def _get(url, *args, **kwargs):
             raise RuntimeError("Shoptet export: dnešný súbor chýba (sťahuje sa len 1× denne) – beh preskočený, ostane posledný feed")
         r = requests.models.Response()
         r.status_code = 200
-        r._content = CACHE.read_bytes()
+        r._content = _renamed(CACHE.read_bytes())
         r.url = str(url)
         r.encoding = "utf-8"
         return r

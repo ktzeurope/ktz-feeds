@@ -70,6 +70,7 @@ jobs:
         with:
           path: shoptet-export.xml
           key: shoptet-export-${{ steps.day.outputs.d }}
+          restore-keys: shoptet-export-   # záloha: export z predošlého dňa, keď Shoptet dnes vráti 403 (23. 12. 2026)
 
       - name: Shoptet export – stiahnuť (len prvý beh dňa)
         if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov') && steps.shopcache.outputs.cache-hit != 'true'
@@ -77,7 +78,14 @@ jobs:
           SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
         run: |
           sep='?'; case "$SHOPTET_EXPORT_URL" in *\?*) sep='&';; esac
-          curl -fsS --max-time 300 "${SHOPTET_EXPORT_URL}${sep}manufacturerId=27" -o shoptet-export.xml || { echo "Export Shoptetu sa nepodarilo stiahnuť"; rm -f shoptet-export.xml; }
+          # 3 pokusy (Shoptet občas vráti 403); stiahnuť do dočasného súboru, aby zlyhanie nezmazalo zálohu z cache
+          for i in 1 2 3; do
+            if curl -fsS --max-time 300 "${SHOPTET_EXPORT_URL}${sep}manufacturerId=27" -o shoptet-export.tmp; then
+              mv shoptet-export.tmp shoptet-export.xml; echo "Export stiahnutý (pokus $i)"; break
+            fi
+            rm -f shoptet-export.tmp; echo "Export Shoptetu sa nepodarilo stiahnuť (pokus $i)"; [ $i -lt 3 ] && sleep 120
+          done
+          [ -f shoptet-export.xml ] && echo "Použije sa: $(stat -c %y shoptet-export.xml)" || echo "Export chýba"
           ls -l shoptet-export.xml || true
 
       - name: Acerbis -> Shoptet
