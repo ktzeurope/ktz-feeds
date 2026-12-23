@@ -2,7 +2,8 @@ name: Feedy KTZ
 
 on:
   schedule:
-    - cron: "17 */2 * * *"   # každé 2 hodiny (preklady); Acerbis len v behu o 02:17 UTC (03:17 SK v zime) – pred importom Shoptetu 05:30 SK
+    - cron: "17 */2 * * *"   # každé 2 hodiny (preklady); Acerbis v behoch 00:17 a 02:17 UTC (01:17 / 03:17 SK) – GitHub plánované
+                             # behy mešká aj o 3 h, Shoptet importuje 05:30 SK; export sa stiahne len raz (cache), 2. beh je záloha
   workflow_dispatch:           # ručné spustenie z GitHubu (vrátane Acerbisu)
     inputs:
       akcia:
@@ -48,11 +49,11 @@ jobs:
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
         run: python -m feeds.translate
 
-      # Acerbis stačí 1× denne: v plánovaných behoch len o 02:17 UTC (pri meškaní GitHubu do 03:59; Shoptet importuje 05:30 SK = 04:30 UTC), pri ručnom spustení a po push vždy
+      # Acerbis 1× denne: v plánovaných behoch 00:17 a 02:17 UTC (pri meškaní GitHubu do 03:59; Shoptet importuje 05:30 SK = 04:30 UTC), pri ručnom spustení a po push vždy
       - name: Acerbis – má bežať?
         id: acerbis_when
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ] || case "$(date -u +%H)" in 02|03) true;; *) false;; esac; then
+          if [ "${{ github.event_name }}" != "schedule" ] || case "$(date -u +%H)" in 00|01|02|03) true;; *) false;; esac; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -116,7 +117,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ inputs.akcia }}" != "tyzdenny-report" ] && [ "$(date -u +%u)" != "1" ]; then exit 0; fi
+          if [ "${{ inputs.akcia }}" != "tyzdenny-report" ] && { [ "$(date -u +%u)" != "1" ] || [ "$(date -u +%H)" -lt 2 ]; }; then exit 0; fi   # len 1× v pondelok (beh 02:17)
           python -m feeds.acerbis_reports weekly
           printf '\ncc @ktzeurope\n' >> public/acerbis-tyzden.md
           gh issue create --title "Acerbis – týždenný report $(date -u +%F)" --body-file public/acerbis-tyzden.md
