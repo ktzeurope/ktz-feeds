@@ -104,6 +104,7 @@ def main():
     sl_path.write_text(json.dumps(sl, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
     mine = {x["CODE"]: x for x in (ycf.normalize(o) for o in ycf.build(items, tr, sl))}
 
+    src_by_code = {"Y_" + s["code"]: s for s in items}
     diff = collections.Counter()
     examples = collections.defaultdict(list)
     same_all = 0
@@ -120,7 +121,16 @@ def main():
                 vis = "skrytý" if (a["hidden"] and b["hidden"]) else "viditeľný"
                 diff[f + " (" + vis + ")"] += 1
                 if len(examples[f]) < 12 and not (a["hidden"] and b["hidden"]):
-                    examples[f].append({"code": c, "github": short(a[f]), "mergado": short(b[f])})
+                    ex = {"code": c, "github": short(a[f]), "mergado": short(b[f])}
+                    if isinstance(a[f], list) and isinstance(b[f], list):
+                        ex["rozdiel"] = [{"poz": i, "github": short(x, 200), "mergado": short(y, 200)}
+                                         for i, (x, y) in enumerate(zip(a[f] + [None] * 20, b[f] + [None] * 20))
+                                         if x != y][:4]
+                    s = src_by_code.get(c)
+                    if s:
+                        ex["vstup"] = {"default_category": s["default_category"], "categories": s["categories"][:4],
+                                       "name": s["name"], "stock": s["stock"]}
+                    examples[f].append(ex)
         same_all += ok
     vis_mg = sum(1 for x in mg.values() if not x["hidden"])
     vis_me = sum(1 for x in mine.values() if not x["hidden"])

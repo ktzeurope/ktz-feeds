@@ -215,10 +215,12 @@ LITE88_PHOTO = "https://www.fullgas.shop/user/documents/upload/pitbike/lite-88s-
 
 
 def first_map(value, rows):
+    """Hromadné prepisovanie hodnôt v Mergade: riadky sa aplikujú postupne -> vyhrá POSLEDNÝ zodpovedajúci."""
+    hit = None
     for a, b in rows:
         if contains(value, a):
-            return b
-    return None
+            hit = b
+    return hit
 
 
 # ---------------------------------------------------------------- transformácia (= pravidlá Mergada)
