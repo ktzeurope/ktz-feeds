@@ -28,8 +28,10 @@ OUT_DIR = ROOT / "public"
 # každú hodinu prepísal na „2 roky“ z feedu dodávateľa.
 CFG = {
     "mergado_project": 336669,       # YCF new – berie sa výstup (kódy s Y_, slovenské názvy)
-    "name_match": r"^(PITBIKE|Elektro pitbike)\b.*\b(YCF|SUNDAY)\b",
-    "name_exclude": r"odrážadl|\bMINI\b",
+    # celé motorky majú názov „PITBIKE YCF …“ / „PITBIKE SUNDAY …“ (veľkými) alebo „Elektro pitbike YCF …“;
+    # diely majú „pitbike“ malými kdekoľvek v názve – preto bez re.I
+    "name_match": r"^(PITBIKE (YCF|SUNDAY)\b|Elektro pitbike YCF\b)",
+    "name_exclude": r"odrážadl|\bMINI\b|bez motora|karburát|podložk|príslušenstv",
     "appendix": "#GIFTS#predĺžená záruka na 3 roky",   # presne ako doteraz v Shoptete
     "warranty": "3 roky",
     "min_items": 20,                 # menej = chyba, feed sa nezverejní (Shoptet nechá posledný)
@@ -46,7 +48,7 @@ def first(value) -> str:
 
 
 def is_motorcycle(name: str, cfg: dict) -> bool:
-    return bool(re.search(cfg["name_match"], name, re.I)) and not re.search(cfg["name_exclude"], name, re.I)
+    return bool(re.search(cfg["name_match"], name)) and not re.search(cfg["name_exclude"], name, re.I)
 
 
 def main() -> int:
@@ -74,9 +76,9 @@ def main() -> int:
         for code, _ in items)
     (OUT_DIR / "ycf-zaruka.xml").write_text(f'<?xml version="1.0" encoding="utf-8"?>\n<SHOP>\n{rows}</SHOP>\n', "utf-8")
     report = {"feed": "ycf-zaruka", "mergado_items": len(products), "motorky": len(items),
-              "nazvy": [n for _, n in items]}
+              "polozky": [f"{c} | {n}" for c, n in items]}
     (OUT_DIR / "ycf-zaruka-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1), "utf-8")
-    print(json.dumps({k: v for k, v in report.items() if k != "nazvy"}, ensure_ascii=False))
+    print(json.dumps({k: v for k, v in report.items() if k != "polozky"}, ensure_ascii=False))
     return 0
 
 
