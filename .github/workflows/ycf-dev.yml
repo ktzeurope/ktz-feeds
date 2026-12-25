@@ -1,6 +1,6 @@
 name: YCF dev (porovnanie s Mergadom)
 
-# len ručne – feed dodávateľa (Shoptet) pri častom sťahovaní vracia 403
+# len ručne; feed dodávateľa sa sťahuje max. 1× denne (Shoptet pri častom sťahovaní vracia 403)
 on:
   workflow_dispatch:
 
@@ -22,11 +22,16 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: Feed dodávateľa – cache
+      - name: Deň
+        id: day
+        run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - name: Feed dodávateľa – cache na deň
         uses: actions/cache@v4
         with:
-          path: ycf-supplier.xml
-          key: ycf-supplier-dev-${{ github.run_id }}
+          path: |
+            ycf-supplier.xml
+            ycf-supplier.date
+          key: ycf-supplier-${{ steps.day.outputs.d }}
           restore-keys: |
             ycf-supplier-
       - name: Porovnanie GitHub vs Mergado

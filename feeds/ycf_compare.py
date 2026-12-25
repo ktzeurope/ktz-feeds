@@ -89,6 +89,9 @@ def main():
     mg, mg_tags, mg_sample = mg_feed(rf.content)
     manual = []
 
+    approved = dict(ycf.VYLEPSENIA)
+    for k in ycf.VYLEPSENIA:              # porovnanie zhody: všetky vylepšenia vypnuté = presne ako Mergado
+        ycf.VYLEPSENIA[k] = False
     # 1) bez slovníka -> prevziať preklady krátkych textov z Mergada, 2) so slovníkom -> porovnanie
     raw = [ycf.normalize(o) for o in ycf.build(items, tr, {})]
     pm, pg = [], []
@@ -142,8 +145,47 @@ def main():
         "slovnik_pocty": {k: len(v) for k, v in sl.items()},
         "preklad_chyba_nazov": sum(1 for s in items if ycf.h(s["name"]) not in tr),
     }
+    # dopad schválených vylepšení oproti Mergadu
+    ycf.VYLEPSENIA.update(approved)
+    imp_objs = ycf.build(items, tr, sl)
+    imp = {x["CODE"]: x for x in (ycf.normalize(o) for o in imp_objs)}
+    reason = {"Y_" + s["code"]: o.get("hidden_reason", "") for s, o in zip(items, imp_objs)}
+    srcmap = {"Y_" + s["code"]: s for s in items}
+    newly_hidden = [c for c in imp if imp[c]["hidden"] and not mine[c]["hidden"]]
+    cat_hidden = collections.Counter(srcmap[c]["categories"][0] if srcmap[c]["categories"] else "(bez kategórie)" for c in newly_hidden)
+    imp_diff = collections.Counter()
+    for c in imp:
+        if not imp[c]["hidden"] and not mine[c]["hidden"]:
+            for f in FIELDS:
+                if imp[c][f] != mine[c][f]:
+                    imp_diff[f] += 1
+    vis_imp = [x for x in imp.values() if not x["hidden"]]
+    rep["vylepsenia"] = {
+        "zapnute": approved,
+        "skryte_navyse": len(newly_hidden),
+        "skryte_navyse_podla_kategorie": dict(cat_hidden.most_common()),
+        "skryte_navyse_nazvy": [srcmap[c]["name"] for c in newly_hidden][:80],
+        "zmenene_polia": dict(imp_diff),
+        "vo_feede_po_vylepseniach": len(vis_imp),
+        "zaruka_3_roky": sum(1 for x in vis_imp if x["WARRANTY"]),
+        "zaruka_nazvy": sorted(x["NAME"] for x in vis_imp if x["WARRANTY"])[:60],
+        "bicykel_zostalo": [x["NAME"] for x in vis_imp if "bicyk" in x["NAME"].lower()][:10],
+        "bicykel_popis_zostalo": sum("bicyk" in (x["DESCRIPTION"] + x["SHORT_DESCRIPTION"]).lower() for x in vis_imp),
+        "prazdne_obrazky": sum(sum(1 for u, d in x["IMAGES"] if not u) for x in vis_imp),
+        "cz_predajcovia_zostalo": [x["CODE"] for x in vis_imp if "ycf-riding.cz" in x["DESCRIPTION"] or "motoquadshop" in x["DESCRIPTION"]],
+    }
+    kat = collections.Counter()
+    for x in vis_imp:
+        cs = srcmap[x["CODE"]]["categories"]
+        kat[(cs[0] if cs else "(bez kategórie)").split(">")[0].strip() + " > " + ((cs[0].split(">")[1].strip()) if cs and ">" in cs[0] else "")] += 1
+    rep["kategorie_dodavatela_vo_feede"] = dict(kat.most_common(60))
+    rep["bez_vyrobcu_zoznam"] = [[x["CODE"], x["NAME"], (srcmap[x["CODE"]]["categories"] or [""])[0]]
+                                 for x in vis_imp if not x["MANUFACTURER"]][:120]
+    _ = reason
     # kontrola zápisu XML: môj ycf.xml prečítaný rovnako ako feed Mergada
+    ycf.VYLEPSENIA["obrazky_bez_prazdnych"] = False
     my_xml, _, _ = mg_feed(ycf.to_xml(list(mine.values())).encode("utf-8"))
+    ycf.VYLEPSENIA.update(approved)
     xml_diff = collections.Counter()
     xml_ex = []
     for c, b in mg.items():

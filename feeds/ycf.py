@@ -37,10 +37,19 @@ VYLEPSENIA = {
     "obrazky_bez_prazdnych": False,     # Mergado posiela ku každému produktu prázdne <IMAGE> do počtu 13
     "obrazky_bez_duplicit": False,      # fotka variantu presunutá dopredu ostáva aj na konci
     "cena_motorky_vzdy_23": False,      # motorka bez skladu má cenu /22 (vyššiu), so skladom /23 zaokrúhlenú na desiatky
-    "koleso_nie_bicykel": False,        # Google preložil „kolo“ ako „bicykel“
+    "koleso_nie_bicykel": False,        # Google preložil „kolo“ ako „bicykel“, „převodovka“ ako „prenos“ (GLOSAR)
     "packy_presne": False,              # „Kategória: Páčky“ dostávajú aj stupačky (Mergado ignoruje dĺžne)
     "popis_bez_cz_predajcov": False,    # odstavec „vypredaný, popýtať u predajcov“ s odkazmi na CZ obchody
+    "skryt_oblecenie": False,           # prilby, oblečenie, BMX a podobné nemoto veci sa neposielajú
 }
+# Filip 25. 12. 2026: zapnuté 2 (CZ predajcovia), 3 (preklady), 6 (obrázky), 5 (oblečenie); ceny ostávajú /22
+VYLEPSENIA.update(obrazky_bez_prazdnych=True, obrazky_bez_duplicit=True, koleso_nie_bicykel=True,
+                  popis_bez_cz_predajcov=True, skryt_oblecenie=True)
+
+# 5: čo sa skryje (kategória dodávateľa / názov, CZ vstup; porovnanie bez veľkosti písmen)
+SKRYT_KATEGORIE = ["OBLEČENÍ", "BMX"]
+SKRYT_NAZOV = ["přilba", "prilba", "helma", "dres", "kalhoty", "bunda", "mikina", "tričko", "košile", "kombinéza",
+               "čepice", "kšiltovka", "rukavice", "deštník", "bmx", "ponožky", "brýle"]
 
 
 def h(text: str) -> str:
@@ -408,18 +417,29 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
     o["warranty"], o["appendix"] = "", ""
     if re.search(WARRANTY["name_match"], o["name"]) and not re.search(WARRANTY["name_exclude"], o["name"], re.I):
         o["warranty"], o["appendix"] = WARRANTY["warranty"], WARRANTY["appendix"]
-    o["hidden"] = bool(q["yacco"] or q["akce"] or q["vypredane_navzdy"] or qo["belray"]   # 999999
+    clothes = VYLEPSENIA["skryt_oblecenie"] and (
+        any(any(k.lower() in c.lower() for k in SKRYT_KATEGORIE) for c in src["categories"] + [src["default_category"]])
+        or any(re.search(r"\b" + re.escape(w), src["name"], re.I) for w in SKRYT_NAZOV))
+    o["hidden_reason"] = "oblečenie/nemoto" if clothes else ""
+    o["hidden"] = bool(clothes or q["yacco"] or q["akce"] or q["vypredane_navzdy"] or qo["belray"]   # 999999
                        or q["bez_ceny"] or q["nechceme"])
     return o
 
 
+# chybné preklady Googlu (CS -> SK) v názvoch a popisoch YCF – opravujú sa po preklade
+GLOSAR = [
+    (r"\b(Zadn|Predn)ý kompletný bicykel", lambda m: m.group(1) + "é kompletné koleso"),
+    (r"\b(zadn|predn)ého kompletného bicykla", lambda m: m.group(1) + "ého kompletného kolesa"),
+    (r"\bBicykel - (predn|zadn)ý", lambda m: "Koleso - " + m.group(1) + "é"),
+    (r"(<strong>|<b>)Prenos(</strong>|</b>)", lambda m: m.group(1) + "Prevodovka" + m.group(2)),
+]
 BICYKEL = [("bicyklami", "kolesami"), ("bicyklom", "kolesom"), ("bicyklov", "kolies"), ("bicykla", "kolesa"),
            ("bicykle", "kolesá"), ("bicykli", "kolese"), ("bicykel", "koleso")]
 
 
 def fix_bicykel(s):
-    s = re.sub(r"\b(Zadn|Predn)ý kompletný bicykel", lambda m: m.group(1) + "é kompletné koleso", s, flags=re.I)
-    s = re.sub(r"\b(zadn|predn)ého kompletného bicykla", lambda m: m.group(1) + "ého kompletného kolesa", s, flags=re.I)
+    for a, b in GLOSAR:
+        s = re.sub(a, b, s, flags=re.I)
     for a, b in BICYKEL:
         s = re.sub(a, lambda m, b=b: b.capitalize() if m.group(0)[0].isupper() else b, s, flags=re.I)
     return s
@@ -559,12 +579,20 @@ def supplier_url():
 
 
 SUPPLIER_FILE = ROOT / "ycf-supplier.xml"   # GitHub Actions cache medzi behmi
+SUPPLIER_DATE = ROOT / "ycf-supplier.date"  # deň (UTC), kedy sa feed stiahol
 
 
 def load_supplier() -> bytes:
-    """Feed dodávateľa: Shoptet pri častom sťahovaní vracia 403 -> 3 pokusy, inak posledná stiahnutá kópia (max 24 h)."""
+    """Feed dodávateľa sa sťahuje MAX. 1× DENNE (Filip 25. 12. 2026 – Shoptet pri častom sťahovaní vracia 403).
+    Ďalšie behy v ten istý deň použijú kópiu z cache. Pri chybe 3 pokusy, potom posledná kópia (max. 48 h)."""
+    import datetime as dt
     import time
     import requests
+    today = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    have = SUPPLIER_FILE.exists() and SUPPLIER_DATE.exists()
+    if have and SUPPLIER_DATE.read_text().strip() == today:
+        print("YCF: feed dodávateľa už dnes stiahnutý – použije sa kópia z", today)
+        return SUPPLIER_FILE.read_bytes()
     last_err = None
     for i in range(3):
         try:
@@ -573,16 +601,19 @@ def load_supplier() -> bytes:
             if b"<SHOPITEM" not in r.content[:200000]:
                 raise RuntimeError("feed dodávateľa neobsahuje produkty")
             SUPPLIER_FILE.write_bytes(r.content)
+            SUPPLIER_DATE.write_text(today)
             return r.content
         except Exception as e:  # noqa: BLE001
             last_err = e
             print(f"YCF: feed dodávateľa sa nepodarilo stiahnuť (pokus {i + 1}): {e}")
             if i < 2:
-                time.sleep(90)
-    if SUPPLIER_FILE.exists() and time.time() - SUPPLIER_FILE.stat().st_mtime < 24 * 3600:
-        print("YCF: použije sa posledná stiahnutá kópia z", time.ctime(SUPPLIER_FILE.stat().st_mtime))
-        return SUPPLIER_FILE.read_bytes()
-    raise RuntimeError(f"YCF: feed dodávateľa nedostupný a záloha chýba alebo je staršia ako 24 h: {last_err}")
+                time.sleep(120)
+    if have:
+        old = dt.date.fromisoformat(SUPPLIER_DATE.read_text().strip())
+        if (dt.date.fromisoformat(today) - old).days <= 2:
+            print("YCF: použije sa posledná stiahnutá kópia z", old)
+            return SUPPLIER_FILE.read_bytes()
+    raise RuntimeError(f"YCF: feed dodávateľa nedostupný a záloha chýba alebo je staršia ako 48 h: {last_err}")
 
 
 def main() -> int:
