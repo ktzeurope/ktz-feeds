@@ -1,9 +1,7 @@
 name: YCF dev (porovnanie s Mergadom)
 
+# len ručne – feed dodávateľa (Shoptet) pri častom sťahovaní vracia 403
 on:
-  push:
-    branches: [ycf-dev]
-    paths: ["feeds/ycf*.py", ".github/workflows/ycf-dev.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,9 +22,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - name: Feed dodávateľa – cache
+        uses: actions/cache@v4
+        with:
+          path: ycf-supplier.xml
+          key: ycf-supplier-dev-${{ github.run_id }}
+          restore-keys: |
+            ycf-supplier-
       - name: Porovnanie GitHub vs Mergado
         env:
           MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
+          YCF_FEED_URL: ${{ secrets.YCF_FEED_URL }}
         run: python -m feeds.ycf_compare
       - name: Uložiť report do vetvy ycf-dev
         if: always()

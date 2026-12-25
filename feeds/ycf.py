@@ -558,12 +558,35 @@ def supplier_url():
     return ycf_mergado.load_url()
 
 
-def main() -> int:
+SUPPLIER_FILE = ROOT / "ycf-supplier.xml"   # GitHub Actions cache medzi behmi
+
+
+def load_supplier() -> bytes:
+    """Feed dodávateľa: Shoptet pri častom sťahovaní vracia 403 -> 3 pokusy, inak posledná stiahnutá kópia (max 24 h)."""
+    import time
     import requests
-    url = supplier_url()
-    r = requests.get(url, timeout=300)
-    r.raise_for_status()
-    items = parse_supplier(r.content)
+    last_err = None
+    for i in range(3):
+        try:
+            r = requests.get(supplier_url(), timeout=300)
+            r.raise_for_status()
+            if b"<SHOPITEM" not in r.content[:200000]:
+                raise RuntimeError("feed dodávateľa neobsahuje produkty")
+            SUPPLIER_FILE.write_bytes(r.content)
+            return r.content
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+            print(f"YCF: feed dodávateľa sa nepodarilo stiahnuť (pokus {i + 1}): {e}")
+            if i < 2:
+                time.sleep(90)
+    if SUPPLIER_FILE.exists() and time.time() - SUPPLIER_FILE.stat().st_mtime < 24 * 3600:
+        print("YCF: použije sa posledná stiahnutá kópia z", time.ctime(SUPPLIER_FILE.stat().st_mtime))
+        return SUPPLIER_FILE.read_bytes()
+    raise RuntimeError(f"YCF: feed dodávateľa nedostupný a záloha chýba alebo je staršia ako 24 h: {last_err}")
+
+
+def main() -> int:
+    items = parse_supplier(load_supplier())
     if len(items) < MIN_ITEMS:
         raise RuntimeError(f"YCF: od dodávateľa len {len(items)} položiek (min {MIN_ITEMS}) – feed sa nezverejní")
     tr_path, sl_path = CACHE_DIR / "ycf.json", CACHE_DIR / "ycf-slovnik.json"

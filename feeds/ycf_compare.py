@@ -80,9 +80,7 @@ def seed_slovnik(mine, mg, old):
 
 def main():
     proj, prods = ycf_mergado.load()
-    r = requests.get(proj["url"], timeout=300)
-    r.raise_for_status()
-    items = ycf.parse_supplier(r.content)
+    items = ycf.parse_supplier(ycf.load_supplier())
     tr = ycf.load_json(ycf.CACHE_DIR / "ycf.json")
     sl_path = ycf.CACHE_DIR / "ycf-slovnik.json"
     sl_old = ycf.load_json(sl_path)
