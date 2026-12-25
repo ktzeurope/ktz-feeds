@@ -1,0 +1,411 @@
+"""YCF (ycf-shop.cz / DALFOS) -> fullgas.shop bez Mergada.
+
+Náhrada Mergado projektu „YCF new“ (336669): stiahne feed dodávateľa (Shoptet CZ, varianty vo VARIANTS),
+rozbalí varianty na samostatné položky, aplikuje rovnaké úpravy ako aktívne pravidlá v Mergade
+(poradie podľa priority v Mergade, čísla v komentároch = priorita pravidla) a zapíše public/ycf.xml
+pre Shoptet automatický import #73.
+
+Preklady CS -> SK: názov a popisy z cache/ycf.json (rovnaká cache ako feeds/translate.py),
+krátke texty (názvy a hodnoty parametrov) zo slovníka cache/ycf-slovnik.json.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import html
+import json
+import math
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from xml.sax.saxutils import escape, quoteattr
+
+ROOT = Path(__file__).resolve().parent.parent
+CACHE_DIR = ROOT / "cache"
+
+IMG_ALT_SLOTS = 13          # pravidlo 40: alt texty pre obrázky 1–13
+WARRANTY_BIKES = "3 roky"   # Filip 25. 12. 2026: celé motorky YCF / Sunday
+
+
+def h(text: str) -> str:
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
+
+
+# ---------------------------------------------------------------- načítanie feedu dodávateľa
+
+def _t(el, tag, default=""):
+    x = el.find(tag)
+    return (x.text or "").strip() if x is not None and x.text else default
+
+
+def _params(el, path, item, name="NAME", value="VALUE"):
+    out = []
+    for p in el.findall(path):
+        n = _t(p, name)
+        vals = [(v.text or "").strip() for v in p.findall(value)]
+        out.append([n, vals])
+    return out
+
+
+def parse_supplier(xml_bytes: bytes) -> list[dict]:
+    """Shoptet CZ export -> zoznam položiek (variant = samostatná položka, ako Mergado „nonvariant“)."""
+    root = ET.fromstring(xml_bytes)
+    items = []
+    for si in root.iter("SHOPITEM"):
+        base = {
+            "id": si.get("id", ""),
+            "name": _t(si, "NAME"),
+            "guid": _t(si, "GUID"),
+            "short": _t(si, "SHORT_DESCRIPTION"),
+            "desc": _t(si, "DESCRIPTION"),
+            "manufacturer": _t(si, "MANUFACTURER"),
+            "warranty": _t(si, "WARRANTY"),
+            "categories": [(c.text or "").strip() for c in si.findall("CATEGORIES/CATEGORY")],
+            "default_category": _t(si, "CATEGORIES/DEFAULT_CATEGORY"),
+            "images": [[(i.text or "").strip(), i.get("description")] for i in si.findall("IMAGES/IMAGE")],
+            "info": _params(si, "INFORMATION_PARAMETERS/INFORMATION_PARAMETER", None),
+            "params": [],
+        }
+        for k, tag in (("code", "CODE"), ("ean", "EAN"), ("price_vat", "PRICE_VAT"),
+                       ("standard_price", "STANDARD_PRICE"), ("stock", "STOCK/AMOUNT"),
+                       ("avail_oos", "AVAILABILITY_OUT_OF_STOCK"), ("image_ref", "IMAGE_REF")):
+            base[k] = _t(si, tag)
+        variants = si.findall("VARIANTS/VARIANT")
+        if not variants:
+            items.append(base)
+            continue
+        for v in variants:
+            it = copy.deepcopy(base)
+            it["id"] = v.get("id", it["id"])
+            for k, tag in (("code", "CODE"), ("ean", "EAN"), ("price_vat", "PRICE_VAT"),
+                           ("standard_price", "STANDARD_PRICE"), ("stock", "STOCK/AMOUNT"),
+                           ("avail_oos", "AVAILABILITY_OUT_OF_STOCK"), ("image_ref", "IMAGE_REF")):
+                if v.find(tag) is not None:
+                    it[k] = _t(v, tag)
+            it["params"] = [[_t(p, "NAME"), _t(p, "VALUE")] for p in v.findall("PARAMETERS/PARAMETER")]
+            items.append(it)
+    return items
+
+
+# ---------------------------------------------------------------- pomocné funkcie pre pravidlá
+
+def info_get(it, name):
+    for n, vals in it["info"]:
+        if n == name:
+            return vals
+    return None
+
+
+def info_first(it, name):
+    v = info_get(it, name)
+    return v[0] if v else ""
+
+
+def info_add(it, name, value):
+    it["info"].append([name, [value]])
+
+
+def info_append(it, name, value):
+    """VALUE { @@POSITION = @@MAX_POSITION + 1 } – pridá hodnotu, parameter vytvorí, ak chýba."""
+    v = info_get(it, name)
+    if v is None:
+        it["info"].append([name, [value]])
+    else:
+        v.append(value)
+
+
+def param_val(params, name):
+    for n, v in params:
+        if n == name:
+            return v
+    return ""
+
+
+def ireplace(s, old, new):
+    return re.sub(re.escape(old), lambda m: new, s, flags=re.I)
+
+
+def contains(s, sub):
+    return sub.lower() in (s or "").lower()
+
+
+def num(s):
+    try:
+        return float(str(s).replace(",", ".").replace(" ", ""))
+    except ValueError:
+        return None
+
+
+def ceil_to(x, decimals):
+    f = 10 ** decimals
+    return math.ceil(x * f - 1e-9) / f
+
+
+def fmt_price(x, decimals):
+    if decimals <= 0:
+        return str(int(round(x)))
+    return f"{x:.{decimals}f}".replace(".", ",")
+
+
+# ---------------------------------------------------------------- dotazy (výbery) z Mergada
+
+def stock(it):
+    return num(it["in"]["stock"])
+
+
+Q = {
+    "vypredane": lambda it: (stock(it) or 0) <= 0,                                         # 7687872
+    "skladom": lambda it: it["in"]["price_vat"] != "" and (stock(it) or 0) > 0,            # 7688492
+    "pitbike": lambda it: contains(it["in"]["default_category"], "MOTORKY YCF") and (stock(it) or 0) >= 1,  # 7687879
+    "bez_vyrobcu": lambda it: it["in"]["manufacturer"] == "",                              # 7707141
+    "barva": lambda it: param_val(it["in"]["params"], "Barva") != "",                      # 7707163
+    "kolesa": lambda it: contains(it["in"]["default_category"], "kola"),                   # 7707741
+    "zuby": lambda it: param_val(it["in"]["params"], "Zuby") != "",                        # 7730897
+    "retaz420": lambda it: any(contains(it["in"]["name"], s) for s in ("420 ", "420DX", "420H")),  # 7730900
+    "yacco": lambda it: contains(it["in"]["name"], "YACCO"),                               # 7965160
+    "nechceme": lambda it: any(contains(it["in"]["name"], s) for s in (
+        "číslice", "yacco", "kombinéza", "mikina", "košile", "pŕilba", "tričko", "deštník", "dres", "bmx")),  # 7966000
+    "tesnenia": lambda it: param_val(it["in"]["params"], "tesneni") != "",                 # 7968308
+    "vypredane_navzdy": lambda it: (stock(it) or 0) <= 0 and it["in"]["avail_oos"] == "Vyprodáno",  # 7988473
+    "karburatory": lambda it: contains(it["in"]["default_category"], "Karburátory"),       # 8193663
+    "brzdy": lambda it: contains(it["in"]["default_category"], "Brzdové díly") or contains(it["in"]["default_category"], "Brzdové pedály"),  # 8193683
+    "odrazadla": lambda it: contains(it["in"]["default_category"], "Díly pro odrážedla"),  # 8193692
+    "packy": lambda it: contains(it["in"]["default_category"], "Páčky"),                   # 8193705
+    "velikost": lambda it: param_val(it["in"]["params"], "Velikost") != "",                # 8355577
+    "bez_ceny": lambda it: it["in"]["price_vat"] == "",                                    # 8355578
+    "velikost_mm": lambda it: param_val(it["in"]["params"], "Velikost mm") != "",          # 8355579
+    "pocet": lambda it: param_val(it["in"]["params"], "počet") != "",                      # 8355580
+    "zuby_kolecko": lambda it: param_val(it["in"]["params"], "Zuby kolečko") != "",        # 8355581
+    "prumer": lambda it: param_val(it["in"]["params"], "Průměr") != "",                    # 8355582
+    "img_variant": lambda it: bool(it["in"]["image_ref"]) and (it["in"]["images"][0][0] if it["in"]["images"] else "") != it["in"]["image_ref"],  # 8355583
+    "moto2026": lambda it: it["in"]["code"].startswith("26-") and "MOTORKY YCF > PITBIKE YCF" in it["in"]["categories"],  # 8399370
+    "moto2025": lambda it: it["in"]["code"].startswith("25-") and "MOTORKY YCF > PITBIKE YCF" in it["in"]["categories"],  # 8399371
+    "akce": lambda it: "MOTORKY YCF > PITBIKE YCF AKCE" in it["in"]["categories"],         # 7987473 (výstup = vstup)
+}
+
+# dotazy nad VÝSTUPOM Mergada (search_output) – v Mergade sa vyhodnocujú nad výstupom z predošlého behu
+QO = {
+    "belray": lambda out: out["manufacturer"] == "Bel-Ray",                                # 7965088
+    "s_vekom": lambda out: any(n == "Vek" for n, _ in out["info"]),                        # 8204350
+    "s_velkostou": lambda out: info_first(out, "Veľkosť") != "",                           # 7969977
+}
+
+# pravidlo 42: parametre motoriek, ktoré dodávateľ neposiela (podľa kódu)
+BIKE_PARAMS = {
+    "26-50A-LTD": [("Vek", "3-6 rokov"), ("Modelová rada", "50"), ("Motor", "50")],
+    "26-START-88SE-LTD": [("Vek", "6-8 rokov"), ("Modelová rada", "START"), ("Motor", "90")],
+    "26-START-125SE-LTD": [("Vek", "8-10 rokov"), ("Modelová rada", "START"), ("Motor", "125")],
+    "26-PILOT-150-LTD": [("Vek", "10-14 rokov"), ("Modelová rada", "PILOT"), ("Motor", "150")],
+    "26-BIGY-150-LTD": [("Vek", "14 a viac rokov"), ("Modelová rada", "BIGY"), ("Motor", "150")],
+    "26-SM190-STD": [("Vek", "14 a viac rokov"), ("Modelová rada", "SM"), ("Motor", "190")],
+}
+BIKE_VEK2 = {"26-START-88SE-LTD": "8-10 rokov", "26-START-125SE-LTD": "10-14 rokov", "26-PILOT-150-LTD": "14 a viac rokov"}  # 43
+
+MANUFACTURERS = [("YCF", "YCF"), ("NGK", "NGK"), ("DAYTONA", "DAYTONA"), ("WAYGOM", "WAYGOM"), ("Bel-Ray", "Bel-Ray"),
+                 ("LIQUI MOLY", "Liqui Moly"), ("MITAS", "MITAS"), ("MIKUNI", "Mikuni")]               # 18
+WHEELS = [("10”", "R10"), ("10'", "R10"), ("12'", "R12"), ("12\"", "R12"), ("14'", "R14"), ("14\"", "R14"),
+          ("16'", "R16"), ("16\"", "R16"), ("17'", "R17"), ("17\"", "R17"), ("19'", "R19"), ("19\"", "R19"),
+          ("x19", "R19"), ("Ø 17\"", "R17"), ("Ø 10\"", "R10"), ("Ø 12\"", "R12"), ("Ø 16\"", "R16"),
+          ("Ø 19\"", "R19"), ("-12", "R12"), ("-14", "R14"), ("-17", "R17"), ("-10", "R10")]        # 19
+MOTOR = [("124", "125"), ("147", "150"), ("187", "190"), ("88", "90")]                              # 23
+VEK = [("6-8 let", "6-8 rokov"), ("13-99 let", "14 a viac rokov"), ("8-10 let", "8-10 rokov"),
+       ("10-14 let", "10-14 rokov"), ("14 a více let", "14 a viac rokov"), ("10-99 let", "14 a viac rokov"),
+       ("od 3 do 5 let", "3-6 rokov"), ("3-6 let", "3-6 rokov"), ("od 6 do 8 let", "6-8 rokov")]   # 31
+LITE88_PHOTO = "https://www.fullgas.shop/user/documents/upload/pitbike/lite-88s-farebny-2026-bez-log.jpg"
+
+
+def first_map(value, rows):
+    for a, b in rows:
+        if contains(value, a):
+            return b
+    return None
+
+
+# ---------------------------------------------------------------- transformácia (= pravidlá Mergada)
+
+def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) -> dict:
+    """src = položka z parse_supplier, tr = cache prekladov (h(cs) -> sk), slovnik = {druh: {cs: sk}}."""
+    it = {"in": src}
+    o = copy.deepcopy(src)
+    o["info"] = [[n, list(v)] for n, v in src["info"]]
+    q = {k: f(it) for k, f in Q.items()}
+    qo = {k: (f(prev_out) if prev_out else False) for k, f in QO.items()}
+
+    o["code"] = "Y_" + src["code"]                                                   # 3
+    for p in o["info"]:                                                              # 4
+        p[0] = ireplace(ireplace(p[0], "Obsah motoru", "Motor"), "Zuby", "Počet zubov")
+    adds = []                                                                        # 5
+    if q["retaz420"]:
+        adds.append(("Typ reťaze", "420"))
+    if q["karburatory"]:
+        adds.append(("Kategória", "Karburátor"))
+    if q["brzdy"]:
+        adds.append(("Kategória", "Brzdy"))
+    if q["odrazadla"]:
+        adds.append(("Modelová rada", "Odrážadlá"))
+    if q["packy"]:
+        adds.append(("Kategória", "Páčky"))
+    if q["zuby"]:
+        adds.append(("Počet zubov", param_val(src["params"], "Zuby")))
+    for n, v in adds:
+        info_add(o, n, v)
+    for p in o["info"]:                                                              # 7
+        if p[0] == "Počet zubov":
+            p[1] = [ireplace(v, "zubov", ".") for v in p[1]]
+    if q["skladom"]:                                                                 # 10
+        o["avail_oos"] = "Dostupnosť 2-3 dni"
+    elif q["vypredane"]:
+        o["avail_oos"] = "Dostupnosť 7-14 dní"
+    pv = num(src["price_vat"])
+    if pv is not None:
+        o["standard_price"] = fmt_price(ceil_to(pv / 22, 0), 0)                      # 12
+        if q["pitbike"]:
+            o["standard_price"] = fmt_price(ceil_to(pv / 23, -1), 0)                 # 13
+        o["price_vat"] = o["standard_price"]                                         # 15
+    else:
+        o["standard_price"] = ""
+        o["price_vat"] = ""
+    for p in o["info"]:                                                              # 17
+        if p[0] == "Model YCF":
+            p[1] = [ireplace(ireplace(ireplace(ireplace(v, "50A", "50"), "ŠTART", "START"), "MINI 12", "MINI"), "MINI 16", "MINI")
+                    for v in p[1]]
+    if q["bez_vyrobcu"]:                                                             # 18
+        m = first_map(o["name"], MANUFACTURERS)
+        if m:
+            o["manufacturer"] = m
+    if q["kolesa"]:                                                                  # 19
+        m = first_map(o["name"], WHEELS)
+        if m:
+            info_append(o, "Priemer", m)
+    o["supplier"] = "DALFOS s.r.o."                                                  # 21
+    for p in o["info"]:                                                              # 23
+        if p[0] == "Motor":
+            p[1] = [first_map(v, MOTOR) or v for v in p[1]]
+    for p in o["info"]:                                                              # 24
+        p[0] = ireplace(p[0], "Model YCF", "Modelová rada")
+    # 28: doplnenie do názvu podľa výberov (prvý zodpovedajúci riadok)
+    if qo["s_velkostou"]:
+        o["name"] = f"{o['name']} veľkosť {info_first(o, 'Veľkosť')}"
+    elif q["tesnenia"]:
+        o["name"] = f"{o['name']} pre motor {src['params'][0][1] if src['params'] else ''}"
+    elif q["zuby"]:
+        o["name"] = f"{o['name']} {param_val(src['params'], 'Zuby')}"
+    if qo["s_vekom"]:                                                                # 31
+        for p in o["info"]:
+            if p[0] == "Vek" or slovnik.get("info_name", {}).get(p[0]) == "Vek":
+                p[1] = [first_map(v, VEK) or v for v in p[1]]
+    # 32: Mergado Translate (krátke texty) -> slovník
+    sl = lambda kind, s: slovnik.get(kind, {}).get(s, s)
+    for p in o["info"]:
+        p[0] = sl("info_name", p[0])
+        p[1] = [sl("info_value", v) for v in p[1]]
+    o["params"] = [[sl("param_name", n), sl("param_value", v)] for n, v in src["params"]]
+    o["text_props"] = [list(p) for p in o["params"]]                                # prevodník formátu
+    # 33: preklad názvu a popisov (CSV z cache) – riadok existuje, keď je preložené aspoň jedno pole
+    vals = [tr.get(h(t), "") if (t := (src[k] or "").strip()) else "" for k in ("name", "short", "desc")]
+    vals[0] = html.unescape(vals[0])
+    if any(vals):
+        o["name"], o["short"], o["desc"] = vals
+    o["name"] = ireplace(ireplace(o["name"], "uchytenie s piatimi dierami Pitbike YCF", "pitbike YCF na 5 dier"),
+                         "uchytenie so štyrmi dierami Pitbike YCF", "pitbike YCF na 4 diery")          # 34
+    if q["moto2026"]:
+        o["name"] += " 2026"                                                         # 34.5
+    if q["moto2025"]:
+        o["name"] += " 2025"                                                         # 34.75
+    if q["moto2026"]:
+        o["name"] = re.sub(r"LIMITED 26(.*) 2026$", r"LIMITED 2026\1", o["name"], flags=re.I)   # 34.875
+    o["name"] = ireplace(o["name"], " zostavená na predajni", " 2025")              # 34.9375
+    tp = lambda n: param_val(o["text_props"], n)
+    if q["barva"]:
+        o["name"] = f"{o['name']} {tp('Farba')}"                                     # 35
+    for p in o["info"]:                                                              # 36
+        p[1] = [ireplace(v, "ŠTART", "START") for v in p[1]]
+    if q["velikost"]:
+        o["name"] = f"{o['name']} veľkosť {tp('Veľkosť')}"                           # 37
+    if q["velikost_mm"]:                                                             # 38
+        o["name"] = f"{o['name']} {tp('Veľkosť mm')}"
+    elif q["pocet"]:
+        o["name"] = f"{o['name']} {tp('počet')}"
+    elif q["zuby_kolecko"]:
+        o["name"] = f"{o['name']} {tp('Zuby koliesko')}"
+    elif q["prumer"]:
+        o["name"] = f"{o['name']} Ø {tp('Priemer')}"
+    imgs = [list(x) for x in o["images"]]
+    if q["img_variant"] and imgs:                                                    # 39
+        imgs.append([imgs[0][0], None])
+        imgs[0][0] = src["image_ref"]
+    if src["code"] == "26-LITE88-STD" and imgs:                                      # 39.5
+        imgs.append([imgs[0][0], None])
+        imgs[0][0] = LITE88_PHOTO
+    while len(imgs) < IMG_ALT_SLOTS:                                                 # 40
+        imgs.append([None, None])
+    for i in range(IMG_ALT_SLOTS):
+        imgs[i][1] = o["name"] if i == 0 else f"{o['name']} – obrázok {i + 1}"
+    o["images"] = imgs
+    if src["code"] in BIKE_PARAMS:                                                   # 42
+        for n, v in BIKE_PARAMS[src["code"]]:
+            info_add(o, n, v)
+    if src["code"] in BIKE_VEK2:                                                     # 43
+        info_append(o, "Vek", BIKE_VEK2[src["code"]])
+    o["hidden"] = bool(q["yacco"] or q["akce"] or q["vypredane_navzdy"] or qo["belray"]   # 999999
+                       or q["bez_ceny"] or q["nechceme"])
+    return o
+
+
+def build(items: list[dict], tr: dict, slovnik: dict) -> list[dict]:
+    first = [transform(s, tr, slovnik) for s in items]
+    return [transform(s, tr, slovnik, prev) for s, prev in zip(items, first)]
+
+
+# ---------------------------------------------------------------- výstup pre Shoptet
+
+def normalize(o: dict) -> dict:
+    """Viditeľné polia výstupu (rovnaké ako vo výstupe Mergada) – na zápis aj porovnanie."""
+    return {
+        "CODE": o["code"], "NAME": o["name"], "SHORT_DESCRIPTION": o["short"], "DESCRIPTION": o["desc"],
+        "MANUFACTURER": o["manufacturer"], "SUPPLIER": o.get("supplier", ""),
+        "IMAGES": [[u, d] for u, d in o["images"]],
+        "TEXT_PROPERTIES": [[n, v] for n, v in o.get("text_props", [])],
+        "INFORMATION_PARAMETERS": [[n, list(v)] for n, v in o["info"]],
+        "EAN": o["ean"], "STANDARD_PRICE": o["standard_price"], "PRICE_VAT": o["price_vat"],
+        "AVAILABILITY_OUT_OF_STOCK": o["avail_oos"], "IMAGE_REF": o["image_ref"],
+        "hidden": o["hidden"],
+    }
+
+
+def to_xml(rows: list[dict]) -> str:
+    out = ['<?xml version="1.0" encoding="utf-8"?>', "<SHOP>"]
+    for r in rows:
+        if r["hidden"]:
+            continue
+        x = ["<SHOPITEM>", f"<CODE>{escape(r['CODE'])}</CODE>", f"<NAME>{escape(r['NAME'])}</NAME>"]
+        if r["SHORT_DESCRIPTION"]:
+            x.append(f"<SHORT_DESCRIPTION><![CDATA[{r['SHORT_DESCRIPTION']}]]></SHORT_DESCRIPTION>")
+        if r["DESCRIPTION"]:
+            x.append(f"<DESCRIPTION><![CDATA[{r['DESCRIPTION']}]]></DESCRIPTION>")
+        for tag in ("MANUFACTURER", "SUPPLIER"):
+            if r[tag]:
+                x.append(f"<{tag}>{escape(r[tag])}</{tag}>")
+        imgs = [(u, d) for u, d in r["IMAGES"] if u]
+        if imgs:
+            x.append("<IMAGES>" + "".join(
+                f"<IMAGE{' description=' + quoteattr(d) if d else ''}>{escape(u)}</IMAGE>" for u, d in imgs) + "</IMAGES>")
+        if r["TEXT_PROPERTIES"]:
+            x.append("<TEXT_PROPERTIES>" + "".join(
+                f"<TEXT_PROPERTY><NAME>{escape(n)}</NAME><VALUE>{escape(v)}</VALUE></TEXT_PROPERTY>"
+                for n, v in r["TEXT_PROPERTIES"]) + "</TEXT_PROPERTIES>")
+        if r["INFORMATION_PARAMETERS"]:
+            x.append("<INFORMATION_PARAMETERS>" + "".join(
+                f"<INFORMATION_PARAMETER><NAME>{escape(n)}</NAME>" + "".join(f"<VALUE>{escape(v)}</VALUE>" for v in vals)
+                + "</INFORMATION_PARAMETER>" for n, vals in r["INFORMATION_PARAMETERS"]) + "</INFORMATION_PARAMETERS>")
+        for tag in ("EAN", "STANDARD_PRICE", "PRICE_VAT", "AVAILABILITY_OUT_OF_STOCK", "IMAGE_REF"):
+            if r[tag]:
+                x.append(f"<{tag}>{escape(r[tag])}</{tag}>")
+        x.append("</SHOPITEM>")
+        out.append("".join(x))
+    out.append("</SHOP>")
+    return "\n".join(out) + "\n"
+
+
+def load_json(path: Path) -> dict:
+    return json.loads(path.read_text("utf-8")) if path.exists() else {}
