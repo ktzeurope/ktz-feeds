@@ -44,7 +44,7 @@ VYLEPSENIA = {
 }
 # Filip 25. 12. 2026: zapnuté 2 (CZ predajcovia), 3 (preklady), 6 (obrázky), 5 (oblečenie); ceny ostávajú /22
 VYLEPSENIA.update(obrazky_bez_prazdnych=True, obrazky_bez_duplicit=True, koleso_nie_bicykel=True,
-                  popis_bez_cz_predajcov=True, skryt_oblecenie=True)
+                  popis_bez_cz_predajcov=True, skryt_oblecenie=True, packy_presne=True)   # 4: áno (25. 12.)
 
 # 5: čo sa skryje (kategória dodávateľa / názov, CZ vstup; porovnanie bez veľkosti písmen)
 SKRYT_KATEGORIE = ["OBLEČENÍ", "BMX"]
