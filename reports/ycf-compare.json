@@ -7,12 +7,10 @@
  "len_mergado": [],
  "viditelne_mergado": 2526,
  "viditelne_github": 2526,
- "uplne_zhodne": 2489,
+ "uplne_zhodne": 2500,
  "rozdiely_podla_pola": {
-  "INFORMATION_PARAMETERS": 31,
-  "INFORMATION_PARAMETERS (viditeľný)": 31,
-  "MANUFACTURER": 5,
-  "MANUFACTURER (viditeľný)": 5,
+  "INFORMATION_PARAMETERS": 25,
+  "INFORMATION_PARAMETERS (viditeľný)": 25,
   "IMAGES": 1,
   "IMAGES (viditeľný)": 1
  },
@@ -21,109 +19,276 @@
    {
     "code": "Y_RPALU.BK",
     "github": "[]",
-    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]",
+    "rozdiel": [
+     {
+      "poz": 0,
+      "github": "null",
+      "mergado": "[\"Kategória\", [\"Páčky\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Eloxované díly > Stupačky",
+      "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Stupačky"
+     ],
+     "name": "CNC hliníkové stupačky s ocelovými hroty pitbike YCF",
+     "stock": "2"
+    }
    },
    {
     "code": "Y_RPALU.BL",
     "github": "[]",
-    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]",
+    "rozdiel": [
+     {
+      "poz": 0,
+      "github": "null",
+      "mergado": "[\"Kategória\", [\"Páčky\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Eloxované díly > Stupačky",
+      "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Stupačky"
+     ],
+     "name": "CNC hliníkové stupačky s ocelovými hroty pitbike YCF",
+     "stock": "-1"
+    }
    },
    {
     "code": "Y_RPALU.GR",
     "github": "[]",
-    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]",
+    "rozdiel": [
+     {
+      "poz": 0,
+      "github": "null",
+      "mergado": "[\"Kategória\", [\"Páčky\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Eloxované díly > Stupačky",
+      "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Stupačky"
+     ],
+     "name": "CNC hliníkové stupačky s ocelovými hroty pitbike YCF",
+     "stock": "1"
+    }
    },
    {
     "code": "Y_RPALU.OR",
     "github": "[]",
-    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]",
+    "rozdiel": [
+     {
+      "poz": 0,
+      "github": "null",
+      "mergado": "[\"Kategória\", [\"Páčky\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Eloxované díly > Stupačky",
+      "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Stupačky"
+     ],
+     "name": "CNC hliníkové stupačky s ocelovými hroty pitbike YCF",
+     "stock": "1"
+    }
    },
    {
     "code": "Y_RPALU.RD",
     "github": "[]",
-    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]",
+    "rozdiel": [
+     {
+      "poz": 0,
+      "github": "null",
+      "mergado": "[\"Kategória\", [\"Páčky\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Eloxované díly > Stupačky",
+      "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Stupačky"
+     ],
+     "name": "CNC hliníkové stupačky s ocelovými hroty pitbike YCF",
+     "stock": "1"
+    }
    },
    {
     "code": "Y_RPALU.SI",
     "github": "[]",
-    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]",
+    "rozdiel": [
+     {
+      "poz": 0,
+      "github": "null",
+      "mergado": "[\"Kategória\", [\"Páčky\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Eloxované díly > Stupačky",
+      "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Stupačky"
+     ],
+     "name": "CNC hliníkové stupačky s ocelovými hroty pitbike YCF",
+     "stock": "0"
+    }
    },
    {
     "code": "Y_YC110-0901-01",
     "github": "[]",
-    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]",
+    "rozdiel": [
+     {
+      "poz": 0,
+      "github": "null",
+      "mergado": "[\"Kategória\", [\"Páčky\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Držáky stupaček",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Držáky stupaček"
+     ],
+     "name": "Držák stupaček Start 2013 pitbike YCF (01)",
+     "stock": "3"
+    }
    },
    {
     "code": "Y_YC88-0901-02",
     "github": "[[\"Model\", [\"START F88SE\"]], [\"Rok výroby\", [\"2020\", \"2021\", \"2022\", \"2023\"]]]",
-    "mergado": "[[\"Model\", [\"START F88SE\"]], [\"Rok výroby\", [\"2020\", \"2021\", \"2022\", \"2023\"]], [\"Kategória\", [\"Páčky\"]]]"
+    "mergado": "[[\"Model\", [\"START F88SE\"]], [\"Rok výroby\", [\"2020\", \"2021\", \"2022\", \"2023\"]], [\"Kategória\", [\"Páčky\"]]]",
+    "rozdiel": [
+     {
+      "poz": 2,
+      "github": "null",
+      "mergado": "[\"Kategória\", [\"Páčky\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Držáky stupaček",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Držáky stupaček"
+     ],
+     "name": "Držák stupaček Start F88S 2020 pitbike YCF (02)",
+     "stock": "1"
+    }
    },
    {
-    "code": "Y_KRCNC-14-17BK",
-    "github": "[[\"Priemer\", [\"R14\"]]]",
-    "mergado": "[[\"Priemer\", [\"R17\"]]]"
+    "code": "Y_YC110-0920-01",
+    "github": "[]",
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]",
+    "rozdiel": [
+     {
+      "poz": 0,
+      "github": "null",
+      "mergado": "[\"Kategória\", [\"Páčky\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Kryty stupaček",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Kryty stupaček"
+     ],
+     "name": "Kryty stupaček pro modely SM pitbike YCF",
+     "stock": "2"
+    }
    },
    {
-    "code": "Y_KRCNC-14-17BL",
-    "github": "[[\"Priemer\", [\"R14\"]]]",
-    "mergado": "[[\"Priemer\", [\"R17\"]]]"
+    "code": "Y_6091",
+    "github": "[[\"Modelová rada\", [\"START\"]], [\"Motor\", [\"90\"]]]",
+    "mergado": "[[\"Modelová rada\", [\"START\"]], [\"Motor\", [\"Elektrické\"]]]",
+    "rozdiel": [
+     {
+      "poz": 1,
+      "github": "[\"Motor\", [\"90\"]]",
+      "mergado": "[\"Motor\", [\"Elektrické\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "MOTORKY YCF > PITBIKE YCF",
+     "categories": [
+      "MOTORKY YCF > PITBIKE YCF"
+     ],
+     "name": "PITBIKE YCF START W88",
+     "stock": "0"
+    }
    },
    {
-    "code": "Y_KRCNC-14-17GR",
-    "github": "[[\"Priemer\", [\"R14\"]]]",
-    "mergado": "[[\"Priemer\", [\"R17\"]]]"
+    "code": "Y_GB97-D8-W",
+    "github": "[]",
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]",
+    "rozdiel": [
+     {
+      "poz": 0,
+      "github": "null",
+      "mergado": "[\"Kategória\", [\"Páčky\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Čepy stupaček",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Čepy stupaček"
+     ],
+     "name": "Podložka k čepu pitbike YCF",
+     "stock": "20"
+    }
    },
    {
-    "code": "Y_KRCNC-14-17OR",
-    "github": "[[\"Priemer\", [\"R14\"]]]",
-    "mergado": "[[\"Priemer\", [\"R17\"]]]"
-   }
-  ],
-  "MANUFACTURER": [
-   {
-    "code": "Y_5148",
-    "github": "YCF",
-    "mergado": "Mikuni"
-   },
-   {
-    "code": "Y_86421",
-    "github": "YCF",
-    "mergado": "DAYTONA"
-   },
-   {
-    "code": "Y_KDBIGY12520",
-    "github": "YCF",
-    "mergado": "DAYTONA"
-   },
-   {
-    "code": "Y_YC110-13028-04",
-    "github": "YCF",
-    "mergado": "DAYTONA"
-   },
-   {
-    "code": "Y_708.18.21",
-    "github": "NGK",
-    "mergado": "DAYTONA"
+    "code": "Y_YC110-09-04",
+    "github": "[]",
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]",
+    "rozdiel": [
+     {
+      "poz": 0,
+      "github": "null",
+      "mergado": "[\"Kategória\", [\"Páčky\"]]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Pružinky stupaček",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku > Stupačky &  příslušenství > Pružinky stupaček"
+     ],
+     "name": "Pružinka stupačky levá typ01 pitbike YCF",
+     "stock": "0"
+    }
    }
   ],
   "IMAGES": [
    {
     "code": "Y_YC50-1101-RD",
     "github": "[[\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-5_yc50-1101-rd.jpg?64218c81\", \"Zadný kompletný bicykel pre modely 50A s CNC nábojom pitbike YCF Červená\"], [\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-1_yc50-1101-bk.jpg?64218c81\", \"Zadný kompletný bicykel p…",
-    "mergado": "[[\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-5_yc50-1101-rd.jpg?64218c81\", \"Zadný kompletný bicykel pre modely 50A s CNC nábojom pitbike YCF Červená\"], [\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-1_yc50-1101-bk.jpg?64218c81\", \"Zadný kompletný bicykel p…"
+    "mergado": "[[\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-5_yc50-1101-rd.jpg?64218c81\", \"Zadný kompletný bicykel pre modely 50A s CNC nábojom pitbike YCF Červená\"], [\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-1_yc50-1101-bk.jpg?64218c81\", \"Zadný kompletný bicykel p…",
+    "rozdiel": [
+     {
+      "poz": 6,
+      "github": "[\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-6_zadni-kompletni-kolo-pro-modely-50a-s-cnc-nabojem-pitbike-ycf.jpg?64218c81\", \"Zadný kompletný bicykel pre modely 50A s CNC nábojom…",
+      "mergado": "[\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-5_yc50-1101-rd.jpg?64218c81\", \"Zadný kompletný bicykel pre modely 50A s CNC nábojom pitbike YCF Červená – obrázok 7\"]"
+     }
+    ],
+    "vstup": {
+     "default_category": "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Kompletní kola",
+     "categories": [
+      "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Kompletní kola",
+      "NÁHRADNÍ DÍLY YCF > Eloxované díly > Kola"
+     ],
+     "name": "Zadní kompletní kolo pro modely 50A s CNC nábojem pitbike YCF",
+     "stock": "1"
+    }
    }
   ]
  },
  "rucne_zmeny_v_mergade": [],
  "slovnik_konflikty": [
-  {
-   "druh": "info_value",
-   "zdroj": "R14",
-   "ciele": {
-    "R14": 48,
-    "R17": 6
-   }
-  },
   {
    "druh": "info_value",
    "zdroj": "90",
