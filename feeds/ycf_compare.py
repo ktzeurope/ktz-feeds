@@ -88,7 +88,7 @@ def main():
     tr = ycf.load_json(ycf.CACHE_DIR / "ycf.json")
     sl_path = ycf.CACHE_DIR / "ycf-slovnik.json"
     sl_old = ycf.load_json(sl_path)
-    rf = requests.get(f"https://feeds.mergado.com/{proj['slug']}", timeout=300)
+    rf = requests.get(f"https://feeds.mergado.com/{proj['slug']}.xml", timeout=300)
     rf.raise_for_status()
     mg, mg_tags, mg_sample = mg_feed(rf.content)
     manual = []
