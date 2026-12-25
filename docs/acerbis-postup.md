@@ -262,9 +262,11 @@ metaTitle „Blastre <Značka> – chrániče rúk a páčok | Fullgas.shop“, 
 (KTM, Husqvarna, Gas Gas, Honda, Yamaha, Kawasaki, Suzuki, Beta) – 24 dlaždíc zaberalo celú stránku (Filip 22. 12.). Nové kombinácie: KOVE 27982, ROYAL ENFIELD 27985, BIMOTA 27988, CFMOTO 27991, VENT 27994,
 STARK FUTURE 27997 (URL /blastre-stark/). Zmazané staré kombinácie s 0 produktmi: ROYAL, STARK, Supermoto (301 /blastre-supermoto/ → kategória).
 Logá `logo-<znacka>-blastre.png` 300×300 (z krytov pod motor; Aprilia, Ducati, Rieju, TM z Wikimedia Commons, Kove, Vent, Stark Future len text názvu – dlaždica bez loga vyzerá zle). BMW a Morini bez zmeny.
-Pokročilé SEO **id 83** (Typ): po prvom importe s Typom zmazať staré kombinácie (Motocross, Enduro, Náhadné diely, Montážna sada,
-Dual road, Pitbike, ATV), založiť *Uzavreté s výstuhou (enduro)* na URL `enduro-blastre-na-motorku` a *Otvorené (motocross)* na
-`blastre-na-motocross` (zachovať staré URL), ostatné URL 301 na kategóriu.
+Pokročilé SEO **id 83** (Typ, hotové 25. 12.): staré kombinácie zmazané, nové *Uzavreté blastre na enduro* (28039, URL
+`enduro-blastre-na-motorku`) a *Otvorené blastre na motokros* (28036, URL `blastre-na-motocross`) so SEO textom, obrázkom produktu
+(Acerbis Tri-Fit / X-Force) a dlaždicou v kategórii; staré URL (náhradné diely, montážna sada, dual road, pitbike, ATV) 301 na
+kategóriu (s `/kategoria/` aj bez). 5 starších produktov Acerbis mimo feedu (výstuha Supermoto, rozpery Rally, Optional/Uniko ATV/
+Tenere kit) nastavené ručne. Staré hodnoty „Náhadné diely“/„Montážna sada“ ostali v parametri Typ bez produktov blastrov.
 **Prelinkovaná kategória (22. 12.):** blastre ostávajú v Riadidlách (690), v Plastoch a ochranných prvkoch (20935) je prázdna kategória
 „Blastre“ (id 28000, URL `/kategoria/blastre-presmerovane/`) + 301 na `/kategoria/blastre-na-motorku/` – dlaždica pre ľudí, ktorí blastre
 hľadajú v plastoch (Filip tak rieši viac kategórií). Obrázok kategórie: POST `/admin/action/CategoryDetail/UploadImage/?id=N`

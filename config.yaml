@@ -49,8 +49,7 @@ acerbis:
   # pri sledovaných novinkách, kým ich dodávateľ prvýkrát nemá skladom. Názvy = presne ako v Shoptete › Dostupnosti.
   availability_on_request: "Momentálne nedostupné"     # dodávateľ nemá -> dá sa objednať, termín povieme zákazníkovi
   availability_supplier_stock: "Dostupnosť 5-7 dní"    # dodávateľ má (aj 1 ks)
-  export_renames:              # starý názov kategórie v exporte -> nový (feeds/shop_cache.py); pre starý export z cache
-    "Kryty páčok na motorku - Blastre": "Blastre na motorku – chrániče rúk a páčok"
+  export_renames: {}           # starý názov kategórie v exporte -> nový (feeds/shop_cache.py); len pre starý export z cache po premenovaní
   update_prices: true          # predajná aj štandardná cena existujúcich variantov = cena z www.acerbis.com (Filip 22. 12. 2026);
                                # produkty, ktoré acerbis.com nepredáva (cena z acerbis4you / bez ceny), sa nemenia
   std_price:
