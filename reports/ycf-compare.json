@@ -1,105 +1,160 @@
 {
  "dodavatel_polozky": 2709,
- "mergado_polozky": 1,
- "spolocne": 0,
- "len_github": [
-  "Y_100033003",
-  "Y_100061493",
-  "Y_100086618",
-  "Y_100101406",
-  "Y_100101611",
-  "Y_100103297",
-  "Y_100200711",
-  "Y_100204339",
-  "Y_100207476-0004",
-  "Y_100208584",
-  "Y_100208860",
-  "Y_1038/CER",
-  "Y_11212/152FMH",
-  "Y_11213/152FMI",
-  "Y_11318/152FMI",
-  "Y_11319/152FMH",
-  "Y_11411/152FMH",
-  "Y_11419/152FMH",
-  "Y_12112",
-  "Y_12121/152FMI",
-  "Y_12242/1P47FMF",
-  "Y_12301-D083-00189",
-  "Y_12303-G011-00089",
-  "Y_12303-G011-00090",
-  "Y_12304-G011-00089",
-  "Y_12402-JZ28-00000W",
-  "Y_13020100",
-  "Y_13100",
-  "Y_13100/152FMI",
-  "Y_13100/1P47FMF",
-  "Y_13300",
-  "Y_13300/152FMH",
-  "Y_13300/152FMI",
-  "Y_13300F",
-  "Y_14010114/5",
-  "Y_14010114/6",
-  "Y_14020500",
-  "Y_14030213/4N",
-  "Y_14210-1038-0000",
-  "Y_14350",
-  "Y_14350/152FMI",
-  "Y_14710/152FMI",
-  "Y_14720/152FMI",
-  "Y_14730/152FMH",
-  "Y_15000002",
-  "Y_15800-JE15-0300",
-  "Y_16004L",
-  "Y_16005L",
-  "Y_16006L",
-  "Y_16007L"
- ],
- "len_mergado": [
-  ""
- ],
- "viditelne_mergado": 1,
+ "mergado_polozky": 2526,
+ "spolocne": 2526,
+ "len_github_viditelne": [],
+ "len_github_viditelne_pocet": 0,
+ "len_mergado": [],
+ "viditelne_mergado": 2526,
  "viditelne_github": 2526,
- "uplne_zhodne": 0,
- "rozdiely_podla_pola": {},
- "priklady": {},
+ "uplne_zhodne": 2489,
+ "rozdiely_podla_pola": {
+  "INFORMATION_PARAMETERS": 31,
+  "INFORMATION_PARAMETERS (viditeľný)": 31,
+  "MANUFACTURER": 5,
+  "MANUFACTURER (viditeľný)": 5,
+  "IMAGES": 1,
+  "IMAGES (viditeľný)": 1
+ },
+ "priklady": {
+  "INFORMATION_PARAMETERS": [
+   {
+    "code": "Y_RPALU.BK",
+    "github": "[]",
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+   },
+   {
+    "code": "Y_RPALU.BL",
+    "github": "[]",
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+   },
+   {
+    "code": "Y_RPALU.GR",
+    "github": "[]",
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+   },
+   {
+    "code": "Y_RPALU.OR",
+    "github": "[]",
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+   },
+   {
+    "code": "Y_RPALU.RD",
+    "github": "[]",
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+   },
+   {
+    "code": "Y_RPALU.SI",
+    "github": "[]",
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+   },
+   {
+    "code": "Y_YC110-0901-01",
+    "github": "[]",
+    "mergado": "[[\"Kategória\", [\"Páčky\"]]]"
+   },
+   {
+    "code": "Y_YC88-0901-02",
+    "github": "[[\"Model\", [\"START F88SE\"]], [\"Rok výroby\", [\"2020\", \"2021\", \"2022\", \"2023\"]]]",
+    "mergado": "[[\"Model\", [\"START F88SE\"]], [\"Rok výroby\", [\"2020\", \"2021\", \"2022\", \"2023\"]], [\"Kategória\", [\"Páčky\"]]]"
+   },
+   {
+    "code": "Y_KRCNC-14-17BK",
+    "github": "[[\"Priemer\", [\"R14\"]]]",
+    "mergado": "[[\"Priemer\", [\"R17\"]]]"
+   },
+   {
+    "code": "Y_KRCNC-14-17BL",
+    "github": "[[\"Priemer\", [\"R14\"]]]",
+    "mergado": "[[\"Priemer\", [\"R17\"]]]"
+   },
+   {
+    "code": "Y_KRCNC-14-17GR",
+    "github": "[[\"Priemer\", [\"R14\"]]]",
+    "mergado": "[[\"Priemer\", [\"R17\"]]]"
+   },
+   {
+    "code": "Y_KRCNC-14-17OR",
+    "github": "[[\"Priemer\", [\"R14\"]]]",
+    "mergado": "[[\"Priemer\", [\"R17\"]]]"
+   }
+  ],
+  "MANUFACTURER": [
+   {
+    "code": "Y_5148",
+    "github": "YCF",
+    "mergado": "Mikuni"
+   },
+   {
+    "code": "Y_86421",
+    "github": "YCF",
+    "mergado": "DAYTONA"
+   },
+   {
+    "code": "Y_KDBIGY12520",
+    "github": "YCF",
+    "mergado": "DAYTONA"
+   },
+   {
+    "code": "Y_YC110-13028-04",
+    "github": "YCF",
+    "mergado": "DAYTONA"
+   },
+   {
+    "code": "Y_708.18.21",
+    "github": "NGK",
+    "mergado": "DAYTONA"
+   }
+  ],
+  "IMAGES": [
+   {
+    "code": "Y_YC50-1101-RD",
+    "github": "[[\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-5_yc50-1101-rd.jpg?64218c81\", \"Zadný kompletný bicykel pre modely 50A s CNC nábojom pitbike YCF Červená\"], [\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-1_yc50-1101-bk.jpg?64218c81\", \"Zadný kompletný bicykel p…",
+    "mergado": "[[\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-5_yc50-1101-rd.jpg?64218c81\", \"Zadný kompletný bicykel pre modely 50A s CNC nábojom pitbike YCF Červená\"], [\"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/2742-1_yc50-1101-bk.jpg?64218c81\", \"Zadný kompletný bicykel p…"
+   }
+  ]
+ },
  "rucne_zmeny_v_mergade": [],
- "slovnik_konflikty": [],
- "slovnik_pocty": {},
- "preklad_chyba_nazov": 0,
- "api_vzorka": {
-  "id": "6148728184",
-  "updated_at": "2026-10-14T19:09:34+00:00",
-  "output_changed_at": "2026-12-25T13:27:09+00:00",
-  "input_data": {
-   "id": "1794",
-   "NAME": "Air box 50A pitbike YCF",
-   "GUID": "34803d02-c152-11ec-a02a-ecf4bbd49285",
-   "MANUFACTURER": "YCF",
-   "ADULT": "0",
-   "ITEM_TYPE": "product",
-   "CATEGORIES": "",
-   "IMAGES": "",
-   "INFORMATION_PARAMETERS": "",
-   "FLAGS": "",
-   "FREE_SHIPPING": "0",
-   "FREE_BILLING": "0",
-   "UNIT": "ks",
-   "CODE": "YC50-0801",
-   "LOGISTIC": "",
-   "ATYPICAL_PRODUCT": "",
-   "CURRENCY": "CZK",
-   "VAT": "21",
-   "PRICE_VAT": "405",
-   "PURCHASE_PRICE": "65.55",
-   "STANDARD_PRICE": "405",
-   "STOCK": "",
-   "AVAILABILITY_OUT_OF_STOCK": "Na objednávku",
-   "AVAILABILITY_IN_STOCK": "Skladem ihned odesíláme",
-   "IMAGE_REF": "https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/1794-1_air-box-50a-pitbike-ycf.jpg?64218c81",
-   "PURCHASE_VAT": "21",
-   "PURCHASE_PRICE_INCL_VAT": "1"
+ "slovnik_konflikty": [
+  {
+   "druh": "info_value",
+   "zdroj": "R14",
+   "ciele": {
+    "R14": 48,
+    "R17": 6
+   }
   },
-  "created_at": "2025-09-22T18:55:59+00:00",
-  "data": "{\"id\": \"1794\", \"NAME\": \"Air box 50A pitbike YCF\", \"GUID\": \"34803d02-c152-11ec-a02a-ecf4bbd49285\", \"MANUFACTURER\": \"YCF\", \"ADULT\": \"0\", \"ITEM_TYPE\": \"product\", \"CATEGORIES\": \"\", \"IMAGES\": \"\", \"INFORMATION_PARAMETERS\": \"\", \"FLAGS\": \"\", \"FREE_SHIPPING\": \"0\", \"FREE_BILLING\": \"0\", \"UNIT\": \"ks\", \"CODE\": \"Y_YC50-0801\", \"LOGISTIC\": \"\", \"ATYPICAL_PRODUCT\": \"\", \"CURRENCY\": \"EUR\", \"VAT\": \"21\", \"PRICE_VAT\": \"19\", \"STANDARD_PRICE\": \"19\", \"STOCK\": \"\", \"AVAILABILITY_OUT_OF_STOCK\": \"Dostupnosť 7-14 dní\", \"AVAILABILITY_IN_STOCK\": \"Skladem ihned odesíláme\", \"IMAGE_REF\": \"https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/1794-1_air-box-50a-pitbike-ycf.jpg?64218c81\", \"SUPPLIER\": \"DALFOS s.r.o.\", \"VISIBILITY\": \"visible\"}"
- }
+  {
+   "druh": "info_value",
+   "zdroj": "90",
+   "ciele": {
+    "90": 4,
+    "Elektrické": 1
+   }
+  }
+ ],
+ "slovnik_pocty": {
+  "info_name": 1,
+  "info_value": 22,
+  "param_name": 6,
+  "param_value": 33
+ },
+ "preklad_chyba_nazov": 0,
+ "mergado_tagy": {
+  "CODE": 2526,
+  "NAME": 2526,
+  "MANUFACTURER": 2441,
+  "SUPPLIER": 2526,
+  "IMAGES": 2526,
+  "INFORMATION_PARAMETERS": 718,
+  "STANDARD_PRICE": 2526,
+  "PRICE_VAT": 2526,
+  "AVAILABILITY_OUT_OF_STOCK": 2526,
+  "IMAGE_REF": 2268,
+  "SHORT_DESCRIPTION": 1371,
+  "TEXT_PROPERTIES": 911,
+  "DESCRIPTION": 1510,
+  "EAN": 9
+ },
+ "mergado_vzorka_xml": "<SHOPITEM>\n\t\t<CODE>Y_YC50-0801</CODE>\n\t\t<NAME>Air box 50A pitbike YCF</NAME>\n\t\t<MANUFACTURER>YCF</MANUFACTURER>\n\t\t<SUPPLIER>DALFOS s.r.o.</SUPPLIER>\n\t\t<IMAGES>\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF\">https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/1794-1_air-box-50a-pitbike-ycf.jpg?64218c81</IMAGE>\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 2\" />\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 3\" />\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 4\" />\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 5\" />\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 6\" />\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 7\" />\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 8\" />\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 9\" />\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 10\" />\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 11\" />\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 12\" />\n\t\t\t<IMAGE description=\"Air box 50A pitbike YCF – obrázok 13\" />\n\t\t</IMAGES>\n\t\t<INFORMATION_PARAMETERS>\n\t\t\t<INFORMATION_PARAMETER>\n\t\t\t\t<NAME>Model</NAME>\n\t\t\t\t<VALUE>YCF 50A</VALUE>\n\t\t\t</INFORMATION_PARAMETER>\n\t\t\t<INFORMATION_PARAMETER>\n\t\t\t\t<NAME>Rok výroby</NAME>\n\t\t\t\t<VALUE>2022</VALUE>\n\t\t\t</INFORMATION_PARAMETER>\n\t\t</INFORMATION_PARAMETERS>\n\t\t<STANDARD_PRICE>19</STANDARD_PRICE>\n\t\t<PRICE_VAT>19</PRICE_VAT>\n\t\t<AVAILABILITY_OUT_OF_STOCK>Dostupnosť 7-14 dní</AVAILABILITY_OUT_OF_STOCK>\n\t\t<IMAGE_REF>https://cdn.myshoptet.com/usr/www.ycf-shop.cz/user/shop/orig/1794-1_air-box-50a-pitbike-ycf.jpg?64218c81</IMAGE_REF>\n\t</SHOPITEM>\n\t"
 }
