@@ -129,7 +129,8 @@ def main():
                     s = src_by_code.get(c)
                     if s:
                         ex["vstup"] = {"default_category": s["default_category"], "categories": s["categories"][:4],
-                                       "name": s["name"], "stock": s["stock"]}
+                                       "name": s["name"], "stock": s["stock"], "info": s["info"][:6],
+                                       "params": s["params"][:4], "images": len(s["images"])}
                     examples[f].append(ex)
         same_all += ok
     vis_mg = sum(1 for x in mg.values() if not x["hidden"])
@@ -144,6 +145,24 @@ def main():
         "priklady": examples, "rucne_zmeny_v_mergade": manual, "slovnik_konflikty": conflicts[:40],
         "slovnik_pocty": {k: len(v) for k, v in sl.items()},
         "preklad_chyba_nazov": sum(1 for s in items if ycf.h(s["name"]) not in tr),
+    }
+    vis = [x for x in mine.values() if not x["hidden"]]
+    srcs = {"Y_" + s["code"]: s for s in items}
+    bikes = [x for x in vis if "MOTORKY YCF > PITBIKE YCF" in srcs[x["CODE"]]["categories"]]
+    rep["analyza"] = {
+        "nazov_bicykel": sum("bicykel" in x["NAME"].lower() for x in vis),
+        "nazov_bicykel_priklady": [x["NAME"] for x in vis if "bicykel" in x["NAME"].lower()][:8],
+        "popis_bicykel": sum("bicykel" in (x["DESCRIPTION"] + x["SHORT_DESCRIPTION"]).lower() for x in vis),
+        "prazdne_obrazky": sum(sum(1 for u, d in x["IMAGES"] if not u) for x in vis),
+        "duplicitne_obrazky_produkty": sum(1 for x in vis if len([u for u, d in x["IMAGES"] if u]) != len({u for u, d in x["IMAGES"] if u})),
+        "popis_odkaz_na_cz_predajcov": [x["CODE"] for x in vis if "ycf-riding.cz/dealers" in x["DESCRIPTION"] or "motoquadshop" in x["DESCRIPTION"]][:20],
+        "nazov_konci_medzerou": sum(x["NAME"] != x["NAME"].strip() for x in vis),
+        "motorky_viditelne": len(bikes),
+        "motorky_cena_22": [(x["CODE"], x["PRICE_VAT"], srcs[x["CODE"]]["price_vat"], srcs[x["CODE"]]["stock"]) for x in bikes
+                            if (ycf.num(srcs[x["CODE"]]["stock"]) or 0) < 1][:30],
+        "bez_vyrobcu": sum(1 for x in vis if not x["MANUFACTURER"]),
+        "nepreklad_parametre": sorted({n for x in vis for n, _ in x["INFORMATION_PARAMETERS"] + x["TEXT_PROPERTIES"]
+                                       if any(ch in n for ch in "ěřůĚŘŮ")})[:30],
     }
     rep["mergado_tagy"] = mg_tags
     rep["mergado_vzorka_xml"] = mg_sample

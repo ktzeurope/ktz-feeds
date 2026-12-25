@@ -16,6 +16,7 @@ import html
 import json
 import math
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
@@ -125,8 +126,13 @@ def ireplace(s, old, new):
     return re.sub(re.escape(old), lambda m: new, s, flags=re.I)
 
 
+def fold(s):
+    """Mergado CONTAINS nerozlišuje veľkosť písmen ani diakritiku („Stupačky“ obsahuje „Páčky“)."""
+    return "".join(c for c in unicodedata.normalize("NFD", (s or "").lower()) if not unicodedata.combining(c))
+
+
 def contains(s, sub):
-    return sub.lower() in (s or "").lower()
+    return fold(sub) in fold(s)
 
 
 def num(s):
