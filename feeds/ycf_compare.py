@@ -6,6 +6,8 @@ textov prevzaté z výstupu Mergada, rovnako ako translate.py preberá preklady 
 from __future__ import annotations
 
 import collections
+import copy
+import xml.etree.ElementTree as ET
 import json
 from pathlib import Path
 
@@ -19,38 +21,30 @@ FIELDS = ["CODE", "NAME", "SHORT_DESCRIPTION", "DESCRIPTION", "MANUFACTURER", "S
           "INFORMATION_PARAMETERS", "EAN", "STANDARD_PRICE", "PRICE_VAT", "AVAILABILITY_OUT_OF_STOCK", "IMAGE_REF", "hidden"]
 
 
-def _v(nodes, key="value"):
-    return (nodes[0].get(key) or "") if nodes else ""
-
-
-def _sub(els, name):
-    n = els.get(name) or []
-    return (n[0].get("elements") or {}) if n else {}
-
-
-def mg_norm(p):
-    """Výstup Mergada (API) -> rovnaká štruktúra ako ycf.normalize."""
-    e = (p.get("data") or {}).get("elements") or {}
-    imgs = []
-    for i in _sub(e, "IMAGES").get("IMAGE", []):
-        imgs.append([i.get("value"), ((i.get("attributes") or {}).get("description") or {}).get("value")])
-
-    def plist(container, item, multi):
-        out = []
-        for x in _sub(e, container).get(item, []):
-            el = x.get("elements") or {}
-            n = _v(el.get("NAME"))
-            vals = [v.get("value") or "" for v in el.get("VALUE", [])]
-            out.append([n, vals if multi else (vals[0] if vals else "")])
-        return out
-
-    r = {k: _v(e.get(k)) for k in ("CODE", "NAME", "SHORT_DESCRIPTION", "DESCRIPTION", "MANUFACTURER", "SUPPLIER", "EAN",
-                                     "STANDARD_PRICE", "PRICE_VAT", "AVAILABILITY_OUT_OF_STOCK", "IMAGE_REF")}
-    r["IMAGES"] = imgs
-    r["TEXT_PROPERTIES"] = plist("TEXT_PROPERTIES", "TEXT_PROPERTY", False)
-    r["INFORMATION_PARAMETERS"] = plist("INFORMATION_PARAMETERS", "INFORMATION_PARAMETER", True)
-    r["hidden"] = bool(p.get("is_hidden"))
-    return r
+def mg_feed(xml_bytes):
+    """Výstupný feed Mergada (to, čo dnes importuje Shoptet) -> rovnaká štruktúra ako ycf.normalize."""
+    root = ET.fromstring(xml_bytes)
+    out, tags, sample = {}, collections.Counter(), None
+    for si in root.iter("SHOPITEM"):
+        for ch in si:
+            tags[ch.tag] += 1
+        if sample is None:
+            x = copy.deepcopy(si)
+            for t in ("DESCRIPTION", "SHORT_DESCRIPTION"):
+                for e in x.findall(t):
+                    e.text = "…"
+            sample = ET.tostring(x, encoding="unicode")[:4000]
+        t = lambda tag: (si.findtext(tag) or "").strip()
+        r = {k: t(k) for k in ("CODE", "NAME", "SHORT_DESCRIPTION", "DESCRIPTION", "MANUFACTURER", "SUPPLIER", "EAN",
+                               "STANDARD_PRICE", "PRICE_VAT", "AVAILABILITY_OUT_OF_STOCK", "IMAGE_REF")}
+        r["IMAGES"] = [[(i.text or "").strip() or None, i.get("description")] for i in si.findall("IMAGES/IMAGE")]
+        r["TEXT_PROPERTIES"] = [[(p.findtext("NAME") or "").strip(), (p.findtext("VALUE") or "").strip()]
+                                for p in si.findall("TEXT_PROPERTIES/TEXT_PROPERTY")]
+        r["INFORMATION_PARAMETERS"] = [[(p.findtext("NAME") or "").strip(), [(v.text or "").strip() for v in p.findall("VALUE")]]
+                                       for p in si.findall("INFORMATION_PARAMETERS/INFORMATION_PARAMETER")]
+        r["hidden"] = False
+        out[r["CODE"]] = r
+    return out, dict(tags), sample
 
 
 def short(x, n=300):
@@ -94,13 +88,10 @@ def main():
     tr = ycf.load_json(ycf.CACHE_DIR / "ycf.json")
     sl_path = ycf.CACHE_DIR / "ycf-slovnik.json"
     sl_old = ycf.load_json(sl_path)
-    mg = {}
+    rf = requests.get(f"https://feeds.mergado.com/{proj['slug']}", timeout=300)
+    rf.raise_for_status()
+    mg, mg_tags, mg_sample = mg_feed(rf.content)
     manual = []
-    for p in prods:
-        n = mg_norm(p)
-        mg[n["CODE"]] = n
-        if p.get("manual_changes"):
-            manual.append({"code": n["CODE"], "zmeny": short(p["manual_changes"], 400)})
 
     # 1) bez slovníka -> prevziať preklady krátkych textov z Mergada, 2) so slovníkom -> porovnanie
     raw = [ycf.normalize(o) for o in ycf.build(items, tr, {})]
@@ -118,6 +109,8 @@ def main():
     same_all = 0
     common = [c for c in mine if c in mg]
     for c in common:
+        mine[c] = dict(mine[c])
+    for c in common:
         a, b = mine[c], mg[c]
         ok = True
         for f in FIELDS:
@@ -133,17 +126,17 @@ def main():
     vis_me = sum(1 for x in mine.values() if not x["hidden"])
     rep = {
         "dodavatel_polozky": len(items), "mergado_polozky": len(mg), "spolocne": len(common),
-        "len_github": sorted(set(mine) - set(mg))[:50], "len_mergado": sorted(set(mg) - set(mine))[:50],
+        "len_github_viditelne": sorted(c for c in mine if c not in mg and not mine[c]["hidden"])[:60],
+        "len_github_viditelne_pocet": sum(1 for c in mine if c not in mg and not mine[c]["hidden"]),
+        "len_mergado": sorted(set(mg) - set(mine))[:60],
         "viditelne_mergado": vis_mg, "viditelne_github": vis_me,
         "uplne_zhodne": same_all, "rozdiely_podla_pola": dict(diff.most_common()),
         "priklady": examples, "rucne_zmeny_v_mergade": manual, "slovnik_konflikty": conflicts[:40],
         "slovnik_pocty": {k: len(v) for k, v in sl.items()},
         "preklad_chyba_nazov": sum(1 for s in items if ycf.h(s["name"]) not in tr),
     }
-    smp = next((p for p in prods if not p.get("is_hidden")), prods[0] if prods else {})
-    rep["api_vzorka"] = {k: v for k, v in smp.items() if k != "data"}
-    rep["api_vzorka"]["data"] = short({k: v for k, v in (smp.get("data") or {}).items()
-                                       if not k.startswith("PURCHASE") and k not in ("DESCRIPTION", "SHORT_DESCRIPTION")}, 6000)
+    rep["mergado_tagy"] = mg_tags
+    rep["mergado_vzorka_xml"] = mg_sample
     REP.mkdir(exist_ok=True)
     (REP / "ycf-compare.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), "utf-8")
     print(json.dumps({k: v for k, v in rep.items() if k not in ("priklady",)}, ensure_ascii=False)[:3000])
