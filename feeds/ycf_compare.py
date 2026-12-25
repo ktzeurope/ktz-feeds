@@ -7,31 +7,16 @@ from __future__ import annotations
 
 import collections
 import json
-import os
 from pathlib import Path
 
 import requests
 
-from feeds import ycf
+from feeds import ycf, ycf_mergado
 
-API = "https://api.mergado.com"
-PROJECT = 336669
 ROOT = Path(__file__).resolve().parent.parent
 REP = ROOT / "reports"
 FIELDS = ["CODE", "NAME", "SHORT_DESCRIPTION", "DESCRIPTION", "MANUFACTURER", "SUPPLIER", "IMAGES", "TEXT_PROPERTIES",
           "INFORMATION_PARAMETERS", "EAN", "STANDARD_PRICE", "PRICE_VAT", "AVAILABILITY_OUT_OF_STOCK", "IMAGE_REF", "hidden"]
-
-
-def api_products(auth):
-    out, off = [], 0
-    while True:
-        j = requests.get(f"{API}/projects/{PROJECT}/products/", params={"limit": 100, "offset": off},
-                         headers=auth, timeout=120).json()
-        b = j.get("data", [])
-        out += b
-        off += len(b)
-        if not b or off >= j.get("total_results", 0):
-            return out
 
 
 def _v(nodes, key="value"):
@@ -102,15 +87,13 @@ def seed_slovnik(mine, mg, old):
 
 
 def main():
-    auth = {"Authorization": "Bearer " + os.environ["MERGADO_TOKEN"]}
-    proj = requests.get(f"{API}/projects/{PROJECT}/", headers=auth, timeout=60).json()
+    proj, prods = ycf_mergado.load()
     r = requests.get(proj["url"], timeout=300)
     r.raise_for_status()
     items = ycf.parse_supplier(r.content)
     tr = ycf.load_json(ycf.CACHE_DIR / "ycf.json")
     sl_path = ycf.CACHE_DIR / "ycf-slovnik.json"
     sl_old = ycf.load_json(sl_path)
-    prods = api_products(auth)
     mg = {}
     manual = []
     for p in prods:
@@ -157,6 +140,10 @@ def main():
         "slovnik_pocty": {k: len(v) for k, v in sl.items()},
         "preklad_chyba_nazov": sum(1 for s in items if ycf.h(s["name"]) not in tr),
     }
+    smp = next((p for p in prods if not p.get("is_hidden")), prods[0] if prods else {})
+    rep["api_vzorka"] = {k: v for k, v in smp.items() if k != "data"}
+    rep["api_vzorka"]["data"] = short({k: v for k, v in (smp.get("data") or {}).items()
+                                       if not k.startswith("PURCHASE") and k not in ("DESCRIPTION", "SHORT_DESCRIPTION")}, 6000)
     REP.mkdir(exist_ok=True)
     (REP / "ycf-compare.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), "utf-8")
     print(json.dumps({k: v for k, v in rep.items() if k not in ("priklady",)}, ensure_ascii=False)[:3000])
