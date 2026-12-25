@@ -49,6 +49,13 @@ jobs:
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
         run: python -m feeds.translate
 
+      - name: YCF záruka (3 roky na motorky)
+        id: ycfzaruka
+        continue-on-error: true
+        env:
+          MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
+        run: python -m feeds.ycf_zaruka
+
       # Acerbis 1× denne: v plánovaných behoch 00:17 a 02:17 UTC (pri meškaní GitHubu do 03:59; Shoptet importuje 05:30 SK = 04:30 UTC), pri ručnom spustení a po push vždy
       - name: Acerbis – má bežať?
         id: acerbis_when
@@ -105,7 +112,7 @@ jobs:
         if: always()
         run: |
           mkdir -p public
-          for f in acerbis.xml acerbis-report.json acerbis-kontrola.json acerbis-ceny.csv; do
+          for f in acerbis.xml acerbis-report.json acerbis-kontrola.json acerbis-ceny.csv ycf-zaruka.xml ycf-zaruka-report.json; do
             [ -f "public/$f" ] && continue
             curl -fsSL "https://ktzeurope.github.io/ktz-feeds/$f" -o "public/$f" || echo "Predošlý $f sa nepodarilo stiahnuť"
           done
@@ -158,9 +165,9 @@ jobs:
       # chyba v ktoromkoľvek kroku -> beh skončí červeno a GitHub pošle mail
       # (pri chybe Acerbisu sa preklady aj tak zverejnia; pri chybe prekladov sa nezverejní nič – ostane posledná dobrá verzia)
       - name: Upozornenie na chybu
-        if: steps.preklady.outcome == 'failure' || steps.acerbis.outcome == 'failure'
+        if: steps.preklady.outcome == 'failure' || steps.acerbis.outcome == 'failure' || steps.ycfzaruka.outcome == 'failure'
         run: |
-          echo "Preklady: ${{ steps.preklady.outcome }} | Acerbis: ${{ steps.acerbis.outcome }}"
+          echo "Preklady: ${{ steps.preklady.outcome }} | Acerbis: ${{ steps.acerbis.outcome }} | YCF záruka: ${{ steps.ycfzaruka.outcome }}"
           exit 1
 
   deploy:
