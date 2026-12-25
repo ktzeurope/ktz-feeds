@@ -14,6 +14,7 @@ marketing.acerbis.it (JSON export kategórie)
 
 - Jeden produkt Acerbis = jeden produkt v Shoptete, **farby = varianty** (parameter variantu `Farba`, kód variantu `KÓD.FARBA`, napr. `0024291.090`).
 - Feed posiela názov, popis (preložený EN → SK), kategóriu, fotky, parametre Motocykel / Model / Rok výroby a varianty s fotkou.
+- Dlhá kompatibilita (tabuľka nad 24 000 bajtov, napr. univerzálne chrániče rúk s 500 modelmi) sa píše skrátene – jeden riadok na značku. Shoptet inak nespraví export produktov (popis max. 32 767 bajtov; 26. 12. 2026).
 - **Existujúcim produktom nikdy nemení cenu, sklad, viditeľnosť ani dostupnosť** (výnimky nižšie). VOC cenníky a akčné ceny sa robia ručne.
 - **Novinky (od 20. 12. 2026):** nový produkt alebo nová farba ide do Shoptetu **len keď má cenu na www.acerbis.com**
   – predajná aj štandardná cena = cena Acerbis, nový produkt hneď `VISIBILITY visible`. Bez ceny sa neposiela vôbec
