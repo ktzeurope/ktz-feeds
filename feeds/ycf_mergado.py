@@ -19,3 +19,9 @@ def load():
         off += len(b)
         if not b or off >= j.get("total_results", 0):
             return proj, out
+
+
+def load_url():
+    """URL feedu dodávateľa z Mergado projektu (kým nie je nastavený secret YCF_FEED_URL)."""
+    auth = {"Authorization": "Bearer " + os.environ["MERGADO_TOKEN"]}
+    return requests.get(f"{API}/projects/{PROJECT}/", headers=auth, timeout=60).json()["url"]

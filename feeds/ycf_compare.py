@@ -71,10 +71,8 @@ def seed_slovnik(mine, mg, old):
     sl, conflicts = {k: dict(v) for k, v in old.items()}, []
     for kind, d in pairs.items():
         for src, cnt in d.items():
-            if len(cnt) == 1:
-                dst = next(iter(cnt))
-                if dst != src:
-                    sl.setdefault(kind, {})[src] = dst
+            if len(cnt) == 1:            # aj nezmenené (src == dst), aby sa známe texty znova neprekladali
+                sl.setdefault(kind, {})[src] = next(iter(cnt))
             else:
                 conflicts.append({"druh": kind, "zdroj": src, "ciele": dict(cnt.most_common(5))})
     return sl, conflicts
@@ -146,6 +144,22 @@ def main():
         "slovnik_pocty": {k: len(v) for k, v in sl.items()},
         "preklad_chyba_nazov": sum(1 for s in items if ycf.h(s["name"]) not in tr),
     }
+    # kontrola zápisu XML: môj ycf.xml prečítaný rovnako ako feed Mergada
+    my_xml, _, _ = mg_feed(ycf.to_xml(list(mine.values())).encode("utf-8"))
+    xml_diff = collections.Counter()
+    xml_ex = []
+    for c, b in mg.items():
+        a = my_xml.get(c)
+        if a is None:
+            xml_diff["chyba_v_mojom_xml"] += 1
+            continue
+        for f in FIELDS:
+            if a[f] != b[f]:
+                xml_diff[f] += 1
+                if len(xml_ex) < 6:
+                    xml_ex.append({"code": c, "pole": f, "github": short(a[f], 200), "mergado": short(b[f], 200)})
+    rep["xml_rozdiely"] = dict(xml_diff)
+    rep["xml_priklady"] = xml_ex
     vis = [x for x in mine.values() if not x["hidden"]]
     srcs = {"Y_" + s["code"]: s for s in items}
     bikes = [x for x in vis if "MOTORKY YCF > PITBIKE YCF" in srcs[x["CODE"]]["categories"]]

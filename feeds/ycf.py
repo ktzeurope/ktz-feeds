@@ -11,6 +11,7 @@ krátke texty (názvy a hodnoty parametrov) zo slovníka cache/ycf-slovnik.json.
 from __future__ import annotations
 
 import copy
+import os
 import hashlib
 import html
 import json
@@ -25,7 +26,21 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / "cache"
 
 IMG_ALT_SLOTS = 13          # pravidlo 40: alt texty pre obrázky 1–13
-WARRANTY_BIKES = "3 roky"   # Filip 25. 12. 2026: celé motorky YCF / Sunday
+
+# Záruka 3 roky len na celé motorky YCF / Sunday / elektro pitbike YCF (Filip 25. 12. 2026)
+WARRANTY = {"name_match": r"^(PITBIKE (YCF|SUNDAY)\b|Elektro pitbike YCF\b)",
+            "name_exclude": r"odrážadl|\bMINI\b|bez motora|karburát|podložk|príslušenstv",
+            "warranty": "3 roky", "appendix": "#GIFTS#predĺžená záruka na 3 roky"}
+
+# Vylepšenia oproti Mergadu – zapínajú sa až po odsúhlasení (False = výstup presne ako Mergado)
+VYLEPSENIA = {
+    "obrazky_bez_prazdnych": False,     # Mergado posiela ku každému produktu prázdne <IMAGE> do počtu 13
+    "obrazky_bez_duplicit": False,      # fotka variantu presunutá dopredu ostáva aj na konci
+    "cena_motorky_vzdy_23": False,      # motorka bez skladu má cenu /22 (vyššiu), so skladom /23 zaokrúhlenú na desiatky
+    "koleso_nie_bicykel": False,        # Google preložil „kolo“ ako „bicykel“
+    "packy_presne": False,              # „Kategória: Páčky“ dostávajú aj stupačky (Mergado ignoruje dĺžne)
+    "popis_bez_cz_predajcov": False,    # odstavec „vypredaný, popýtať u predajcov“ s odkazmi na CZ obchody
+}
 
 
 def h(text: str) -> str:
@@ -126,9 +141,19 @@ def ireplace(s, old, new):
     return re.sub(re.escape(old), lambda m: new, s, flags=re.I)
 
 
+KEEP = set("čřšž")   # české triedenie v Mergade: č ř š ž sú samostatné písmená, ostatná diakritika sa ignoruje
+
+
 def fold(s):
-    """Mergado CONTAINS nerozlišuje veľkosť písmen ani diakritiku („Stupačky“ obsahuje „Páčky“)."""
-    return "".join(c for c in unicodedata.normalize("NFD", (s or "").lower()) if not unicodedata.combining(c))
+    """Mergado CONTAINS: bez ohľadu na veľkosť písmen a dĺžne/čiarky („Stupačky“ obsahuje „Páčky“),
+    ale č/ř/š/ž rozlišuje („přilba“ neobsahuje „pŕilba“) – zistené porovnaním s výstupom Mergada 25. 12. 2026."""
+    out = []
+    for ch in (s or "").lower():
+        if ch in KEEP:
+            out.append(ch)
+        else:
+            out.append("".join(c for c in unicodedata.normalize("NFD", ch) if not unicodedata.combining(c)))
+    return "".join(out)
 
 
 def contains(s, sub):
@@ -176,7 +201,8 @@ Q = {
     "karburatory": lambda it: contains(it["in"]["default_category"], "Karburátory"),       # 8193663
     "brzdy": lambda it: contains(it["in"]["default_category"], "Brzdové díly") or contains(it["in"]["default_category"], "Brzdové pedály"),  # 8193683
     "odrazadla": lambda it: contains(it["in"]["default_category"], "Díly pro odrážedla"),  # 8193692
-    "packy": lambda it: contains(it["in"]["default_category"], "Páčky"),                   # 8193705
+    "packy": lambda it: (("Páčky" in it["in"]["default_category"]) if VYLEPSENIA["packy_presne"]
+                         else contains(it["in"]["default_category"], "Páčky")),        # 8193705
     "velikost": lambda it: param_val(it["in"]["params"], "Velikost") != "",                # 8355577
     "bez_ceny": lambda it: it["in"]["price_vat"] == "",                                    # 8355578
     "velikost_mm": lambda it: param_val(it["in"]["params"], "Velikost mm") != "",          # 8355579
@@ -217,6 +243,8 @@ MOTOR = [("124", "125"), ("147", "150"), ("187", "190"), ("88", "90")]          
 VEK = [("6-8 let", "6-8 rokov"), ("13-99 let", "14 a viac rokov"), ("8-10 let", "8-10 rokov"),
        ("10-14 let", "10-14 rokov"), ("14 a více let", "14 a viac rokov"), ("10-99 let", "14 a viac rokov"),
        ("od 3 do 5 let", "3-6 rokov"), ("3-6 let", "3-6 rokov"), ("od 6 do 8 let", "6-8 rokov")]   # 31
+# ručné úpravy produktov v Mergade (pravidlo 20 „product“) – zistené porovnaním výstupu
+MANUAL_INFO = {"6091": {"Motor": ["Elektrické"]}}   # START W88 je elektrická
 LITE88_PHOTO = "https://www.fullgas.shop/user/documents/upload/pitbike/lite-88s-farebny-2026-bez-log.jpg"
 
 
@@ -267,7 +295,8 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
     pv = num(src["price_vat"])
     if pv is not None:
         o["standard_price"] = fmt_price(ceil_to(pv / 22, 0), 0)                      # 12
-        if q["pitbike"]:
+        bike_any = VYLEPSENIA["cena_motorky_vzdy_23"] and contains(src["default_category"], "MOTORKY YCF")
+        if q["pitbike"] or bike_any:
             o["standard_price"] = fmt_price(ceil_to(pv / 23, -1), 0)                 # 13
         o["price_vat"] = o["standard_price"]                                         # 15
     else:
@@ -303,7 +332,10 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
             if p[0] == "Vek" or slovnik.get("info_name", {}).get(p[0]) == "Vek":
                 p[1] = [first_map(v, VEK) or v for v in p[1]]
     # 32: Mergado Translate (krátke texty) -> slovník
-    sl = lambda kind, s: slovnik.get(kind, {}).get(s, s)
+    def sl(kind, s):
+        if _SPY:
+            _SPY(kind, s)
+        return slovnik.get(kind, {}).get(s, s)
     for p in o["info"]:
         p[0] = sl("info_name", p[0])
         p[1] = [sl("info_value", v) for v in p[1]]
@@ -349,15 +381,48 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
         imgs.append([None, None])
     for i in range(IMG_ALT_SLOTS):
         imgs[i][1] = o["name"] if i == 0 else f"{o['name']} – obrázok {i + 1}"
+    if VYLEPSENIA["obrazky_bez_duplicit"]:
+        seen, uniq = set(), []
+        for u, d in imgs:
+            if u and u in seen:
+                continue
+            seen.add(u)
+            uniq.append([u, d])
+        imgs = uniq
     o["images"] = imgs
     if src["code"] in BIKE_PARAMS:                                                   # 42
         for n, v in BIKE_PARAMS[src["code"]]:
             info_add(o, n, v)
     if src["code"] in BIKE_VEK2:                                                     # 43
         info_append(o, "Vek", BIKE_VEK2[src["code"]])
+    for n, vals in MANUAL_INFO.get(src["code"], {}).items():                         # 20 (ručné úpravy)
+        for p in o["info"]:
+            if p[0] == n:
+                p[1] = list(vals)
+    if VYLEPSENIA["koleso_nie_bicykel"]:
+        for k in ("name", "short", "desc"):
+            o[k] = fix_bicykel(o[k])
+        o["images"] = [[u, fix_bicykel(d) if d else d] for u, d in o["images"]]
+    if VYLEPSENIA["popis_bez_cz_predajcov"]:
+        o["desc"] = re.sub(r"<p>(?:(?!</p>).)*(?:ycf-riding\.cz/dealers|motoquadshop\.cz)(?:(?!</p>).)*</p>\s*", "", o["desc"], flags=re.S)
+    o["warranty"], o["appendix"] = "", ""
+    if re.search(WARRANTY["name_match"], o["name"]) and not re.search(WARRANTY["name_exclude"], o["name"], re.I):
+        o["warranty"], o["appendix"] = WARRANTY["warranty"], WARRANTY["appendix"]
     o["hidden"] = bool(q["yacco"] or q["akce"] or q["vypredane_navzdy"] or qo["belray"]   # 999999
                        or q["bez_ceny"] or q["nechceme"])
     return o
+
+
+BICYKEL = [("bicyklami", "kolesami"), ("bicyklom", "kolesom"), ("bicyklov", "kolies"), ("bicykla", "kolesa"),
+           ("bicykle", "kolesá"), ("bicykli", "kolese"), ("bicykel", "koleso")]
+
+
+def fix_bicykel(s):
+    s = re.sub(r"\b(Zadn|Predn)ý kompletný bicykel", lambda m: m.group(1) + "é kompletné koleso", s, flags=re.I)
+    s = re.sub(r"\b(zadn|predn)ého kompletného bicykla", lambda m: m.group(1) + "ého kompletného kolesa", s, flags=re.I)
+    for a, b in BICYKEL:
+        s = re.sub(a, lambda m, b=b: b.capitalize() if m.group(0)[0].isupper() else b, s, flags=re.I)
+    return s
 
 
 def build(items: list[dict], tr: dict, slovnik: dict) -> list[dict]:
@@ -377,6 +442,7 @@ def normalize(o: dict) -> dict:
         "INFORMATION_PARAMETERS": [[n, list(v)] for n, v in o["info"]],
         "EAN": o["ean"], "STANDARD_PRICE": o["standard_price"], "PRICE_VAT": o["price_vat"],
         "AVAILABILITY_OUT_OF_STOCK": o["avail_oos"], "IMAGE_REF": o["image_ref"],
+        "WARRANTY": o.get("warranty", ""), "APPENDIX": o.get("appendix", ""),
         "hidden": o["hidden"],
     }
 
@@ -387,17 +453,20 @@ def to_xml(rows: list[dict]) -> str:
         if r["hidden"]:
             continue
         x = ["<SHOPITEM>", f"<CODE>{escape(r['CODE'])}</CODE>", f"<NAME>{escape(r['NAME'])}</NAME>"]
+        if r.get("APPENDIX"):
+            x.append(f"<APPENDIX>{escape(r['APPENDIX'])}</APPENDIX>")
         if r["SHORT_DESCRIPTION"]:
             x.append(f"<SHORT_DESCRIPTION><![CDATA[{r['SHORT_DESCRIPTION']}]]></SHORT_DESCRIPTION>")
         if r["DESCRIPTION"]:
             x.append(f"<DESCRIPTION><![CDATA[{r['DESCRIPTION']}]]></DESCRIPTION>")
-        for tag in ("MANUFACTURER", "SUPPLIER"):
+        for tag in ("MANUFACTURER", "SUPPLIER", "WARRANTY"):
             if r[tag]:
                 x.append(f"<{tag}>{escape(r[tag])}</{tag}>")
-        imgs = [(u, d) for u, d in r["IMAGES"] if u]
+        imgs = [(u, d) for u, d in r["IMAGES"] if u or not VYLEPSENIA["obrazky_bez_prazdnych"]]
         if imgs:
             x.append("<IMAGES>" + "".join(
-                f"<IMAGE{' description=' + quoteattr(d) if d else ''}>{escape(u)}</IMAGE>" for u, d in imgs) + "</IMAGES>")
+                (f"<IMAGE{' description=' + quoteattr(d) if d else ''}>{escape(u)}</IMAGE>" if u
+                 else f"<IMAGE{' description=' + quoteattr(d) if d else ''} />") for u, d in imgs) + "</IMAGES>")
         if r["TEXT_PROPERTIES"]:
             x.append("<TEXT_PROPERTIES>" + "".join(
                 f"<TEXT_PROPERTY><NAME>{escape(n)}</NAME><VALUE>{escape(v)}</VALUE></TEXT_PROPERTY>"
@@ -417,3 +486,105 @@ def to_xml(rows: list[dict]) -> str:
 
 def load_json(path: Path) -> dict:
     return json.loads(path.read_text("utf-8")) if path.exists() else {}
+
+
+# ---------------------------------------------------------------- beh na GitHube
+
+MIN_ITEMS = 2000            # menej položiek od dodávateľa / viditeľných = chyba, feed sa nezverejní
+
+
+def translate_missing(items, tr, sl, raw_pre):
+    """Nové texty, ktoré ešte nie sú v cache/slovníku, preloží Google (rovnaký prekladač ako Mergado Translate)."""
+    import yaml
+    from feeds.translate import Budget, GoogleTranslate
+    key = os.environ.get("GOOGLE_TRANSLATE_KEY", "")
+    conf = yaml.safe_load((ROOT / "config.yaml").read_text("utf-8"))["translation"]
+    budget = Budget(conf["max_chars_per_run"], conf["max_chars_per_month"], CACHE_DIR / "_usage.json")
+    gt = GoogleTranslate(key, conf["source_lang"], conf["target_lang"]) if key else None
+    stats = {"preložené_teraz": 0, "čaká_na_preklad": 0}
+    long_todo = {"text": set(), "html": set()}
+    for s in items:
+        for k, fmt in (("name", "text"), ("short", "html"), ("desc", "html")):
+            t = (s[k] or "").strip()
+            if t and h(t) not in tr:
+                long_todo[fmt].add(t)
+    short_todo = {kind: sorted(v - set(sl.get(kind, {}))) for kind, v in raw_pre.items()}
+    for fmt, texts in long_todo.items():
+        ok = [t for t in sorted(texts) if gt and budget.take(len(t))]
+        stats["čaká_na_preklad"] += len(texts) - len(ok)
+        if ok:
+            for src, dst in zip(ok, gt.translate(ok, fmt)):
+                tr[h(src)] = dst
+            stats["preložené_teraz"] += len(ok)
+    for kind, texts in short_todo.items():
+        ok = [t for t in texts if t and gt and budget.take(len(t))]
+        stats["čaká_na_preklad"] += len(texts) - len(ok)
+        if ok:
+            for src, dst in zip(ok, gt.translate(ok, "text")):
+                sl.setdefault(kind, {})[src] = html.unescape(dst)
+            stats["preložené_teraz"] += len(ok)
+    budget.save()
+    return stats
+
+
+def pre_translation_texts(items, sl):
+    """Názvy/hodnoty parametrov tak, ako vstupujú do prekladu (pravidlo 32)."""
+    need = {"info_name": set(), "info_value": set(), "param_name": set(), "param_value": set()}
+
+    def spy(kind, value):
+        need[kind].add(value)
+        return value
+    for s in items:
+        for n, v in s["params"]:
+            need["param_name"].add(n)
+            need["param_value"].add(v)
+    global _SPY
+    _SPY = spy
+    try:
+        build(items, {}, sl)
+    finally:
+        _SPY = None
+    return need
+
+
+_SPY = None
+
+
+def supplier_url():
+    url = os.environ.get("YCF_FEED_URL", "").strip()
+    if url:
+        return url
+    from feeds import ycf_mergado      # počas prechodu: URL dodávateľa z Mergado projektu
+    return ycf_mergado.load_url()
+
+
+def main() -> int:
+    import requests
+    url = supplier_url()
+    r = requests.get(url, timeout=300)
+    r.raise_for_status()
+    items = parse_supplier(r.content)
+    if len(items) < MIN_ITEMS:
+        raise RuntimeError(f"YCF: od dodávateľa len {len(items)} položiek (min {MIN_ITEMS}) – feed sa nezverejní")
+    tr_path, sl_path = CACHE_DIR / "ycf.json", CACHE_DIR / "ycf-slovnik.json"
+    tr, sl = load_json(tr_path), load_json(sl_path)
+    stats = translate_missing(items, tr, sl, pre_translation_texts(items, sl))
+    rows = [normalize(o) for o in build(items, tr, sl)]
+    visible = [x for x in rows if not x["hidden"]]
+    if len(visible) < MIN_ITEMS:
+        raise RuntimeError(f"YCF: len {len(visible)} viditeľných položiek (min {MIN_ITEMS}) – feed sa nezverejní")
+    out = ROOT / "public"
+    out.mkdir(exist_ok=True)
+    (out / "ycf.xml").write_text(to_xml(rows), "utf-8")
+    tr_path.write_text(json.dumps(tr, ensure_ascii=False, indent=0, sort_keys=True), "utf-8")
+    sl_path.write_text(json.dumps(sl, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
+    rep = {"feed": "ycf", "dodavatel": len(items), "vo_feede": len(visible), "skryte": len(rows) - len(visible),
+           "zaruka_3_roky": sum(1 for x in visible if x["WARRANTY"]), "vylepsenia": VYLEPSENIA, **stats}
+    (out / "ycf-report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), "utf-8")
+    print(json.dumps(rep, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())
