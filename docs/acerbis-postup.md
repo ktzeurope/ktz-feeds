@@ -281,6 +281,14 @@ nová), porovnanie acerbis.com vs. acerbis4you je v `acerbis-ceny.csv` na Pages.
 neúspechu použije export z predošlého dňa (actions/cache restore-keys). Starší export môže mať starý názov premenovanej
 kategórie -> `acerbis.export_renames` v config.yaml (feeds/shop_cache.py ho nahradí); po premenovaní v exporte riadok zmazať.
 
+**Dlaždice značiek – Sady plastov a Nádrže (25. 12. 2026):** Filip chce dlaždice len pri sadách plastov a nádržiach (ostatné
+kategórie Acerbis bez stránok podľa značky). Nádrže = Pokročilé SEO **id 202** (urobila iná relácia, 8 značiek, `znak-*-nadrze.png`).
+Sady plastov = **id 205** (Motocykel), kombinácie BETA 28042, GAS GAS 28045, HONDA 28048, HUSQVARNA 28051, KAWASAKI 28054,
+KTM 28057, SUZUKI 28060, YAMAHA 28063; URL `/kategoria/sady-plastov-<znacka>/`, title „Sady plastov na <Značka>“, metaTitle
+„Sady plastov <Značka> – kompletné plasty Acerbis | Fullgas.shop“, logá `znak-<znacka>-plasty.png`. Nová kombinácia SEO: formulár
+`/admin/pridat-kombinaciu-parametrov/` (vybrať kategóriu, zaškrtnúť params[209], odoslať). Pozor: parameter Motocykel má aj hodnotu
+„GAS“ (102548) vedľa „GAS GAS“ – rozdelená značka, neopravené.
+
 ### Poučenia zo zlúčenia (platí pre ďalšie kategórie)
 
 - Kódy oranžovej KTM majú tvar `KÓD.011.016` (Acerbis ColorCode `011.016`) – pri hľadaní produktov nefiltrovať len `\d{7}\.\d{3}`,
