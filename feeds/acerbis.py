@@ -424,6 +424,24 @@ def model_name(en: str) -> str:
     return " ".join(w if (len(w) <= 3 or any(ch.isdigit() for ch in w)) else w.title() for w in words)
 
 
+COMPAT_MAX_BYTES = 24000            # dlhšia tabuľka kompatibility -> skrátený zápis (jeden riadok na značku)
+
+
+def compat_table(apps: list[tuple]) -> str:
+    """Tabuľka Značka | Model | Roky. Pri stovkách modelov (univerzálne chrániče rúk) by popis prekročil 32 767 bajtov
+    a Shoptet by nespravil XLSX export produktov -> jeden riadok na značku, modely s rokmi za sebou (26. 12. 2026)."""
+    head = "<h2>Kompatibilita</h2><table><thead><tr><th>Značka</th>"
+    rows = "".join(f"<tr><td>{escape(BRAND_NICE.get(b, b))}</td><td>{escape(m)}</td><td>{yr(y)}</td></tr>" for b, m, y in apps)
+    full = f"{head}<th>Model</th><th>Roky</th></tr></thead><tbody>{rows}</tbody></table>"
+    if len(full.encode("utf-8")) <= COMPAT_MAX_BYTES:
+        return full
+    by_brand: dict[str, list[str]] = OrderedDict()
+    for b, m, y in apps:
+        by_brand.setdefault(BRAND_NICE.get(b, b), []).append(f"{escape(m)} ({yr(y)})")
+    rows = "".join(f"<tr><td>{escape(b)}</td><td>{', '.join(ms)}</td></tr>" for b, ms in by_brand.items())
+    return f"{head}<th>Modely (roky)</th></tr></thead><tbody>{rows}</tbody></table>"
+
+
 def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
     apps = [(a["Brand"].strip(), m["Name"].strip(), m["Years"]) for a in p.get("Applications", []) for m in a["Models"]]
     brands = sorted({b for b, _, _ in apps}, key=lambda b: BRAND_PRIO.index(b) if b in BRAND_PRIO else 99)
@@ -455,9 +473,7 @@ def build_item(code: str, p: dict, tr: dict[str, str], cat: dict) -> dict:
     if feat:
         html.append(f"<h2>{noun} Acerbis – vlastnosti</h2><ul>" + "".join(f"<li>{escape(x)}</li>" for x in feat) + "</ul>")
     if apps:
-        rows = "".join(f"<tr><td>{escape(BRAND_NICE.get(b, b))}</td><td>{escape(m)}</td><td>{yr(y)}</td></tr>" for b, m, y in apps)
-        html.append("<h2>Kompatibilita</h2><table><thead><tr><th>Značka</th><th>Model</th><th>Roky</th></tr></thead>"
-                    f"<tbody>{rows}</tbody></table>")
+        html.append(compat_table(apps))
     if warn:
         html.append("<h3>Upozornenie</h3><p>" + " ".join(escape(x) for x in warn) + "</p>")
     att = [a for a in p.get("Attachments", []) if a.get("IsMountingInstruction")]
