@@ -600,7 +600,11 @@ def load_supplier() -> bytes:
     last_err = None
     for i in range(3):
         try:
-            r = requests.get(supplier_url(), timeout=300)
+            url, params = supplier_url(), None
+            if "?token=" in url:    # Cloudflare Worker: token môže obsahovať #, ], = … -> poslať zakódovaný
+                url, tok = url.split("?token=", 1)
+                params = {"token": tok}
+            r = requests.get(url, params=params, timeout=300)
             r.raise_for_status()
             if b"<SHOPITEM" not in r.content[:200000]:
                 raise RuntimeError("feed dodávateľa neobsahuje produkty")
@@ -609,7 +613,8 @@ def load_supplier() -> bytes:
             return r.content
         except Exception as e:  # noqa: BLE001
             last_err = e
-            print(f"YCF: feed dodávateľa sa nepodarilo stiahnuť (pokus {i + 1}): {e}")
+            print(f"YCF: feed dodávateľa sa nepodarilo stiahnuť (pokus {i + 1}): "
+                  f"{getattr(getattr(e, 'response', None), 'status_code', '')} {type(e).__name__}")  # bez URL (token)
             status = getattr(getattr(e, "response", None), "status_code", None)
             if status in (403, 429):   # zákaz / denný limit -> neopakovať, ďalšie pokusy by blokovanie len predĺžili
                 break
@@ -620,7 +625,8 @@ def load_supplier() -> bytes:
         if (dt.date.fromisoformat(today) - old).days <= 2:
             print("YCF: použije sa posledná stiahnutá kópia z", old)
             return SUPPLIER_FILE.read_bytes()
-    raise RuntimeError(f"YCF: feed dodávateľa nedostupný a záloha chýba alebo je staršia ako 48 h: {last_err}")
+    st = getattr(getattr(last_err, "response", None), "status_code", "")
+    raise RuntimeError(f"YCF: feed dodávateľa nedostupný (HTTP {st}) a záloha chýba alebo je staršia ako 48 h")
 
 
 def main() -> int:
