@@ -88,6 +88,11 @@ def main():
     rf.raise_for_status()
     mg, mg_tags, mg_sample = mg_feed(rf.content)
     manual = []
+    # ručne písané texty motoriek v Mergade (manual changes) -> zamraziť do cache/ycf-texty.json
+    bikes_codes = {"Y_" + s["code"] for s in items if ycf.contains(s["default_category"], "MOTORKY YCF")}
+    texty = {c: {"DESCRIPTION": mg[c]["DESCRIPTION"], "SHORT_DESCRIPTION": mg[c]["SHORT_DESCRIPTION"]}
+             for c in bikes_codes if c in mg}
+    (ycf.CACHE_DIR / "ycf-texty.json").write_text(json.dumps(texty, ensure_ascii=False, indent=1, sort_keys=True), "utf-8")
 
     approved = dict(ycf.VYLEPSENIA)
     for k in ycf.VYLEPSENIA:              # porovnanie zhody: všetky vylepšenia vypnuté = presne ako Mergado

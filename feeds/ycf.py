@@ -41,10 +41,14 @@ VYLEPSENIA = {
     "packy_presne": False,              # „Kategória: Páčky“ dostávajú aj stupačky (Mergado ignoruje dĺžne)
     "popis_bez_cz_predajcov": False,    # odstavec „vypredaný, popýtať u predajcov“ s odkazmi na CZ obchody
     "skryt_oblecenie": False,           # prilby, oblečenie, BMX a podobné nemoto veci sa neposielajú
+    "logistika": False,                 # hmotnosť, rozmery a atypická doprava od dodávateľa (+ motorky vždy atypické)
+    "priemer_z_kategorie": False,       # pneu/kolesá: Priemer aj z kategórie dodávateľa „Pneu 12"“
+    "texty_rucne": False,               # ručne písané texty z Mergada (motorky) – cache/ycf-texty.json
 }
 # Filip 25. 12. 2026: zapnuté 2 (CZ predajcovia), 3 (preklady), 6 (obrázky), 5 (oblečenie); ceny ostávajú /22
 VYLEPSENIA.update(obrazky_bez_prazdnych=True, obrazky_bez_duplicit=True, koleso_nie_bicykel=True,
-                  popis_bez_cz_predajcov=True, skryt_oblecenie=True, packy_presne=True)   # 4: áno (25. 12.)
+                  popis_bez_cz_predajcov=True, skryt_oblecenie=True, packy_presne=True,    # 4: áno (25. 12.)
+                  logistika=True, priemer_z_kategorie=True, texty_rucne=True)              # 2, 3, 6 (26. 12.)
 
 # 5: čo sa skryje (kategória dodávateľa / názov, CZ vstup; porovnanie bez veľkosti písmen)
 SKRYT_KATEGORIE = ["OBLEČENÍ", "BMX"]
@@ -259,6 +263,7 @@ VEK = [("6-8 let", "6-8 rokov"), ("13-99 let", "14 a viac rokov"), ("8-10 let", 
        ("od 3 do 5 let", "3-6 rokov"), ("3-6 let", "3-6 rokov"), ("od 6 do 8 let", "6-8 rokov")]   # 31
 # ručné úpravy produktov v Mergade (pravidlo 20 „product“) – zistené porovnaním výstupu
 MANUAL_INFO = {"6091": {"Motor": ["Elektrické"]}}   # START W88 je elektrická
+TEXTY = {}   # načíta sa v build() z cache/ycf-texty.json (ručné texty z Mergada, kód -> polia)
 LITE88_PHOTO = "https://www.fullgas.shop/user/documents/upload/pitbike/lite-88s-farebny-2026-bez-log.jpg"
 
 
@@ -326,6 +331,9 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
             o["manufacturer"] = m
     if q["kolesa"]:                                                                  # 19
         m = first_map(o["name"], WHEELS)
+        if not m and VYLEPSENIA["priemer_z_kategorie"]:
+            cm = re.search(r"Pneu (\d{2})\"", " ".join(src["categories"] + [src["default_category"]]))
+            m = "R" + cm.group(1) if cm else None
         if m:
             info_append(o, "Priemer", m)
     o["supplier"] = "DALFOS s.r.o."                                                  # 21
@@ -419,9 +427,18 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
         o["images"] = [[u, fix_bicykel(d) if d else d] for u, d in o["images"]]
     if VYLEPSENIA["popis_bez_cz_predajcov"]:
         o["desc"] = re.sub(r"<p>(?:(?!</p>).)*(?:ycf-riding\.cz/dealers|motoquadshop\.cz)(?:(?!</p>).)*</p>\s*", "", o["desc"], flags=re.S)
+    if VYLEPSENIA["texty_rucne"] and o["code"] in TEXTY:
+        for k, f in (("desc", "DESCRIPTION"), ("short", "SHORT_DESCRIPTION")):
+            if TEXTY[o["code"]].get(f):
+                o[k] = TEXTY[o["code"]][f]
     o["warranty"], o["appendix"] = "", ""
     if re.search(WARRANTY["name_match"], o["name"]) and not re.search(WARRANTY["name_exclude"], o["name"], re.I):
         o["warranty"], o["appendix"] = WARRANTY["warranty"], WARRANTY["appendix"]
+    o["logistic"] = None
+    if VYLEPSENIA["logistika"]:
+        bike = bool(o["warranty"]) or contains(src["default_category"], "MOTORKY YCF")
+        o["logistic"] = {"WEIGHT": src.get("weight", ""), "DEPTH": src.get("depth", ""), "WIDTH": src.get("width", ""),
+                         "HEIGHT": src.get("height", ""), "ATYPICAL": "1" if (src.get("atyp") == "1" or bike) else "0"}
     clothes = VYLEPSENIA["skryt_oblecenie"] and (
         any(any(k.lower() in c.lower() for k in SKRYT_KATEGORIE) for c in src["categories"] + [src["default_category"]])
         or any(re.search(r"\b" + re.escape(w) + r"\b", src["name"], re.I) for w in SKRYT_NAZOV))
@@ -451,6 +468,8 @@ def fix_bicykel(s):
 
 
 def build(items: list[dict], tr: dict, slovnik: dict) -> list[dict]:
+    global TEXTY
+    TEXTY = load_json(CACHE_DIR / "ycf-texty.json")
     first = [transform(s, tr, slovnik) for s in items]
     return [transform(s, tr, slovnik, prev) for s, prev in zip(items, first)]
 
@@ -467,7 +486,7 @@ def normalize(o: dict) -> dict:
         "INFORMATION_PARAMETERS": [[n, list(v)] for n, v in o["info"]],
         "EAN": o["ean"], "STANDARD_PRICE": o["standard_price"], "PRICE_VAT": o["price_vat"],
         "AVAILABILITY_OUT_OF_STOCK": o["avail_oos"], "IMAGE_REF": o["image_ref"],
-        "WARRANTY": o.get("warranty", ""), "APPENDIX": o.get("appendix", ""),
+        "WARRANTY": o.get("warranty", ""), "APPENDIX": o.get("appendix", ""), "LOGISTIC": o.get("logistic"),
         "hidden": o["hidden"],
     }
 
@@ -500,6 +519,13 @@ def to_xml(rows: list[dict]) -> str:
             x.append("<INFORMATION_PARAMETERS>" + "".join(
                 f"<INFORMATION_PARAMETER><NAME>{escape(n)}</NAME>" + "".join(f"<VALUE>{escape(v)}</VALUE>" for v in vals)
                 + "</INFORMATION_PARAMETER>" for n, vals in r["INFORMATION_PARAMETERS"]) + "</INFORMATION_PARAMETERS>")
+        lg = r.get("LOGISTIC")
+        if lg:
+            dims = "".join(f"<{t}>{escape(lg[t])}</{t}>" for t in ("WEIGHT", "DEPTH", "WIDTH", "HEIGHT") if num(lg[t]))
+            if dims:
+                x.append(f"<LOGISTIC>{dims}</LOGISTIC>")
+            x.append(f"<ATYPICAL_PRODUCT><ATYPICAL_SHIPPING>{lg['ATYPICAL']}</ATYPICAL_SHIPPING>"
+                     f"<ATYPICAL_BILLING>{lg['ATYPICAL']}</ATYPICAL_BILLING></ATYPICAL_PRODUCT>")
         for tag in ("EAN", "STANDARD_PRICE", "PRICE_VAT", "AVAILABILITY_OUT_OF_STOCK", "IMAGE_REF"):
             if r[tag]:
                 x.append(f"<{tag}>{escape(r[tag])}</{tag}>")
