@@ -565,7 +565,7 @@
   "zmenene_polia": {
    "IMAGES": 792,
    "INFORMATION_PARAMETERS": 25,
-   "DESCRIPTION": 17,
+   "DESCRIPTION": 35,
    "NAME": 5
   },
   "vo_feede_po_vylepseniach": 2499,
@@ -611,11 +611,9 @@
    "PITBIKE YCF START W88"
   ],
   "bicykel_zostalo": [],
-  "bicykel_popis_zostalo": 9,
-  "prazdne_obrazky": 23509,
-  "cz_predajcovia_zostalo": [
-   "Y_26-BIGY-150-STD"
-  ]
+  "bicykel_popis_zostalo": 0,
+  "prazdne_obrazky": 0,
+  "cz_predajcovia_zostalo": []
  },
  "kategorie_dodavatela_vo_feede": {
   "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku": 361,
