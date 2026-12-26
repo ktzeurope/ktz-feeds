@@ -521,7 +521,10 @@
    "koleso_nie_bicykel": true,
    "packy_presne": true,
    "popis_bez_cz_predajcov": true,
-   "skryt_oblecenie": true
+   "skryt_oblecenie": true,
+   "logistika": true,
+   "priemer_z_kategorie": true,
+   "texty_rucne": true
   },
   "skryte_navyse": 27,
   "skryte_navyse_podla_kategorie": {
@@ -561,8 +564,8 @@
   ],
   "zmenene_polia": {
    "IMAGES": 792,
-   "INFORMATION_PARAMETERS": 24,
-   "DESCRIPTION": 20,
+   "INFORMATION_PARAMETERS": 25,
+   "DESCRIPTION": 17,
    "NAME": 5
   },
   "vo_feede_po_vylepseniach": 2499,
@@ -608,9 +611,11 @@
    "PITBIKE YCF START W88"
   ],
   "bicykel_zostalo": [],
-  "bicykel_popis_zostalo": 0,
+  "bicykel_popis_zostalo": 9,
   "prazdne_obrazky": 23509,
-  "cz_predajcovia_zostalo": []
+  "cz_predajcovia_zostalo": [
+   "Y_26-BIGY-150-STD"
+  ]
  },
  "kategorie_dodavatela_vo_feede": {
   "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku": 361,
