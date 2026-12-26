@@ -1,7 +1,10 @@
 name: YCF dev (porovnanie s Mergadom)
 
-# len ručne; feed dodávateľa cez Cloudflare Worker ycf-feed (secret YCF_FEED_URL), max. 1× denne
+# feed dodávateľa cez Cloudflare Worker ycf-feed (secret YCF_FEED_URL), max. 1× denne (Worker aj cache)
 on:
+  push:
+    branches: [ycf-dev]
+    paths: ["feeds/ycf*.py", ".github/workflows/ycf-dev.yml"]
   workflow_dispatch:
 
 permissions:
