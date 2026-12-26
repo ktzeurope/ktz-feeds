@@ -49,7 +49,8 @@ VYLEPSENIA.update(obrazky_bez_prazdnych=True, obrazky_bez_duplicit=True, koleso_
 # 5: čo sa skryje (kategória dodávateľa / názov, CZ vstup; porovnanie bez veľkosti písmen)
 SKRYT_KATEGORIE = ["OBLEČENÍ", "BMX"]
 SKRYT_NAZOV = ["přilba", "prilba", "helma", "dres", "kalhoty", "bunda", "mikina", "tričko", "košile", "kombinéza",
-               "čepice", "kšiltovka", "rukavice", "deštník", "bmx", "ponožky", "brýle"]
+               "čepice", "kšiltovka", "rukavice", "deštník", "bmx", "ponožky", "motokrosové brýle", "sluneční brýle",
+               "klobouk", "kulich", "triko", "polo"]   # pozor: „Brýle tlumičů“ = diel (držiaky tlmičov), neskrývať
 
 
 def h(text: str) -> str:
@@ -423,7 +424,7 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
         o["warranty"], o["appendix"] = WARRANTY["warranty"], WARRANTY["appendix"]
     clothes = VYLEPSENIA["skryt_oblecenie"] and (
         any(any(k.lower() in c.lower() for k in SKRYT_KATEGORIE) for c in src["categories"] + [src["default_category"]])
-        or any(re.search(r"\b" + re.escape(w), src["name"], re.I) for w in SKRYT_NAZOV))
+        or any(re.search(r"\b" + re.escape(w) + r"\b", src["name"], re.I) for w in SKRYT_NAZOV))
     o["hidden_reason"] = "oblečenie/nemoto" if clothes else ""
     o["hidden"] = bool(clothes or q["yacco"] or q["akce"] or q["vypredane_navzdy"] or qo["belray"]   # 999999
                        or q["bez_ceny"] or q["nechceme"])

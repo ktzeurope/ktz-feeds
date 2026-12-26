@@ -121,6 +121,10 @@ def main():
                 diff[f + " (" + vis + ")"] += 1
                 if len(examples[f]) < 12 and not (a["hidden"] and b["hidden"]):
                     ex = {"code": c, "github": short(a[f]), "mergado": short(b[f])}
+                    if isinstance(a[f], str) and isinstance(b[f], str):
+                        k = next((i for i, (x, y) in enumerate(zip(a[f], b[f])) if x != y), min(len(a[f]), len(b[f])))
+                        ex["miesto"] = {"poz": k, "dlzka": [len(a[f]), len(b[f])],
+                                        "github": a[f][max(0, k - 80):k + 160], "mergado": b[f][max(0, k - 80):k + 160]}
                     if isinstance(a[f], list) and isinstance(b[f], list):
                         ex["rozdiel"] = [{"poz": i, "github": short(x, 200), "mergado": short(y, 200)}
                                          for i, (x, y) in enumerate(zip(a[f] + [None] * 20, b[f] + [None] * 20))
