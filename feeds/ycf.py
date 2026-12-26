@@ -56,7 +56,7 @@ VYLEPSENIA.update(obrazky_bez_prazdnych=True, obrazky_bez_duplicit=True, koleso_
 
 # 7: výrobca podľa názvu, keď ho dodávateľ ani Mergado pravidlo nedoplnia (posledná zhoda vyhrá), inak YCF
 VYROBCA_NAZOV = [("silkolene", "Silkolene"), ("gibson", "Gibson"), (r"\bmbf|mbfactory", "MBFactory"),
-                 ("zongshen", "Zongshen"), (r"^eur\b", "EUR"), (r"\bdt\b|daytona|\banima\b", "DAYTONA")]
+                 ("zongshen", "Zongshen"), (r"\bdt\b|daytona|\banima\b", "DAYTONA"), (r"^eur\b", "EUR")]
 FEED_KATEGORIE = {"Páčky", "Brzdy", "Karburátor"}   # hodnoty, ktoré zapisovalo Mergado pravidlo 5 (nie ručné)
 SHOP = {}        # kód -> {"kat": [...], "model": [...]} zo Shoptet exportu (načíta sa v build())
 KAT_PODLA_KATEGORIE = {}   # kategória dodávateľa -> najčastejšia ručná hodnota filtra Kategória
