@@ -71,30 +71,47 @@ jobs:
         id: day
         run: echo "d=$(date -u +%F)" >> "$GITHUB_OUTPUT"
 
-      - name: Shoptet export – cache na deň
+      - name: Shoptet export – cache na deň (podmnožina ACERBIS)
         id: shopcache
-        if: steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov'
+        if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov')
         uses: actions/cache@v4
         with:
           path: shoptet-export.xml
           key: shoptet-export-${{ steps.day.outputs.d }}
           restore-keys: shoptet-export-   # záloha: export z predošlého dňa, keď Shoptet dnes vráti 403 (23. 12. 2026)
 
-      - name: Shoptet export – stiahnuť (len prvý beh dňa)
-        if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov') && steps.shopcache.outputs.cache-hit != 'true'
+      # Celý export (všetky produkty) – od 26. 12. 2026 sa sťahuje bez filtra (aj pre YCF), Acerbis si podmnožinu
+      # vyberie feeds.shoptet_split. Stále max. 1× denne: ak je dnešný export už v cache (celý alebo Acerbis), nesťahuje sa.
+      - name: Shoptet export celý – cache na deň
+        id: shopfull
+        if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov')
+        uses: actions/cache@v4
+        with:
+          path: shoptet-export-full.xml
+          key: shoptet-full-${{ steps.day.outputs.d }}
+          restore-keys: shoptet-full-
+
+      - name: Shoptet export – stiahnuť celý (len prvý beh dňa)
+        id: dlfull
+        if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov') && steps.shopfull.outputs.cache-hit != 'true' && steps.shopcache.outputs.cache-hit != 'true'
         env:
           SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
         run: |
-          sep='?'; case "$SHOPTET_EXPORT_URL" in *\?*) sep='&';; esac
-          # 3 pokusy (Shoptet občas vráti 403); stiahnuť do dočasného súboru, aby zlyhanie nezmazalo zálohu z cache
+          # pri 403/429 sa neopakuje – opakovanie blokovanie len predĺži; stiahnuť do dočasného súboru (záloha ostane)
           for i in 1 2 3; do
-            if curl -fsS --max-time 300 "${SHOPTET_EXPORT_URL}${sep}manufacturerId=27" -o shoptet-export.tmp; then
-              mv shoptet-export.tmp shoptet-export.xml; echo "Export stiahnutý (pokus $i)"; break
+            code=$(curl -sS --max-time 900 -w '%{http_code}' "$SHOPTET_EXPORT_URL" -o shoptet-export.tmp || true)
+            if [ "$code" = "200" ] && [ -s shoptet-export.tmp ]; then
+              mv shoptet-export.tmp shoptet-export-full.xml; echo "ok=true" >> "$GITHUB_OUTPUT"; echo "Export stiahnutý (pokus $i)"; break
             fi
-            rm -f shoptet-export.tmp; echo "Export Shoptetu sa nepodarilo stiahnuť (pokus $i)"; [ $i -lt 3 ] && sleep 120
+            rm -f shoptet-export.tmp; echo "Export Shoptetu sa nepodarilo stiahnuť (pokus $i, HTTP $code)"
+            case "$code" in 403|429) break;; esac
+            [ $i -lt 3 ] && sleep 120
           done
-          [ -f shoptet-export.xml ] && echo "Použije sa: $(stat -c %y shoptet-export.xml)" || echo "Export chýba"
-          ls -l shoptet-export.xml || true
+          ls -l shoptet-export-full.xml || echo "Celý export chýba"
+
+      - name: Shoptet export – podmnožina ACERBIS z celého exportu
+        if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov') && (steps.shopfull.outputs.cache-hit == 'true' || steps.dlfull.outputs.ok == 'true')
+        run: python -m feeds.shoptet_split shoptet-export-full.xml shoptet-export.xml ACERBIS
 
       - name: Acerbis -> Shoptet
         id: acerbis
@@ -178,3 +195,5 @@ jobs:
       name: github-pages
     steps:
       - uses: actions/deploy-pages@v4
+
+successfully downloaded text file (SHA: 4e4437933718bad8b69f02392d5878a4495abe3e)
