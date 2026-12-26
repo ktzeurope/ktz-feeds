@@ -1,10 +1,7 @@
 name: YCF dev (porovnanie s Mergadom)
 
-# feed dodávateľa sa sťahuje max. 1× denne (Shoptet pri častom sťahovaní vracia 403) – ďalšie behy v ten deň berú kópiu z cache
+# len ručne; feed dodávateľa cez Cloudflare Worker ycf-feed (secret YCF_FEED_URL), max. 1× denne
 on:
-  push:
-    branches: [ycf-dev]
-    paths: ["feeds/ycf*.py", ".github/workflows/ycf-dev.yml"]
   workflow_dispatch:
 
 permissions:
@@ -41,7 +38,9 @@ jobs:
         env:
           MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
           YCF_FEED_URL: ${{ secrets.YCF_FEED_URL }}
-        run: python -m feeds.ycf_compare
+        run: |
+          if [ -z "$YCF_FEED_URL" ]; then echo "Chýba secret YCF_FEED_URL (Cloudflare Worker) – bez neho sa nesťahuje"; exit 1; fi
+          python -m feeds.ycf_compare
       - name: Uložiť report do vetvy ycf-dev
         if: always()
         run: |

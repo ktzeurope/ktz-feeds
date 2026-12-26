@@ -610,6 +610,9 @@ def load_supplier() -> bytes:
         except Exception as e:  # noqa: BLE001
             last_err = e
             print(f"YCF: feed dodávateľa sa nepodarilo stiahnuť (pokus {i + 1}): {e}")
+            status = getattr(getattr(e, "response", None), "status_code", None)
+            if status in (403, 429):   # zákaz / denný limit -> neopakovať, ďalšie pokusy by blokovanie len predĺžili
+                break
             if i < 2:
                 time.sleep(120)
     if have:
