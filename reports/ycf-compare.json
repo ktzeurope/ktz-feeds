@@ -6,134 +6,330 @@
  "len_github_viditelne_pocet": 0,
  "len_mergado": [],
  "viditelne_mergado": 2526,
- "viditelne_github": 2521,
- "uplne_zhodne": 2519,
+ "viditelne_github": 2526,
+ "uplne_zhodne": 2509,
  "rozdiely_podla_pola": {
-  "hidden": 5,
-  "hidden (viditeľný)": 5,
-  "INFORMATION_PARAMETERS": 1,
-  "INFORMATION_PARAMETERS (viditeľný)": 1,
+  "DESCRIPTION": 16,
+  "DESCRIPTION (viditeľný)": 16,
   "IMAGES": 1,
   "IMAGES (viditeľný)": 1
  },
  "priklady": {
-  "hidden": [
+  "DESCRIPTION": [
    {
-    "code": "Y_4530",
-    "github": "true",
-    "mergado": "false",
-    "vstup": {
-     "default_category": "",
-     "categories": [
-      "SERVIS & MERCH YCF >> OBLEČENÍ YCF"
-     ],
-     "name": "MOTOKROSOVÁ PŘILBA KINETIC STRAIGHT, FLY RACING (ČERVENÁ/ČERNÁ/ŠEDÁ)",
-     "stock": "-2",
-     "info": [],
-     "params": [],
-     "images": 5
-    }
-   },
-   {
-    "code": "Y_M141-123-M",
-    "github": "true",
-    "mergado": "false",
-    "vstup": {
-     "default_category": "",
-     "categories": [
-      "SERVIS & MERCH YCF >> OBLEČENÍ YCF"
-     ],
-     "name": "PŘILBA X1.9D, ZED,  (ČERVENÁ/ŽLUTÁ FLUO/ČERNÁ/BÍLÁ, VEL. M)",
-     "stock": "-7",
-     "info": [],
-     "params": [],
-     "images": 1
-    }
-   },
-   {
-    "code": "Y_2715/L",
-    "github": "true",
-    "mergado": "false",
-    "vstup": {
-     "default_category": "",
-     "categories": [
-      "SERVIS & MERCH YCF >> OBLEČENÍ YCF"
-     ],
-     "name": "PŘILBA X1.9D, ZED, DĚTSKÁ (MODRÁ/ŽLUTÁ FLUO/ČERNÁ/BÍLÁ)",
-     "stock": "0",
-     "info": [],
-     "params": [
-      [
-       "Velikost",
-       "L"
-      ]
-     ],
-     "images": 11
-    }
-   },
-   {
-    "code": "Y_2715/M",
-    "github": "true",
-    "mergado": "false",
-    "vstup": {
-     "default_category": "",
-     "categories": [
-      "SERVIS & MERCH YCF >> OBLEČENÍ YCF"
-     ],
-     "name": "PŘILBA X1.9D, ZED, DĚTSKÁ (MODRÁ/ŽLUTÁ FLUO/ČERNÁ/BÍLÁ)",
-     "stock": "-1",
-     "info": [],
-     "params": [
-      [
-       "Velikost",
-       "M"
-      ]
-     ],
-     "images": 11
-    }
-   },
-   {
-    "code": "Y_2715/S",
-    "github": "true",
-    "mergado": "false",
-    "vstup": {
-     "default_category": "",
-     "categories": [
-      "SERVIS & MERCH YCF >> OBLEČENÍ YCF"
-     ],
-     "name": "PŘILBA X1.9D, ZED, DĚTSKÁ (MODRÁ/ŽLUTÁ FLUO/ČERNÁ/BÍLÁ)",
-     "stock": "0",
-     "info": [],
-     "params": [
-      [
-       "Velikost",
-       "S"
-      ]
-     ],
-     "images": 11
-    }
-   }
-  ],
-  "INFORMATION_PARAMETERS": [
-   {
-    "code": "Y_6091",
-    "github": "[[\"Modelová rada\", [\"START\"]], [\"Motor\", [\"90\"]]]",
-    "mergado": "[[\"Modelová rada\", [\"START\"]], [\"Motor\", [\"Elektrické\"]]]",
-    "rozdiel": [
-     {
-      "poz": 1,
-      "github": "[\"Motor\", [\"90\"]]",
-      "mergado": "[\"Motor\", [\"Elektrické\"]]"
-     }
-    ],
+    "code": "Y_26-50A-LTD",
+    "github": "<h4><span>Špeciálne vylepšenia a zmeny na limitke</span></h4>\n<ul>\n<li><span>Špeciálna grafika limitovanej edície</span></li>\n<li><span>Žlté gripy</span></li>\n<li><span>Čierne šišky gripov</span></li>\n<li><span>Biely plastový kit</span></li>\n<li><span>Červené okuliare predných tlmičov</span></li>\n<l…",
+    "mergado": "<h4><span>Špeciálne vylepšenia a zmeny na limitke</span></h4>\n<ul>\n<li><span>Špeciálna grafika limitovanej edície</span></li>\n<li><span>Žlté gripy</span></li>\n<li><span>Čierne šišky gripov</span></li>\n<li><span>Biely plastový kit</span></li>\n<li><span>Červené okuliare predných tlmičov</span></li>\n<l…",
     "vstup": {
      "default_category": "MOTORKY YCF > PITBIKE YCF",
      "categories": [
       "MOTORKY YCF > PITBIKE YCF"
      ],
-     "name": "PITBIKE YCF START W88",
+     "name": "PITBIKE YCF 50A LIMITED 26",
+     "stock": "5",
+     "info": [],
+     "params": [],
+     "images": 6
+    }
+   },
+   {
+    "code": "Y_6025",
+    "github": "<p>Model<strong>YCF BIGY 125 MX</strong> je ideálnym medzistupňom medzi malým pitbikom a veľkou motorkou. Vďaka <strong>kolesám s veľkosťou 17\" vpredu a 14\" vzadu</strong> a vyššiemu posedu (výška sedla 880 mm) je určený pre <strong>vyšších jazdcov a tínedžerov</strong>, Ktorým sú už klasické modely…",
+    "mergado": "<p>Model<strong>YCF BIGY 125 MX</strong> je ideálnym medzistupňom medzi malým pitbikom a veľkou motorkou. Vďaka <strong>kolesám s veľkosťou 17\" vpredu a 14\" vzadu</strong> a vyššiemu posedu (výška sedla 880 mm) je určený pre <strong>vyšších jazdcov a tínedžerov</strong>, Ktorým sú už klasické modely…",
+    "vstup": {
+     "default_category": "MOTORKY YCF > PITBIKE YCF",
+     "categories": [
+      "MOTORKY YCF > PITBIKE YCF"
+     ],
+     "name": "PITBIKE YCF BIGY 125 sestavená na prodejně",
+     "stock": "1",
+     "info": [
+      [
+       "Věk",
+       [
+        "10-14 let",
+        "14 a více let"
+       ]
+      ],
+      [
+       "Model YCF",
+       [
+        "BIGY"
+       ]
+      ],
+      [
+       "Obsah motoru",
+       [
+        "125"
+       ]
+      ]
+     ],
+     "params": [],
+     "images": 7
+    }
+   },
+   {
+    "code": "Y_6031",
+    "github": "<p>Model<strong>YCF BIGY 190 FACTORY DAYTONA XL</strong> je tím najväčším a najvýkonnejším strojom v ponuke YCF. Vďaka kombinácii <strong>veľkých kolies (19\" vpredu / 16\" vzadu)</strong> a výške sedla 910 mm je určený pre <strong>vysokých jazdcov a dospelých</strong>, ktorí hľadajú maximálny zážitok…",
+    "mergado": "<p>Model<strong>YCF BIGY 190 FACTORY DAYTONA XL</strong> je tím najväčším a najvýkonnejším strojom v ponuke YCF. Vďaka kombinácii <strong>veľkých kolies (19\" vpredu / 16\" vzadu)</strong> a výške sedla 910 mm je určený pre <strong>vysokých jazdcov a dospelých</strong>, ktorí hľadajú maximálny zážitok…",
+    "vstup": {
+     "default_category": "MOTORKY YCF > PITBIKE YCF",
+     "categories": [
+      "MOTORKY YCF > PITBIKE YCF"
+     ],
+     "name": "PITBIKE YCF BIGY 190 FACTORY DAYTONA XL",
      "stock": "0",
      "info": [
+      [
+       "Věk",
+       [
+        "14 a více let"
+       ]
+      ],
+      [
+       "Model YCF",
+       [
+        "BIGY"
+       ]
+      ],
+      [
+       "Obsah motoru",
+       [
+        "190"
+       ]
+      ]
+     ],
+     "params": [],
+     "images": 7
+    }
+   },
+   {
+    "code": "Y_6034",
+    "github": "<p>Model<strong>YCF BIGY 150E XL</strong> je navrhnutý pre <strong>vyšších jazdcov a dospelých</strong>, ktorí hľadajú maximálny komfort a priechodnosť terénom. Vďaka veľkým kolesám (<strong>19 palcov vpredu / 16 palcov vzadu</strong>) a výške sedla 910 mm sa tento stroj správa takmer ako veľká moto…",
+    "mergado": "<p>Model<strong>YCF BIGY 150E XL</strong> je navrhnutý pre <strong>vyšších jazdcov a dospelých</strong>, ktorí hľadajú maximálny komfort a priechodnosť terénom. Vďaka veľkým kolesám (<strong>19 palcov vpredu / 16 palcov vzadu</strong>) a výške sedla 910 mm sa tento stroj správa takmer ako veľká moto…",
+    "vstup": {
+     "default_category": "MOTORKY YCF > PITBIKE YCF",
+     "categories": [
+      "MOTORKY YCF > PITBIKE YCF"
+     ],
+     "name": "PITBIKE YCF BIGY FACTORY 150E XL",
+     "stock": "0",
+     "info": [
+      [
+       "Věk",
+       [
+        "14 a více let"
+       ]
+      ],
+      [
+       "Model YCF",
+       [
+        "BIGY"
+       ]
+      ],
+      [
+       "Obsah motoru",
+       [
+        "150"
+       ]
+      ]
+     ],
+     "params": [],
+     "images": 7
+    }
+   },
+   {
+    "code": "Y_6037",
+    "github": "<p>Model<strong>FACTORY SP2 150</strong> je navrhnutý pre <strong>pokročilých a skúsených jazdcov od 14 rokov</strong>, ktorí majú ambície pretekať alebo hľadajú špičkový stroj na tréning. Oproti základným modelom ponúka rád Factory prémiovú výbavu: odľahčenú hliníkovú kyvnú vidlicu, <strong>titánov…",
+    "mergado": "<p>Model<strong>FACTORY SP2 150</strong> je navrhnutý pre <strong>pokročilých a skúsených jazdcov od 14 rokov</strong>, ktorí majú ambície pretekať alebo hľadajú špičkový stroj na tréning. Oproti základným modelom ponúka rád Factory prémiovú výbavu: odľahčenú hliníkovú kyvnú vidlicu, <strong>titánov…",
+    "vstup": {
+     "default_category": "MOTORKY YCF > PITBIKE YCF",
+     "categories": [
+      "MOTORKY YCF > PITBIKE YCF"
+     ],
+     "name": "PITBIKE YCF FACTORY SP2 150",
+     "stock": "0",
+     "info": [
+      [
+       "Věk",
+       [
+        "10-14 let",
+        "14 a více let"
+       ]
+      ],
+      [
+       "Model YCF",
+       [
+        "SP"
+       ]
+      ],
+      [
+       "Obsah motoru",
+       [
+        "150"
+       ]
+      ]
+     ],
+     "params": [],
+     "images": 7
+    }
+   },
+   {
+    "code": "Y_6043",
+    "github": "<p>Model<strong>GP 124</strong> predstavuje ideálny štartovací bod pre jazdcov, ktorí to s okruhovým jazdením myslí vážne. Ponúka rovnakú <strong>ultraľahkú hliníkovú konštrukciu</strong> ako najvyššie modely (váha ľan 72,4 kg), ale je poháňaný zvládnuteľným motorom s objemom <strong>125cc</strong>.…",
+    "mergado": "<p>Model<strong>GP 124</strong> predstavuje ideálny štartovací bod pre jazdcov, ktorí to s okruhovým jazdením myslí vážne. Ponúka rovnakú <strong>ultraľahkú hliníkovú konštrukciu</strong> ako najvyššie modely (váha ľan 72,4 kg), ale je poháňaný zvládnuteľným motorom s objemom <strong>125cc</strong>.…",
+    "vstup": {
+     "default_category": "MOTORKY YCF > PITBIKE YCF",
+     "categories": [
+      "MOTORKY YCF > PITBIKE YCF"
+     ],
+     "name": "PITBIKE YCF GP 124",
+     "stock": "1",
+     "info": [],
+     "params": [],
+     "images": 6
+    }
+   },
+   {
+    "code": "Y_6049",
+    "github": "<p>Toto je absolútny vrchol ponuky YCF a splnený sen každého okruhového jazdca. Model <strong>GP 187</strong> nie je bežný pitbike, ale nekompromisný <strong>MiniGP závodný špeciál</strong>. Revolučný <strong>hliníkový rám</strong>, kyvná vidlica a pomocný rám zaisťujú extrémne nízku hmotnosť a tuho…",
+    "mergado": "<p>Toto je absolútny vrchol ponuky YCF a splnený sen každého okruhového jazdca. Model <strong>GP 187</strong> nie je bežný pitbike, ale nekompromisný <strong>MiniGP závodný špeciál</strong>. Revolučný <strong>hliníkový rám</strong>, kyvná vidlica a pomocný rám zaisťujú extrémne nízku hmotnosť a tuho…",
+    "vstup": {
+     "default_category": "MOTORKY YCF > PITBIKE YCF",
+     "categories": [
+      "MOTORKY YCF > PITBIKE YCF"
+     ],
+     "name": "PITBIKE YCF GP 187",
+     "stock": "1",
+     "info": [],
+     "params": [],
+     "images": 7
+    }
+   },
+   {
+    "code": "Y_6055",
+    "github": "<p>Model z radu <strong>LITE</strong> je navrhnutý s dôrazom na čo <strong>najnižšia hmotnosť (len 63 kg)</strong> a jednoduchú ovládateľnosť. Je perfektnou voľbou pre <strong>začínajúcich jazdcov a deti</strong>, Pre ktoré sú štandardné modely príliš ťažké alebo robustné. Kombinácia <strong>manuáln…",
+    "mergado": "<p>Model z radu <strong>LITE</strong> je navrhnutý s dôrazom na čo <strong>najnižšia hmotnosť (len 63 kg)</strong> a jednoduchú ovládateľnosť. Je perfektnou voľbou pre <strong>začínajúcich jazdcov a deti</strong>, Pre ktoré sú štandardné modely príliš ťažké alebo robustné. Kombinácia <strong>manuáln…",
+    "vstup": {
+     "default_category": "MOTORKY YCF > PITBIKE YCF",
+     "categories": [
+      "MOTORKY YCF > PITBIKE YCF"
+     ],
+     "name": "PITBIKE YCF LITE 125",
+     "stock": "0",
+     "info": [
+      [
+       "Věk",
+       [
+        "8-10 let"
+       ]
+      ],
+      [
+       "Model YCF",
+       [
+        "LITE"
+       ]
+      ],
+      [
+       "Obsah motoru",
+       [
+        "125"
+       ]
+      ]
+     ],
+     "params": [],
+     "images": 7
+    }
+   },
+   {
+    "code": "Y_6058",
+    "github": "<p>Tento model z radu <strong>PILOT</strong> je ideálnou voľbou pre<strong>jazdcov od 10 rokov</strong>, ktorí už prerástli začiatočnícke modely alebo hľadajú kvalitnejší podvozok na rozvoj techniky. Oproti základným modelom ponúka tento stroj väčší rám a lepšie pruženie, čo z neho robí perfektný ná…",
+    "mergado": "<p>Tento model z radu <strong>PILOT</strong> je ideálnou voľbou pre<strong>jazdcov od 10 rokov</strong>, ktorí už prerástli začiatočnícke modely alebo hľadajú kvalitnejší podvozok na rozvoj techniky. Oproti základným modelom ponúka tento stroj väčší rám a lepšie pruženie, čo z neho robí perfektný ná…",
+    "vstup": {
+     "default_category": "MOTORKY YCF > PITBIKE YCF",
+     "categories": [
+      "MOTORKY YCF > PITBIKE YCF"
+     ],
+     "name": "PITBIKE YCF PILOT 125",
+     "stock": "0",
+     "info": [
+      [
+       "Věk",
+       [
+        "10-14 let"
+       ]
+      ],
+      [
+       "Model YCF",
+       [
+        "PILOT"
+       ]
+      ],
+      [
+       "Obsah motoru",
+       [
+        "125"
+       ]
+      ]
+     ],
+     "params": [],
+     "images": 7
+    }
+   },
+   {
+    "code": "Y_6061",
+    "github": "<p>Tento model z radu <strong>PILOT</strong> je ideálnou voľbou pre<strong>deti od 10 rokov, pokročilých jazdcov</strong>, ale aj dospelých, ktorí hľadajú obratný stroj na zábavu či tréning. Srdcom motorky je výkonný <strong>150cc motor</strong> spojený s manuálnou prevodovkou, čo umožňuje dynamickú…",
+    "mergado": "<p>Tento model z radu <strong>PILOT</strong> je ideálnou voľbou pre<strong>deti od 10 rokov, pokročilých jazdcov</strong>, ale aj dospelých, ktorí hľadajú obratný stroj na zábavu či tréning. Srdcom motorky je výkonný <strong>150cc motor</strong> spojený s manuálnou prevodovkou, čo umožňuje dynamickú…",
+    "vstup": {
+     "default_category": "MOTORKY YCF > PITBIKE YCF",
+     "categories": [
+      "MOTORKY YCF > PITBIKE YCF"
+     ],
+     "name": "PITBIKE YCF PILOT 150E",
+     "stock": "1",
+     "info": [
+      [
+       "Věk",
+       [
+        "10-14 let"
+       ]
+      ],
+      [
+       "Model YCF",
+       [
+        "PILOT"
+       ]
+      ],
+      [
+       "Obsah motoru",
+       [
+        "150"
+       ]
+      ]
+     ],
+     "params": [],
+     "images": 7
+    }
+   },
+   {
+    "code": "Y_6076",
+    "github": "<p>Tento model je vstupnou bránou do sveta \"veľkých\" motoriek. Je určený pre <strong>deti od 8 rokov</strong> (ale zabavia sa na ňom aj dospelí), ktoré už zvládajú základy jazdy a chcú sa <strong>naučiť pracovať s manuálnou spojkou</strong>. Na rozdiel od poloautomatov tú jazdec musí koordinovať ply…",
+    "mergado": "<p>Tento model je vstupnou bránou do sveta \"veľkých\" motoriek. Je určený pre <strong>deti od 8 rokov</strong> (ale zabavia sa na ňom aj dospelí), ktoré už zvládajú základy jazdy a chcú sa <strong>naučiť pracovať s manuálnou spojkou</strong>. Na rozdiel od poloautomatov tú jazdec musí koordinovať ply…",
+    "vstup": {
+     "default_category": "MOTORKY YCF",
+     "categories": [
+      "MOTORKY YCF"
+     ],
+     "name": "PITBIKE YCF START 125",
+     "stock": "0",
+     "info": [
+      [
+       "Věk",
+       [
+        "8-10 let",
+        "10-14 let"
+       ]
+      ],
       [
        "Model YCF",
        [
@@ -143,12 +339,28 @@
       [
        "Obsah motoru",
        [
-        "88"
+        "125"
        ]
       ]
      ],
      "params": [],
-     "images": 6
+     "images": 7
+    }
+   },
+   {
+    "code": "Y_26-START-125SE-LTD",
+    "github": "<h4><span style=\"font-size: 14pt;\">Špeciálne vylepšenia a zmeny na limitke</span></h4>\n<ul>\n<li><span style=\"font-size: 14pt;\">Špeciálna grafika limitovanej edície</span></li>\n<li><span style=\"font-size: 14pt;\">Červené gripy</span></li>\n<li><span style=\"font-size: 14pt;\">Modré šišky gripov</span></l…",
+    "mergado": "<h4><span style=\"font-size: 14pt;\">Špeciálne vylepšenia a zmeny na limitke</span></h4>\n<ul>\n<li><span style=\"font-size: 14pt;\">Špeciálna grafika limitovanej edície</span></li>\n<li><span style=\"font-size: 14pt;\">Červené gripy</span></li>\n<li><span style=\"font-size: 14pt;\">Modré šišky gripov</span></l…",
+    "vstup": {
+     "default_category": "MOTORKY YCF > PITBIKE YCF",
+     "categories": [
+      "MOTORKY YCF > PITBIKE YCF"
+     ],
+     "name": "PITBIKE YCF START 125SE LIMITED 26",
+     "stock": "3",
+     "info": [],
+     "params": [],
+     "images": 5
     }
    }
   ],
@@ -185,23 +397,715 @@
   ]
  },
  "rucne_zmeny_v_mergade": [],
- "slovnik_konflikty": [
-  {
-   "druh": "info_value",
-   "zdroj": "90",
-   "ciele": {
-    "90": 4,
-    "Elektrické": 1
-   }
-  }
- ],
+ "slovnik_konflikty": [],
  "slovnik_pocty": {
-  "info_name": 1,
-  "info_value": 22,
-  "param_name": 6,
-  "param_value": 33
+  "info_name": 10,
+  "info_value": 85,
+  "param_name": 8,
+  "param_value": 103
  },
  "preklad_chyba_nazov": 0,
+ "vylepsenia": {
+  "zapnute": {
+   "obrazky_bez_prazdnych": true,
+   "obrazky_bez_duplicit": true,
+   "cena_motorky_vzdy_23": false,
+   "koleso_nie_bicykel": true,
+   "packy_presne": true,
+   "popis_bez_cz_predajcov": true,
+   "skryt_oblecenie": true
+  },
+  "skryte_navyse": 49,
+  "skryte_navyse_podla_kategorie": {
+   "NÁHRADNÍ DÍLY YCF > Tlumiče > Brýle tlumičů": 22,
+   "SERVIS & MERCH YCF >> OBLEČENÍ YCF >> Kšiltovky a čepice": 11,
+   "SERVIS & MERCH YCF >> OBLEČENÍ YCF": 8,
+   "SERVIS & MERCH YCF >> OBLEČENÍ YCF >> Trička": 5,
+   "NÁHRADNÍ DÍLY YCF": 3
+  },
+  "skryte_navyse_nazvy": [
+   "Brýle tlumičů 160mm pitbike YCF",
+   "Brýle tlumičů 45/48mm pitbike YCF",
+   "Brýle tlumičů 45/48mm pitbike YCF",
+   "Brýle tlumičů 45/48mm pitbike YCF",
+   "Brýle tlumičů 45/48mm pitbike YCF",
+   "Brýle tlumičů 45/48mm pitbike YCF",
+   "Brýle tlumičů 50cc 135cm 2020 pitbike YCF",
+   "Brýle tlumičů 50cc 135cm 2020 pitbike YCF",
+   "Brýle tlumičů 50cc 135cm 2020 pitbike YCF",
+   "Brýle tlumičů 50cc 135cm 2020 pitbike YCF",
+   "Brýle tlumičů 50cc 135cm 2020 pitbike YCF",
+   "Brýle tlumičů SP3 160mm pitbike YCF",
+   "Brýle tlumičů SP3 160mm pitbike YCF",
+   "Brýle tlumičů SP3 160mm pitbike YCF",
+   "Brýle tlumičů SP3 160mm pitbike YCF",
+   "Brýle tlumičů SP3 160mm pitbike YCF",
+   "Brýle tlumičů SP3 170mm pitbike YCF",
+   "Brýle tlumičů SP3 170mm pitbike YCF",
+   "Brýle tlumičů SP3 170mm pitbike YCF",
+   "Brýle tlumičů SP3 170mm pitbike YCF",
+   "Brýle tlumičů SP3 170mm pitbike YCF",
+   "Brýle tlumičů SP3 170mm pitbike YCF",
+   "Kšiltovka pitbike YCF",
+   "Kšiltovka pitbike YCF černo-fialová síťovaná",
+   "Kšiltovka pitbike YCF červená M26",
+   "Kšiltovka pitbike YCF modrá M26",
+   "Kšiltovka pitbike YCF modrá síťovaná",
+   "Kšiltovka pitbike YCF šedá síťovaná, fialové logo",
+   "Kšiltovka pitbike YCF trikolor",
+   "Kšiltovka pitbike YCF zelená M26",
+   "Kšiltovka YCF",
+   "Kšiltovka YCF",
+   "Kšiltovka YCF",
+   "MOTOKROSOVÁ PŘILBA KINETIC STRAIGHT, FLY RACING (ČERVENÁ/ČERNÁ/ŠEDÁ)",
+   "MOTOKROSOVÉ BRÝLE DIRT, NOX (ČERVENÉ)",
+   "MOTOKROSOVÉ BRÝLE STRATA 2, 100% BRÝLE ŽLUTÉ, ZRCADLOVÉ ČERVENÉ PLEXI",
+   "PŘILBA X1.9D, ZED,  (ČERVENÁ/ŽLUTÁ FLUO/ČERNÁ/BÍLÁ, VEL. M)",
+   "PŘILBA X1.9D, ZED, DĚTSKÁ (MODRÁ/ŽLUTÁ FLUO/ČERNÁ/BÍLÁ)",
+   "PŘILBA X1.9D, ZED, DĚTSKÁ (MODRÁ/ŽLUTÁ FLUO/ČERNÁ/BÍLÁ)",
+   "PŘILBA X1.9D, ZED, DĚTSKÁ (MODRÁ/ŽLUTÁ FLUO/ČERNÁ/BÍLÁ)",
+   "Sluneční brýle YCF",
+   "Triko POLO YCF Factory",
+   "Triko POLO YCF Factory",
+   "Triko POLO YCF Factory",
+   "Triko POLO YCF Factory",
+   "Triko POLO YCF Factory",
+   "UKAVICE, PILOT, DĚTSKÉ (ČERNÁ/MODRÁ, VEL. 5)",
+   "YCF slaměný klobouk",
+   "Zimní čepice - kulich YCF"
+  ],
+  "zmenene_polia": {
+   "IMAGES": 771,
+   "INFORMATION_PARAMETERS": 24,
+   "DESCRIPTION": 20,
+   "NAME": 5
+  },
+  "vo_feede_po_vylepseniach": 2477,
+  "zaruka_3_roky": 38,
+  "zaruka_nazvy": [
+   "Elektro pitbike YCF Štart 6.0 2026",
+   "PITBIKE SUNDAY X124 biela 2026",
+   "PITBIKE SUNDAY X124 zelená 2026",
+   "PITBIKE SUNDAY X124 červená 2026",
+   "PITBIKE SUNDAY X124 žltá 2026",
+   "PITBIKE SUNDAY X124SE červená 2026",
+   "PITBIKE SUNDAY X187 limited 2026",
+   "PITBIKE YCF 50A LIMITED 2026",
+   "PITBIKE YCF BIGY 125 2025",
+   "PITBIKE YCF BIGY 150 modrá 2026",
+   "PITBIKE YCF BIGY 190 FACTORY DAYTONA XL",
+   "PITBIKE YCF BIGY 190 FACTORY DAYTONA XL tyrkysová 2026",
+   "PITBIKE YCF BIGY F150 LIMITED 2026",
+   "PITBIKE YCF BIGY FACTORY 150 červená 2026",
+   "PITBIKE YCF BIGY FACTORY 150E XL",
+   "PITBIKE YCF FACTORY SP2 150",
+   "PITBIKE YCF GP 124",
+   "PITBIKE YCF GP 187",
+   "PITBIKE YCF LITE 125",
+   "PITBIKE YCF LITE 125 oranžovo-modrá 2026",
+   "PITBIKE YCF LITE 150 14x12 2026",
+   "PITBIKE YCF LITE 150L 17x14 2026",
+   "PITBIKE YCF LITE 88S farebný 2026",
+   "PITBIKE YCF PILOT 125",
+   "PITBIKE YCF PILOT 150 zelený 2026",
+   "PITBIKE YCF PILOT 150E",
+   "PITBIKE YCF PILOT F150 LIMITED 2026",
+   "PITBIKE YCF SM 155 fialová 2026",
+   "PITBIKE YCF SM 190 2025",
+   "PITBIKE YCF SM 190 Daytona červená 2026",
+   "PITBIKE YCF START 125",
+   "PITBIKE YCF START 125SE 2025",
+   "PITBIKE YCF START 125SE LIMITED 2026",
+   "PITBIKE YCF START 125SE tyrkysová 2026",
+   "PITBIKE YCF START 88SE 2025",
+   "PITBIKE YCF START 88SE LIMITED 2026",
+   "PITBIKE YCF START 88SE žltá 2026",
+   "PITBIKE YCF START W88"
+  ],
+  "bicykel_zostalo": [],
+  "bicykel_popis_zostalo": 0,
+  "prazdne_obrazky": 23428,
+  "cz_predajcovia_zostalo": []
+ },
+ "kategorie_dodavatela_vo_feede": {
+  "NÁHRADNÍ DÍLY YCF > Díly Rámu & Podvozku": 361,
+  "NÁHRADNÍ DÍLY YCF > Plasty & Polepy": 342,
+  "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství": 293,
+  "NÁHRADNÍ DÍLY YCF > Brzdové díly": 176,
+  "MOTORY & DÍLY YCF > Díly podle typu motoru": 161,
+  "NÁHRADNÍ DÍLY YCF > Řetězová soustava": 149,
+  "NÁHRADNÍ DÍLY YCF > Řídítka a příslušenství": 90,
+  "NÁHRADNÍ DÍLY YCF > Elektro Díly": 80,
+  "NÁHRADNÍ DÍLY YCF > Výfuky & příslušenství": 78,
+  "NÁHRADNÍ DÍLY YCF > Tlumiče": 78,
+  "MOTORY & DÍLY YCF > Karburátory  & Příslušenství": 77,
+  "NÁHRADNÍ DÍLY YCF > ": 69,
+  "NÁHRADNÍ DÍLY YCF > Díly pro odrážedla": 65,
+  "NÁHRADNÍ DÍLY YCF > Eloxované díly": 55,
+  "NÁHRADNÍ DÍLY YCF > Nádrže & Příslušenství": 47,
+  "MOTORKY YCF > PITBIKE YCF": 37,
+  "MOTORY & DÍLY YCF > Olejové chladiče &  příslušenství": 27,
+  "SERVIS & MERCH YCF > Nářadí": 26,
+  "MOTORY & DÍLY YCF > Písty &  příslušenství": 25,
+  "MOTORY & DÍLY YCF > Vzduchové filtry & příslušenství": 24,
+  "SERVIS & MERCH YCF > ": 20,
+  "MOTORY & DÍLY YCF > Těsnění": 18,
+  "MOTORY & DÍLY YCF > Ventily": 16,
+  "MOTORY & DÍLY YCF > Spojkové díly": 16,
+  "MOTORY & DÍLY YCF > Tuning motoru": 15,
+  " > ": 15,
+  "MOTORKY YCF > e-odrážedla YCF": 14,
+  "SERVIS & MERCH YCF > Příslušenství": 12,
+  "SERVIS & MERCH YCF > Oleje & Maziva": 11,
+  "NÁHRADNÍ DÍLY YCF > NEZAŘAZENO": 11,
+  "MOTORY & DÍLY YCF > Motory": 11,
+  "MOTORY & DÍLY YCF > Převodovky & Příslušenství": 10,
+  "MOTORY & DÍLY YCF > Kryty motoru": 10,
+  "MOTORY & DÍLY YCF > Hlavy motoru": 6,
+  "MOTORY & DÍLY YCF > Klikové hřídele": 5,
+  "MOTORY & DÍLY YCF > Zapalování &  příslušenství": 5,
+  "MOTORY & DÍLY YCF > ": 4,
+  "MOTORY & DÍLY YCF > Olejové filtry": 4,
+  "MOTORY & DÍLY YCF > Startovací hřídele & příslušenství": 3,
+  "MOTORKY YCF > ": 2,
+  "(bez kategórie) > ": 2,
+  "NÁHRADNÍ DÍLY YCF > Díly pro YCF GP": 2,
+  "SERVIS & MERCH YCF > DOPLŇKY": 1,
+  "MOTORY & DÍLY YCF > Rozvodové řetízky": 1,
+  "MOTORY & DÍLY YCF > Válce": 1,
+  "MOTORY & DÍLY YCF > Zapalovací svíčky": 1,
+  "MOTORY & DÍLY YCF > Vačkové hřídele": 1
+ },
+ "bez_vyrobcu_zoznam": [
+  [
+   "Y_800164735",
+   "Brzdová kvapalina pre Silkolene BRAKE/CLUTCH",
+   "SERVIS & MERCH YCF > Oleje & Maziva"
+  ],
+  [
+   "Y_601398360",
+   "Čistič reťazí a bŕzd Silkolene BRAKE/CHAIN 500ml",
+   "SERVIS & MERCH YCF > Oleje & Maziva > Údržba řetězu"
+  ],
+  [
+   "Y_YC110-0213-08",
+   "Držiak prednej tabuľky (55,6mm)",
+   "NÁHRADNÍ DÍLY YCF > Plasty & Polepy > Přední tabulky"
+  ],
+  [
+   "Y_81357",
+   "DT plech spojky",
+   "MOTORY & DÍLY YCF > Díly podle typu motoru > Daytona ANIMA 190"
+  ],
+  [
+   "Y_FPT-150",
+   "EUR ANTIHOPPINGOVÁ SPOJKA YX160",
+   "MOTORY & DÍLY YCF > Tuning motoru > Spojka a převodovka"
+  ],
+  [
+   "Y_FPT-190",
+   "EUR ANTIHOPPINGOVÁ SPOJKA ZS/DT 190",
+   "MOTORY & DÍLY YCF > Tuning motoru > Spojka a převodovka"
+  ],
+  [
+   "Y_FPT-160",
+   "EUR ANTIHOPPINGOVÁ SPOJKA ZS155",
+   "MOTORY & DÍLY YCF > Tuning motoru > Spojka a převodovka"
+  ],
+  [
+   "Y_GB86",
+   "GIBSON pitbike pneu MX 1.1 2,50-10\" predný",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 10\""
+  ],
+  [
+   "Y_GB87",
+   "GIBSON pitbike pneu MX 1.1 60/100-12 predný",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 12\""
+  ],
+  [
+   "Y_GB75",
+   "GIBSON pitbike pneu MX 1.1 60/100-14 predný",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 14\""
+  ],
+  [
+   "Y_GB80",
+   "GIBSON pitbike pneu MX 1.1 70/100-17 predný",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 17\""
+  ],
+  [
+   "Y_GB85",
+   "GIBSON pitbike pneu MX 1.1 70/100-19 predný",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky"
+  ],
+  [
+   "Y_GB115",
+   "GIBSON pitbike pneu MX 4.1 80/100-12 zadné",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 12\""
+  ],
+  [
+   "Y_GB125",
+   "GIBSON pitbike pneu MX 4.1 90/100-14 zadné",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 14\""
+  ],
+  [
+   "Y_GB140",
+   "GIBSON pitbike pneu MX 4.1 90/100-16 zadné",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky"
+  ],
+  [
+   "Y_GB141",
+   "GIBSON pitbike pneu MX 4.2 3,00-10\" zadné",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 10\""
+  ],
+  [
+   "Y_4829",
+   "Kefa na reťaz",
+   "SERVIS & MERCH YCF > Oleje & Maziva > Údržba řetězu"
+  ],
+  [
+   "Y_A00K030",
+   "Kompletný primárny hriadeľ prevodovky 88/125",
+   "MOTORY & DÍLY YCF > Díly podle typu motoru > Motor 88cc YCF"
+  ],
+  [
+   "Y_EC-CLUTCH",
+   "Kompletná spojka, LF125, klasické radenie",
+   "MOTORY & DÍLY YCF > Spojkové díly > Kompletní spojky"
+  ],
+  [
+   "Y_229A040",
+   "KRYT ZAPAĽOVANIA 150 KLX SO ŠTARTÉROM",
+   "MOTORY & DÍLY YCF > Zapalování &  příslušenství"
+  ],
+  [
+   "Y_12301-D083-00189",
+   "KRYT ZAPAĽOVANIA 88/125SE",
+   "MOTORY & DÍLY YCF > Kryty motoru"
+  ],
+  [
+   "Y_229A010",
+   "Ľavý karter YX150 KLX s e.štartérom",
+   "MOTORY & DÍLY YCF > Díly podle typu motoru > YX 150/160 KLX"
+  ],
+  [
+   "Y_GB6170-M3-W",
+   "Matica M3",
+   "NÁHRADNÍ DÍLY YCF > NEZAŘAZENO"
+  ],
+  [
+   "Y_601398933",
+   "Mazací sprej SILKOLENE SILKOPEN",
+   "SERVIS & MERCH YCF > Oleje & Maziva"
+  ],
+  [
+   "Y_601398605",
+   "Mazivo na reťaz SILKOLENE Chain Lube 500ml",
+   "SERVIS & MERCH YCF > Oleje & Maziva > Údržba řetězu"
+  ],
+  [
+   "Y_601398919",
+   "Mazivo na reťaz SILKOLENE PRO Chain Lube 500ml",
+   "SERVIS & MERCH YCF > Oleje & Maziva > Údržba řetězu"
+  ],
+  [
+   "Y_MBF0636",
+   "MBF piestna sada s kovaným piestom 62mm HC DT190 4V",
+   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
+  ],
+  [
+   "Y_MBF0719",
+   "MBF piestna sada s kovaným piestom 62mm HC YX/ZS 150/155/160 2V",
+   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
+  ],
+  [
+   "Y_MBF0720",
+   "MBF piestna sada s kovaným piestom 62mm HC ZS190",
+   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
+  ],
+  [
+   "Y_MBF0736",
+   "MBF piestna sada s kovaným piestom 66mm DT212 4V",
+   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
+  ],
+  [
+   "Y_MBF0624",
+   "MBFactory piestne krúžky 62 mm",
+   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
+  ],
+  [
+   "Y_MBF0726",
+   "MBFactory rozvodové koliesko YX160",
+   "MOTORY & DÍLY YCF > Tuning motoru > Hlava motoru"
+  ],
+  [
+   "Y_MBF0735",
+   "MBFactory rozvodové koliesko ZS155/175",
+   "MOTORY & DÍLY YCF > Tuning motoru > Hlava motoru"
+  ],
+  [
+   "Y_MBF0734",
+   "MBFactory rozvodové koliesko ZS190/DT190",
+   "MOTORY & DÍLY YCF > Tuning motoru > Hlava motoru"
+  ],
+  [
+   "Y_MBF0772",
+   "MBFactory valec s nikasilom YX160/ZS155 62mm",
+   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
+  ],
+  [
+   "Y_99120-B1LW",
+   "Motorový olej pre pitbike k motorke",
+   "MOTORKY YCF"
+  ],
+  [
+   "Y_601449888",
+   "Motorový olej SILKOLENE PRO 4 10W-50 - XP 1l",
+   "SERVIS & MERCH YCF > Oleje & Maziva > Oleje"
+  ],
+  [
+   "Y_602013675",
+   "Motorový olej SILKOLENE PRO 4 10W-50 - XP 4l",
+   "SERVIS & MERCH YCF > Oleje & Maziva > Oleje"
+  ],
+  [
+   "Y_601450600",
+   "Motorový olej SILKOLENE SUPER 4 10W-40 1l",
+   "SERVIS & MERCH YCF > Oleje & Maziva > Oleje"
+  ],
+  [
+   "Y_601450648",
+   "Motorový olej SILKOLENE SUPER 4 10W-40 4l",
+   "SERVIS & MERCH YCF > Oleje & Maziva > Oleje"
+  ],
+  [
+   "Y_BAT189",
+   "NABÍJAČKA A-TECH 6/12 V, 3 - 120 AH, 4 A",
+   "NÁHRADNÍ DÍLY YCF > Elektro Díly > Nabíječky"
+  ],
+  [
+   "Y_90101-20050000180",
+   "o-krúžok pod viečko filtra Zongshen",
+   "MOTORY & DÍLY YCF > Těsnění"
+  ],
+  [
+   "Y_FB20-6X16X2-W",
+   "Oceľová podložka FB20-6x16x2-W",
+   "NÁHRADNÍ DÍLY YCF > NEZAŘAZENO"
+  ],
+  [
+   "Y_100101406",
+   "Piest pre Zongshen 125 Fiddy 54mm",
+   "MOTORY & DÍLY YCF > Písty &  příslušenství > Pístní sady"
+  ],
+  [
+   "Y_100101611",
+   "Piestne krúžky pre ZS 125 Fiddy 54mm",
+   "MOTORY & DÍLY YCF > Písty &  příslušenství > Pístní kroužky"
+  ],
+  [
+   "Y_YC50-20-30",
+   "Plastová podložka sacieho kolienka 50A",
+   "MOTORY & DÍLY YCF > Těsnění"
+  ],
+  [
+   "Y_PMT-SET-RAIN",
+   "PMT pneu sada Rain 12",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Motárdové pneu"
+  ],
+  [
+   "Y_PMT-FR-S",
+   "PMT predné pneu 100/90-12 S",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Motárdové pneu"
+  ],
+  [
+   "Y_PMT-FR-SS",
+   "PMT predné pneu 100/90-12 SS",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Motárdové pneu"
+  ],
+  [
+   "Y_PMT-FR-R120",
+   "PMT zadné pneu 120/80-12 S",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Motárdové pneu"
+  ],
+  [
+   "Y_PMT-R-SS2",
+   "PMT zadné pneu 120/80-12 SS",
+   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Motárdové pneu"
+  ],
+  [
+   "Y_2331",
+   "Pomocník štartu Launch Control Honda CRF250R+CRF450R + Kawasaki KXF450 + CR80+CR85 + Suzuki RM80+RM85",
+   "NÁHRADNÍ DÍLY YCF > Tlumiče > Přední Tlumiče & Příslušenství > Pomocník startu"
+  ],
+  [
+   "Y_229A011",
+   "Pravý karter YX150 KLX s e.štartérom",
+   "MOTORY & DÍLY YCF > Díly podle typu motoru > YX 150/160 KLX"
+  ],
+  [
+   "Y_6401",
+   "Prietoková skrutka M10x20mm",
+   "MOTORY & DÍLY YCF > Olejové chladiče &  příslušenství > Hadice olejového chladiče"
+  ],
+  [
+   "Y_YC50-20-13",
+   "Pružina ventilu Zongshen 65 (50A)",
+   "MOTORY & DÍLY YCF > Ventily > Ventily"
+  ],
+  [
+   "Y_YC110-0501-0104-02",
+   "Predná brzdová pumpa pre modely START/SM/SUNDAY",
+   "NÁHRADNÍ DÍLY YCF > Brzdové díly > Brzdové pumpy > Přední brzdové pumpy"
+  ],
+  [
+   "Y_225103083",
+   "RMS Brzdové doštičky sintrované pre radiálny strmeň Factory",
+   "NÁHRADNÍ DÍLY YCF > Brzdové díly > Brzdové destičky"
+  ],
+  [
+   "Y_YC50-20-28",
+   "Sacie kolienko 50A",
+   "MOTORY & DÍLY YCF > Karburátory  & Příslušenství > Příruby karburátoru"
+  ],
+  [
+   "Y_86397",
+   "Sací ventil 24,5mm",
+   "MOTORY & DÍLY YCF > Ventily > Ventily"
+  ],
+  [
+   "Y_EM000567",
+   "Súprava titánových podložiek ventilov YX/ZS",
+   "MOTORY & DÍLY YCF > Tuning motoru > Hlava motoru"
+  ],
+  [
+   "Y_AV003077",
+   "ST motárdová prevodovka YX150/160",
+   "MOTORY & DÍLY YCF > Tuning motoru > Hlava motoru"
+  ],
+  [
+   "Y_E03D050STAT",
+   "Stator zapaľovania 150KLX e-start",
+   "NÁHRADNÍ DÍLY YCF > Elektro Díly > Zapalování > Statory"
+  ],
+  [
+   "Y_YC110-0555-02",
+   "Skrutka brzdových doštičiek do strmeňa Adelin",
+   "NÁHRADNÍ DÍLY YCF > Brzdové díly > Šroubky"
+  ],
+  [
+   "Y_GB818-M3X6-W",
+   "Skrutka M3x6mm",
+   "NÁHRADNÍ DÍLY YCF > NEZAŘAZENO"
+  ],
+  [
+   "Y_210B008",
+   "Tesnenie pod hlavu 150 KLX",
+   "MOTORY & DÍLY YCF > Těsnění"
+  ],
+  [
+   "Y_219B008",
+   "Tesnenie pod hlavu 62mm",
+   "MOTORY & DÍLY YCF > Těsnění"
+  ],
+  [
+   "Y_50A018",
+   "Tesnenie pod valec 50A 2011 (55,5mm",
+   "MOTORY & DÍLY YCF > Těsnění"
+  ],
+  [
+   "Y_YC50-20-29",
+   "Tesnenie sacieho kolienka 50A",
+   "MOTORY & DÍLY YCF > Těsnění"
+  ],
+  [
+   "Y_229B001",
+   "Tesnenie veka zapaľovania 150KLX e-start",
+   "MOTORY & DÍLY YCF > Těsnění"
+  ],
+  [
+   "Y_90204-D083-0000",
+   "Tesnenie veka zapaľovania el.start 88/125SE",
+   "MOTORY & DÍLY YCF > Díly podle typu motoru > Motor 88cc YCF"
+  ],
+  [
+   "Y_UN-611",
+   "UNPASS SADA NA ČISTENIE A STAROSTLIVOSŤ O HELME",
+   "SERVIS & MERCH YCF > Oleje & Maziva"
+  ],
+  [
+   "Y_2081A038",
+   "Valec motora YX 140cc 56mm (typ3)",
+   "MOTORY & DÍLY YCF > Díly podle typu motoru > YX 140-150cc CRF"
+  ],
+  [
+   "Y_208A038",
+   "Valec motora YX 150cc 56mm CRF (typ05)",
+   "MOTORY & DÍLY YCF > Díly podle typu motoru > YX 140-150cc CRF"
+  ],
+  [
+   "Y_2081K070",
+   "Variátor radenia",
+   "MOTORY & DÍLY YCF > Převodovky & Příslušenství"
+  ],
+  [
+   "Y_12402-JZ28-00000W",
+   "Viečko olejového filtra ZS Fiddy 125/155",
+   "MOTORY & DÍLY YCF > Díly podle typu motoru > Zongshen 155"
+  ],
+  [
+   "Y_5173",
+   "Voucher 10% zľava na pitbike akadémii v PITARÉNA PRAVICE",
+   "SERVIS & MERCH YCF >> DOPLŇKY"
+  ],
+  [
+   "Y_7315",
+   "Výfuk pre modely Lite od 2026",
+   "NÁHRADNÍ DÍLY YCF > Výfuky & příslušenství > Koncovky výfuku"
+  ],
+  [
+   "Y_MTP112.4008",
+   "Zapaľovacia motocyklová sviečka Denso U22FSR-U",
+   "NÁHRADNÍ DÍLY YCF > Elektro Díly > Zapalovací svíčky"
+  ],
+  [
+   "Y_Y27FER-C",
+   "Zapaľovacia motocyklová sviečka Denso Y27FER-C pre Daytonu",
+   "NÁHRADNÍ DÍLY YCF > Elektro Díly > Zapalovací svíčky"
+  ],
+  [
+   "Y_EK-420H-MOTON",
+   "Zosilnená reťaz pre pitbike EK 420H, 126čl.",
+   "NÁHRADNÍ DÍLY YCF > Řetězová soustava > Řetězy"
+  ]
+ ],
+ "merania": {
+  "diely_viditelne": 2424,
+  "pre_model_najdeny": 689,
+  "pre_model_podla_modelu": {
+   "START": 208,
+   "BIGY": 178,
+   "50": 138,
+   "LITE": 133,
+   "PILOT": 132,
+   "SM": 47,
+   "FACTORY": 38,
+   "MINI": 31,
+   "GP": 22
+  },
+  "pre_model_viac_ako_2": 60,
+  "pre_model_viac_priklady": [
+   "Gumová příruba mezi karburátor a airbox průměr 40mm LITE/START/SP/BIGY pitbike YCF (YC110-08-017)",
+   "Kabelový svazek LITE/START/PILOT/SP bez startéru pitbike YCF",
+   "Kompletní airbox pro Pilot/Bigy/SP/SM",
+   "Kompletní přední brzda s dvoupístkovým brzdovým třmenem pro modely BIGY,SM, PILOT pitbike YCF",
+   "Kryt pod motor pro modely START 125/PILOT/SM 150 pitbike YCF",
+   "Levý spoiler pro modely PILOT/SP/LITE/START pitbike YCF",
+   "Levý spoiler pro modely PILOT/SP/LITE/START pitbike YCF",
+   "Levý spoiler pro modely PILOT/SP/LITE/START pitbike YCF",
+   "Levý spoiler pro modely PILOT/SP/LITE/START pitbike YCF",
+   "Levý spoiler pro modely PILOT/SP/LITE/START pitbike YCF"
+  ],
+  "pre_model_nenajdeny_priklady": [
+   "ANIMA 4V TUŽŠÍ SPOJKOVÁ PRUŽINA O 40 % ZVÝŠENÁ pitbike YCF",
+   "Banner černý pitbike YCF",
+   "Banner pitbike YCF",
+   "Barevné sedadlo pro modely YCF 50 pitbike",
+   "Barevné sedadlo pro modely YCF 50 pitbike",
+   "Barevné sedadlo pro modely YCF 50 pitbike",
+   "Barevné sedadlo pro modely YCF 50 pitbike",
+   "Barevné sedadlo pro modely YCF 50 pitbike",
+   "Baterie BS pro pitbike",
+   "Batoh YCF",
+   "Benzínová hadička pitbike YCF",
+   "Benzínová hadička pitbike YCF",
+   "Bezhrazdová hliníková řidítka - 28,6 mm (včetně polstru) pitbike YCF",
+   "Bezhrazdová hliníková řidítka - 28,6 mm (včetně polstru) pitbike YCF",
+   "Bezhrazdová hliníková řidítka - 28,6 mm (včetně polstru) pitbike YCF",
+   "Bezhrazdová hliníková řidítka - 28,6 mm (včetně polstru) pitbike YCF",
+   "Bezhrazdová hliníková řidítka - 28,6 mm (včetně polstru) pitbike YCF",
+   "Bezhrazdová hliníková řidítka - 28,6 mm (včetně polstru) pitbike YCF",
+   "Bloky na nastavení výšky řidítek pitbike YCF",
+   "Bloky na nastavení výšky řidítek pitbike YCF",
+   "Boční díl plachty k stanu pitbike YCF",
+   "Brzdová hadice 1110mm d.10mm/d.10mm pitbike YCF",
+   "Brzdová hadice 360mm pitbike YCF",
+   "Brzdová hadice 370mm d.8/d.10 pitbike YCF",
+   "Brzdová hadice 370mm pitbike YCF"
+  ],
+  "hmotnost_vyplnena": 1745,
+  "rozmery_vyplnene": 46,
+  "atypicka_doprava": 22,
+  "farba_variant": 772,
+  "pneu_duse": 284,
+  "pneu_duse_s_rozmerom_v_nazve": 102,
+  "pneu_priklady": [
+   "Drát s niplem pro kola 10' (16x106mm+16x111mm) pitbike YCF",
+   "Drát s niplem pro kola 10' (16x106mm+8x98mm+8x104mm) Ø drátu 3,2mm pitbike YCF",
+   "Drát s niplem pro kola 10' (16x106mm+8x98mm+8x104mm) Ø drátu 4mm pitbike YCF",
+   "Drát s niplem pro kola 10' (16x98mm+8x101mm+8x97mm) Ø drátu 4mm pitbike YCF",
+   "Drát s niplem pro kola 10' (16x98mm+8x101mm+8x97mm) pitbike YCF",
+   "Drát s niplem pro kola 10' (24x98mm+8x104mm) pitbike YCF",
+   "Drát s niplem pro kola 10' (8x104mm+16x106mm+8x111mm) pitbike YCF",
+   "Drát s niplem pro kola 12' (16x120mm+16x122mm) pitbike YCF",
+   "Drát s niplem pro kola 12' (24x122mm+8x120mm) Ø drátu 4mm pitbike YCF",
+   "Drát s niplem pro kola 12' (24x122mm+8x120mm) pitbike YCF"
+  ],
+  "pocet_zubov_hodnoty": {
+   "41 zubov": 14,
+   "45 zubov": 14,
+   "43 zubov": 12,
+   "47 zubov": 11,
+   "37 zubov": 6,
+   "39 zubov": 6,
+   "42 zubov": 6,
+   "32 zubov": 1,
+   "34 zubov": 1,
+   "35 zubov": 1,
+   "36 zubov": 1
+  }
+ },
+ "xml_rozdiely": {
+  "DESCRIPTION": 16,
+  "IMAGES": 1
+ },
+ "xml_priklady": [
+  {
+   "code": "Y_6025",
+   "pole": "DESCRIPTION",
+   "github": "<p>Model<strong>YCF BIGY 125 MX</strong> je ideálnym medzistupňom medzi malým pitbikom a veľkou motorkou. Vďaka <strong>kolesám s veľkosťou 17\" vpredu a 14\" vzadu</strong> a vyššiemu posedu (výška sed…",
+   "mergado": "<p>Model<strong>YCF BIGY 125 MX</strong> je ideálnym medzistupňom medzi malým pitbikom a veľkou motorkou. Vďaka <strong>kolesám s veľkosťou 17\" vpredu a 14\" vzadu</strong> a vyššiemu posedu (výška sed…"
+  },
+  {
+   "code": "Y_6034",
+   "pole": "DESCRIPTION",
+   "github": "<p>Model<strong>YCF BIGY 150E XL</strong> je navrhnutý pre <strong>vyšších jazdcov a dospelých</strong>, ktorí hľadajú maximálny komfort a priechodnosť terénom. Vďaka veľkým kolesám (<strong>19 palcov…",
+   "mergado": "<p>Model<strong>YCF BIGY 150E XL</strong> je navrhnutý pre <strong>vyšších jazdcov a dospelých</strong>, ktorí hľadajú maximálny komfort a priechodnosť terénom. Vďaka veľkým kolesám (<strong>19 palcov…"
+  },
+  {
+   "code": "Y_6031",
+   "pole": "DESCRIPTION",
+   "github": "<p>Model<strong>YCF BIGY 190 FACTORY DAYTONA XL</strong> je tím najväčším a najvýkonnejším strojom v ponuke YCF. Vďaka kombinácii <strong>veľkých kolies (19\" vpredu / 16\" vzadu)</strong> a výške sedla…",
+   "mergado": "<p>Model<strong>YCF BIGY 190 FACTORY DAYTONA XL</strong> je tím najväčším a najvýkonnejším strojom v ponuke YCF. Vďaka kombinácii <strong>veľkých kolies (19\" vpredu / 16\" vzadu)</strong> a výške sedla…"
+  },
+  {
+   "code": "Y_6037",
+   "pole": "DESCRIPTION",
+   "github": "<p>Model<strong>FACTORY SP2 150</strong> je navrhnutý pre <strong>pokročilých a skúsených jazdcov od 14 rokov</strong>, ktorí majú ambície pretekať alebo hľadajú špičkový stroj na tréning. Oproti zákl…",
+   "mergado": "<p>Model<strong>FACTORY SP2 150</strong> je navrhnutý pre <strong>pokročilých a skúsených jazdcov od 14 rokov</strong>, ktorí majú ambície pretekať alebo hľadajú špičkový stroj na tréning. Oproti zákl…"
+  },
+  {
+   "code": "Y_6043",
+   "pole": "DESCRIPTION",
+   "github": "<p>Model<strong>GP 124</strong> predstavuje ideálny štartovací bod pre jazdcov, ktorí to s okruhovým jazdením myslí vážne. Ponúka rovnakú <strong>ultraľahkú hliníkovú konštrukciu</strong> ako najvyšši…",
+   "mergado": "<p>Model<strong>GP 124</strong> predstavuje ideálny štartovací bod pre jazdcov, ktorí to s okruhovým jazdením myslí vážne. Ponúka rovnakú <strong>ultraľahkú hliníkovú konštrukciu</strong> ako najvyšši…"
+  },
+  {
+   "code": "Y_6049",
+   "pole": "DESCRIPTION",
+   "github": "<p>Toto je absolútny vrchol ponuky YCF a splnený sen každého okruhového jazdca. Model <strong>GP 187</strong> nie je bežný pitbike, ale nekompromisný <strong>MiniGP závodný špeciál</strong>. Revolučný…",
+   "mergado": "<p>Toto je absolútny vrchol ponuky YCF a splnený sen každého okruhového jazdca. Model <strong>GP 187</strong> nie je bežný pitbike, ale nekompromisný <strong>MiniGP závodný špeciál</strong>. Revolučný…"
+  }
+ ],
  "analyza": {
   "nazov_bicykel": 5,
   "nazov_bicykel_priklady": [
@@ -212,7 +1116,7 @@
    "Zadný kompletný bicykel pre modely 50A s CNC nábojom pitbike YCF Červená"
   ],
   "popis_bicykel": 9,
-  "prazdne_obrazky": 23773,
+  "prazdne_obrazky": 23799,
   "duplicitne_obrazky_produkty": 792,
   "popis_odkaz_na_cz_predajcov": [
    "Y_26-BIGY-150-STD"
@@ -263,7 +1167,7 @@
     "0"
    ]
   ],
-  "bez_vyrobcu": 83,
+  "bez_vyrobcu": 85,
   "nepreklad_parametre": []
  },
  "mergado_tagy": {
