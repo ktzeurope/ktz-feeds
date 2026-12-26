@@ -513,6 +513,22 @@
   "param_value": 103
  },
  "preklad_chyba_nazov": 0,
+ "shoptet_filtre": {
+  "shoptet_ycf_produktov": 0,
+  "kategoria_doplnena": 0,
+  "kategoria_priklady": [],
+  "kategoria_tabulka_presnost": "0/0",
+  "model_doplneny": 0,
+  "model_chyba_viditelne": 2446,
+  "vyrobca_doplneny": {
+   "Silkolene": 9,
+   "YCF": 48,
+   "DAYTONA": 2,
+   "Gibson": 9,
+   "MBFactory": 9,
+   "Zongshen": 3
+  }
+ },
  "vylepsenia": {
   "zapnute": {
    "obrazky_bez_prazdnych": true,
@@ -524,7 +540,10 @@
    "skryt_oblecenie": true,
    "logistika": true,
    "priemer_z_kategorie": true,
-   "texty_rucne": true
+   "texty_rucne": true,
+   "vyrobca_doplnit": true,
+   "kategoria_shoptet": true,
+   "model_zo_surodencov": true
   },
   "skryte_navyse": 27,
   "skryte_navyse_podla_kategorie": {
@@ -564,6 +583,7 @@
   ],
   "zmenene_polia": {
    "IMAGES": 792,
+   "MANUFACTURER": 80,
    "INFORMATION_PARAMETERS": 25,
    "DESCRIPTION": 35,
    "NAME": 5
@@ -664,408 +684,7 @@
   "MOTORY & DÍLY YCF > Zapalovací svíčky": 1,
   "MOTORY & DÍLY YCF > Vačkové hřídele": 1
  },
- "bez_vyrobcu_zoznam": [
-  [
-   "Y_800164735",
-   "Brzdová kvapalina pre Silkolene BRAKE/CLUTCH",
-   "SERVIS & MERCH YCF > Oleje & Maziva"
-  ],
-  [
-   "Y_601398360",
-   "Čistič reťazí a bŕzd Silkolene BRAKE/CHAIN 500ml",
-   "SERVIS & MERCH YCF > Oleje & Maziva > Údržba řetězu"
-  ],
-  [
-   "Y_YC110-0213-08",
-   "Držiak prednej tabuľky (55,6mm)",
-   "NÁHRADNÍ DÍLY YCF > Plasty & Polepy > Přední tabulky"
-  ],
-  [
-   "Y_81357",
-   "DT plech spojky",
-   "MOTORY & DÍLY YCF > Díly podle typu motoru > Daytona ANIMA 190"
-  ],
-  [
-   "Y_FPT-150",
-   "EUR ANTIHOPPINGOVÁ SPOJKA YX160",
-   "MOTORY & DÍLY YCF > Tuning motoru > Spojka a převodovka"
-  ],
-  [
-   "Y_FPT-190",
-   "EUR ANTIHOPPINGOVÁ SPOJKA ZS/DT 190",
-   "MOTORY & DÍLY YCF > Tuning motoru > Spojka a převodovka"
-  ],
-  [
-   "Y_FPT-160",
-   "EUR ANTIHOPPINGOVÁ SPOJKA ZS155",
-   "MOTORY & DÍLY YCF > Tuning motoru > Spojka a převodovka"
-  ],
-  [
-   "Y_GB86",
-   "GIBSON pitbike pneu MX 1.1 2,50-10\" predný",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 10\""
-  ],
-  [
-   "Y_GB87",
-   "GIBSON pitbike pneu MX 1.1 60/100-12 predný",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 12\""
-  ],
-  [
-   "Y_GB75",
-   "GIBSON pitbike pneu MX 1.1 60/100-14 predný",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 14\""
-  ],
-  [
-   "Y_GB80",
-   "GIBSON pitbike pneu MX 1.1 70/100-17 predný",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 17\""
-  ],
-  [
-   "Y_GB85",
-   "GIBSON pitbike pneu MX 1.1 70/100-19 predný",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky"
-  ],
-  [
-   "Y_GB115",
-   "GIBSON pitbike pneu MX 4.1 80/100-12 zadné",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 12\""
-  ],
-  [
-   "Y_GB125",
-   "GIBSON pitbike pneu MX 4.1 90/100-14 zadné",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 14\""
-  ],
-  [
-   "Y_GB140",
-   "GIBSON pitbike pneu MX 4.1 90/100-16 zadné",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky"
-  ],
-  [
-   "Y_GB141",
-   "GIBSON pitbike pneu MX 4.2 3,00-10\" zadné",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Pneu 10\""
-  ],
-  [
-   "Y_4829",
-   "Kefa na reťaz",
-   "SERVIS & MERCH YCF > Oleje & Maziva > Údržba řetězu"
-  ],
-  [
-   "Y_A00K030",
-   "Kompletný primárny hriadeľ prevodovky 88/125",
-   "MOTORY & DÍLY YCF > Díly podle typu motoru > Motor 88cc YCF"
-  ],
-  [
-   "Y_EC-CLUTCH",
-   "Kompletná spojka, LF125, klasické radenie",
-   "MOTORY & DÍLY YCF > Spojkové díly > Kompletní spojky"
-  ],
-  [
-   "Y_229A040",
-   "KRYT ZAPAĽOVANIA 150 KLX SO ŠTARTÉROM",
-   "MOTORY & DÍLY YCF > Zapalování &  příslušenství"
-  ],
-  [
-   "Y_12301-D083-00189",
-   "KRYT ZAPAĽOVANIA 88/125SE",
-   "MOTORY & DÍLY YCF > Kryty motoru"
-  ],
-  [
-   "Y_229A010",
-   "Ľavý karter YX150 KLX s e.štartérom",
-   "MOTORY & DÍLY YCF > Díly podle typu motoru > YX 150/160 KLX"
-  ],
-  [
-   "Y_GB6170-M3-W",
-   "Matica M3",
-   "NÁHRADNÍ DÍLY YCF > NEZAŘAZENO"
-  ],
-  [
-   "Y_601398933",
-   "Mazací sprej SILKOLENE SILKOPEN",
-   "SERVIS & MERCH YCF > Oleje & Maziva"
-  ],
-  [
-   "Y_601398605",
-   "Mazivo na reťaz SILKOLENE Chain Lube 500ml",
-   "SERVIS & MERCH YCF > Oleje & Maziva > Údržba řetězu"
-  ],
-  [
-   "Y_601398919",
-   "Mazivo na reťaz SILKOLENE PRO Chain Lube 500ml",
-   "SERVIS & MERCH YCF > Oleje & Maziva > Údržba řetězu"
-  ],
-  [
-   "Y_MBF0636",
-   "MBF piestna sada s kovaným piestom 62mm HC DT190 4V",
-   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
-  ],
-  [
-   "Y_MBF0719",
-   "MBF piestna sada s kovaným piestom 62mm HC YX/ZS 150/155/160 2V",
-   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
-  ],
-  [
-   "Y_MBF0720",
-   "MBF piestna sada s kovaným piestom 62mm HC ZS190",
-   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
-  ],
-  [
-   "Y_MBF0736",
-   "MBF piestna sada s kovaným piestom 66mm DT212 4V",
-   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
-  ],
-  [
-   "Y_MBF0624",
-   "MBFactory piestne krúžky 62 mm",
-   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
-  ],
-  [
-   "Y_MBF0726",
-   "MBFactory rozvodové koliesko YX160",
-   "MOTORY & DÍLY YCF > Tuning motoru > Hlava motoru"
-  ],
-  [
-   "Y_MBF0735",
-   "MBFactory rozvodové koliesko ZS155/175",
-   "MOTORY & DÍLY YCF > Tuning motoru > Hlava motoru"
-  ],
-  [
-   "Y_MBF0734",
-   "MBFactory rozvodové koliesko ZS190/DT190",
-   "MOTORY & DÍLY YCF > Tuning motoru > Hlava motoru"
-  ],
-  [
-   "Y_MBF0772",
-   "MBFactory valec s nikasilom YX160/ZS155 62mm",
-   "MOTORY & DÍLY YCF > Tuning motoru > Válce a písty"
-  ],
-  [
-   "Y_99120-B1LW",
-   "Motorový olej pre pitbike k motorke",
-   "MOTORKY YCF"
-  ],
-  [
-   "Y_601449888",
-   "Motorový olej SILKOLENE PRO 4 10W-50 - XP 1l",
-   "SERVIS & MERCH YCF > Oleje & Maziva > Oleje"
-  ],
-  [
-   "Y_602013675",
-   "Motorový olej SILKOLENE PRO 4 10W-50 - XP 4l",
-   "SERVIS & MERCH YCF > Oleje & Maziva > Oleje"
-  ],
-  [
-   "Y_601450600",
-   "Motorový olej SILKOLENE SUPER 4 10W-40 1l",
-   "SERVIS & MERCH YCF > Oleje & Maziva > Oleje"
-  ],
-  [
-   "Y_601450648",
-   "Motorový olej SILKOLENE SUPER 4 10W-40 4l",
-   "SERVIS & MERCH YCF > Oleje & Maziva > Oleje"
-  ],
-  [
-   "Y_BAT189",
-   "NABÍJAČKA A-TECH 6/12 V, 3 - 120 AH, 4 A",
-   "NÁHRADNÍ DÍLY YCF > Elektro Díly > Nabíječky"
-  ],
-  [
-   "Y_90101-20050000180",
-   "o-krúžok pod viečko filtra Zongshen",
-   "MOTORY & DÍLY YCF > Těsnění"
-  ],
-  [
-   "Y_FB20-6X16X2-W",
-   "Oceľová podložka FB20-6x16x2-W",
-   "NÁHRADNÍ DÍLY YCF > NEZAŘAZENO"
-  ],
-  [
-   "Y_100101406",
-   "Piest pre Zongshen 125 Fiddy 54mm",
-   "MOTORY & DÍLY YCF > Písty &  příslušenství > Pístní sady"
-  ],
-  [
-   "Y_100101611",
-   "Piestne krúžky pre ZS 125 Fiddy 54mm",
-   "MOTORY & DÍLY YCF > Písty &  příslušenství > Pístní kroužky"
-  ],
-  [
-   "Y_YC50-20-30",
-   "Plastová podložka sacieho kolienka 50A",
-   "MOTORY & DÍLY YCF > Těsnění"
-  ],
-  [
-   "Y_PMT-SET-RAIN",
-   "PMT pneu sada Rain 12",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Motárdové pneu"
-  ],
-  [
-   "Y_PMT-FR-S",
-   "PMT predné pneu 100/90-12 S",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Motárdové pneu"
-  ],
-  [
-   "Y_PMT-FR-SS",
-   "PMT predné pneu 100/90-12 SS",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Motárdové pneu"
-  ],
-  [
-   "Y_PMT-FR-R120",
-   "PMT zadné pneu 120/80-12 S",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Motárdové pneu"
-  ],
-  [
-   "Y_PMT-R-SS2",
-   "PMT zadné pneu 120/80-12 SS",
-   "NÁHRADNÍ DÍLY YCF > Kola, Pneumatiky & Příslušenství > Pneumatiky > Motárdové pneu"
-  ],
-  [
-   "Y_2331",
-   "Pomocník štartu Launch Control Honda CRF250R+CRF450R + Kawasaki KXF450 + CR80+CR85 + Suzuki RM80+RM85",
-   "NÁHRADNÍ DÍLY YCF > Tlumiče > Přední Tlumiče & Příslušenství > Pomocník startu"
-  ],
-  [
-   "Y_229A011",
-   "Pravý karter YX150 KLX s e.štartérom",
-   "MOTORY & DÍLY YCF > Díly podle typu motoru > YX 150/160 KLX"
-  ],
-  [
-   "Y_6401",
-   "Prietoková skrutka M10x20mm",
-   "MOTORY & DÍLY YCF > Olejové chladiče &  příslušenství > Hadice olejového chladiče"
-  ],
-  [
-   "Y_YC50-20-13",
-   "Pružina ventilu Zongshen 65 (50A)",
-   "MOTORY & DÍLY YCF > Ventily > Ventily"
-  ],
-  [
-   "Y_YC110-0501-0104-02",
-   "Predná brzdová pumpa pre modely START/SM/SUNDAY",
-   "NÁHRADNÍ DÍLY YCF > Brzdové díly > Brzdové pumpy > Přední brzdové pumpy"
-  ],
-  [
-   "Y_225103083",
-   "RMS Brzdové doštičky sintrované pre radiálny strmeň Factory",
-   "NÁHRADNÍ DÍLY YCF > Brzdové díly > Brzdové destičky"
-  ],
-  [
-   "Y_YC50-20-28",
-   "Sacie kolienko 50A",
-   "MOTORY & DÍLY YCF > Karburátory  & Příslušenství > Příruby karburátoru"
-  ],
-  [
-   "Y_86397",
-   "Sací ventil 24,5mm",
-   "MOTORY & DÍLY YCF > Ventily > Ventily"
-  ],
-  [
-   "Y_EM000567",
-   "Súprava titánových podložiek ventilov YX/ZS",
-   "MOTORY & DÍLY YCF > Tuning motoru > Hlava motoru"
-  ],
-  [
-   "Y_AV003077",
-   "ST motárdová prevodovka YX150/160",
-   "MOTORY & DÍLY YCF > Tuning motoru > Hlava motoru"
-  ],
-  [
-   "Y_E03D050STAT",
-   "Stator zapaľovania 150KLX e-start",
-   "NÁHRADNÍ DÍLY YCF > Elektro Díly > Zapalování > Statory"
-  ],
-  [
-   "Y_YC110-0555-02",
-   "Skrutka brzdových doštičiek do strmeňa Adelin",
-   "NÁHRADNÍ DÍLY YCF > Brzdové díly > Šroubky"
-  ],
-  [
-   "Y_GB818-M3X6-W",
-   "Skrutka M3x6mm",
-   "NÁHRADNÍ DÍLY YCF > NEZAŘAZENO"
-  ],
-  [
-   "Y_210B008",
-   "Tesnenie pod hlavu 150 KLX",
-   "MOTORY & DÍLY YCF > Těsnění"
-  ],
-  [
-   "Y_219B008",
-   "Tesnenie pod hlavu 62mm",
-   "MOTORY & DÍLY YCF > Těsnění"
-  ],
-  [
-   "Y_50A018",
-   "Tesnenie pod valec 50A 2011 (55,5mm",
-   "MOTORY & DÍLY YCF > Těsnění"
-  ],
-  [
-   "Y_YC50-20-29",
-   "Tesnenie sacieho kolienka 50A",
-   "MOTORY & DÍLY YCF > Těsnění"
-  ],
-  [
-   "Y_229B001",
-   "Tesnenie veka zapaľovania 150KLX e-start",
-   "MOTORY & DÍLY YCF > Těsnění"
-  ],
-  [
-   "Y_90204-D083-0000",
-   "Tesnenie veka zapaľovania el.start 88/125SE",
-   "MOTORY & DÍLY YCF > Díly podle typu motoru > Motor 88cc YCF"
-  ],
-  [
-   "Y_UN-611",
-   "UNPASS SADA NA ČISTENIE A STAROSTLIVOSŤ O HELME",
-   "SERVIS & MERCH YCF > Oleje & Maziva"
-  ],
-  [
-   "Y_2081A038",
-   "Valec motora YX 140cc 56mm (typ3)",
-   "MOTORY & DÍLY YCF > Díly podle typu motoru > YX 140-150cc CRF"
-  ],
-  [
-   "Y_208A038",
-   "Valec motora YX 150cc 56mm CRF (typ05)",
-   "MOTORY & DÍLY YCF > Díly podle typu motoru > YX 140-150cc CRF"
-  ],
-  [
-   "Y_2081K070",
-   "Variátor radenia",
-   "MOTORY & DÍLY YCF > Převodovky & Příslušenství"
-  ],
-  [
-   "Y_12402-JZ28-00000W",
-   "Viečko olejového filtra ZS Fiddy 125/155",
-   "MOTORY & DÍLY YCF > Díly podle typu motoru > Zongshen 155"
-  ],
-  [
-   "Y_5173",
-   "Voucher 10% zľava na pitbike akadémii v PITARÉNA PRAVICE",
-   "SERVIS & MERCH YCF >> DOPLŇKY"
-  ],
-  [
-   "Y_7315",
-   "Výfuk pre modely Lite od 2026",
-   "NÁHRADNÍ DÍLY YCF > Výfuky & příslušenství > Koncovky výfuku"
-  ],
-  [
-   "Y_MTP112.4008",
-   "Zapaľovacia motocyklová sviečka Denso U22FSR-U",
-   "NÁHRADNÍ DÍLY YCF > Elektro Díly > Zapalovací svíčky"
-  ],
-  [
-   "Y_Y27FER-C",
-   "Zapaľovacia motocyklová sviečka Denso Y27FER-C pre Daytonu",
-   "NÁHRADNÍ DÍLY YCF > Elektro Díly > Zapalovací svíčky"
-  ],
-  [
-   "Y_EK-420H-MOTON",
-   "Zosilnená reťaz pre pitbike EK 420H, 126čl.",
-   "NÁHRADNÍ DÍLY YCF > Řetězová soustava > Řetězy"
-  ]
- ],
+ "bez_vyrobcu_zoznam": [],
  "merania": {
   "diely_viditelne": 2446,
   "pre_model_najdeny": 689,
