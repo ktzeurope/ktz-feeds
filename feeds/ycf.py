@@ -368,6 +368,11 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
     vals[0] = html.unescape(vals[0])
     if any(vals):
         o["name"], o["short"], o["desc"] = vals
+    # ručné texty z Mergada (pred opravami prekladov a odstránením CZ predajcov)
+    if VYLEPSENIA["texty_rucne"] and o["code"] in TEXTY:
+        for k, f in (("desc", "DESCRIPTION"), ("short", "SHORT_DESCRIPTION")):
+            if TEXTY[o["code"]].get(f):
+                o[k] = TEXTY[o["code"]][f]
     o["name"] = ireplace(ireplace(o["name"], "uchytenie s piatimi dierami Pitbike YCF", "pitbike YCF na 5 dier"),
                          "uchytenie so štyrmi dierami Pitbike YCF", "pitbike YCF na 4 diery")          # 34
     if q["moto2026"]:
@@ -427,10 +432,6 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
         o["images"] = [[u, fix_bicykel(d) if d else d] for u, d in o["images"]]
     if VYLEPSENIA["popis_bez_cz_predajcov"]:
         o["desc"] = re.sub(r"<p>(?:(?!</p>).)*(?:ycf-riding\.cz/dealers|motoquadshop\.cz)(?:(?!</p>).)*</p>\s*", "", o["desc"], flags=re.S)
-    if VYLEPSENIA["texty_rucne"] and o["code"] in TEXTY:
-        for k, f in (("desc", "DESCRIPTION"), ("short", "SHORT_DESCRIPTION")):
-            if TEXTY[o["code"]].get(f):
-                o[k] = TEXTY[o["code"]][f]
     o["warranty"], o["appendix"] = "", ""
     if re.search(WARRANTY["name_match"], o["name"]) and not re.search(WARRANTY["name_exclude"], o["name"], re.I):
         o["warranty"], o["appendix"] = WARRANTY["warranty"], WARRANTY["appendix"]

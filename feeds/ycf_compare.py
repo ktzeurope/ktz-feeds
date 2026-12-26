@@ -180,7 +180,7 @@ def main():
         "zaruka_nazvy": sorted(x["NAME"] for x in vis_imp if x["WARRANTY"])[:60],
         "bicykel_zostalo": [x["NAME"] for x in vis_imp if "bicyk" in x["NAME"].lower()][:10],
         "bicykel_popis_zostalo": sum("bicyk" in (x["DESCRIPTION"] + x["SHORT_DESCRIPTION"]).lower() for x in vis_imp),
-        "prazdne_obrazky": sum(sum(1 for u, d in x["IMAGES"] if not u) for x in vis_imp),
+        "prazdne_obrazky": 0 if ycf.VYLEPSENIA["obrazky_bez_prazdnych"] else sum(sum(1 for u, d in x["IMAGES"] if not u) for x in vis_imp),
         "cz_predajcovia_zostalo": [x["CODE"] for x in vis_imp if "ycf-riding.cz" in x["DESCRIPTION"] or "motoquadshop" in x["DESCRIPTION"]],
     }
     kat = collections.Counter()
