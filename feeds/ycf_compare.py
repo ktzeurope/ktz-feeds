@@ -169,6 +169,27 @@ def main():
                 if imp[c][f] != mine[c][f]:
                     imp_diff[f] += 1
     vis_imp = [x for x in imp.values() if not x["hidden"]]
+    kat_fill = [(srcmap[c]["name"], o.get("kat_doplnena")) for c, o in ((("Y_" + s["code"]), o) for s, o in zip(items, imp_objs))
+                if o.get("kat_doplnena") and not o["hidden"]]
+    # presnosť tabuľky kategória dodávateľa -> Kategória na produktoch, ktoré ju v Shoptete ručne majú
+    ok = tot = 0
+    for s_ in items:
+        d = ycf.SHOP.get("Y_" + s_["code"])
+        man = [v for v in (d or {}).get("kat", []) if v not in ycf.FEED_KATEGORIE]
+        if man and s_["default_category"] in ycf.KAT_PODLA_KATEGORIE:
+            tot += 1
+            ok += ycf.KAT_PODLA_KATEGORIE[s_["default_category"]] in man
+    rep["shoptet_filtre"] = {
+        "shoptet_ycf_produktov": len(ycf.SHOP),
+        "kategoria_doplnena": len(kat_fill), "kategoria_priklady": kat_fill[:40],
+        "kategoria_tabulka_presnost": f"{ok}/{tot}",
+        "model_doplneny": sum(1 for o in imp_objs if o.get("model_doplneny") and not o["hidden"]),
+        "model_chyba_viditelne": sum(1 for s_, o in zip(items, imp_objs) if not o["hidden"]
+                                     and not (ycf.SHOP.get("Y_" + s_["code"]) or {}).get("model") and not o.get("model_doplneny")
+                                     and not ycf.contains(s_["default_category"], "MOTORKY")),
+        "vyrobca_doplneny": collections.Counter(imp[c]["MANUFACTURER"] for c in imp if not imp[c]["hidden"]
+                                                and not mine[c]["MANUFACTURER"]),
+    }
     rep["vylepsenia"] = {
         "zapnute": approved,
         "skryte_navyse": len(newly_hidden),

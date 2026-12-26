@@ -1,6 +1,7 @@
 name: YCF dev (porovnanie s Mergadom)
 
 # feed dodávateľa cez Cloudflare Worker ycf-feed (secret YCF_FEED_URL), max. 1× denne (Worker aj cache)
+# Shoptet export (celý) sa tu nesťahuje – len sa obnoví z cache hlavného workflow (feeds.yml)
 on:
   push:
     branches: [ycf-dev]
@@ -37,12 +38,19 @@ jobs:
           key: ycf-supplier-${{ steps.day.outputs.d }}
           restore-keys: |
             ycf-supplier-
+      - name: Shoptet export celý – len obnoviť z cache (nesťahuje sa)
+        uses: actions/cache/restore@v4
+        with:
+          path: shoptet-export-full.xml
+          key: shoptet-full-${{ steps.day.outputs.d }}
+          restore-keys: shoptet-full-
       - name: Porovnanie GitHub vs Mergado
         env:
           MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
           YCF_FEED_URL: ${{ secrets.YCF_FEED_URL }}
         run: |
           if [ -z "$YCF_FEED_URL" ]; then echo "Chýba secret YCF_FEED_URL (Cloudflare Worker) – bez neho sa nesťahuje"; exit 1; fi
+          ls -l shoptet-export-full.xml 2>/dev/null || echo "Shoptet export celý zatiaľ nie je v cache (prvý raz po zajtrajšom behu)"
           python -m feeds.ycf_compare
       - name: Uložiť report do vetvy ycf-dev
         if: always()

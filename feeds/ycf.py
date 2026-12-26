@@ -44,11 +44,22 @@ VYLEPSENIA = {
     "logistika": False,                 # hmotnosť, rozmery a atypická doprava od dodávateľa (+ motorky vždy atypické)
     "priemer_z_kategorie": False,       # pneu/kolesá: Priemer aj z kategórie dodávateľa „Pneu 12"“
     "texty_rucne": False,               # ručne písané texty z Mergada (motorky) – cache/ycf-texty.json
+    "vyrobca_doplnit": False,           # prázdny výrobca: značka z názvu (Silkolene, Gibson…), inak YCF
+    "kategoria_shoptet": False,         # filter Kategória pre nové produkty a opravu „Páčky“ na stupačkách (zo Shoptet exportu)
+    "model_zo_surodencov": False,       # filter Pre YCF model pre nové farby/varianty – skopírovať z iného variantu
 }
 # Filip 25. 12. 2026: zapnuté 2 (CZ predajcovia), 3 (preklady), 6 (obrázky), 5 (oblečenie); ceny ostávajú /22
 VYLEPSENIA.update(obrazky_bez_prazdnych=True, obrazky_bez_duplicit=True, koleso_nie_bicykel=True,
                   popis_bez_cz_predajcov=True, skryt_oblecenie=True, packy_presne=True,    # 4: áno (25. 12.)
-                  logistika=True, priemer_z_kategorie=True, texty_rucne=True)              # 2, 3, 6 (26. 12.)
+                  logistika=True, priemer_z_kategorie=True, texty_rucne=True,              # 2, 3, 6 (26. 12.)
+                  vyrobca_doplnit=True, kategoria_shoptet=True, model_zo_surodencov=True)  # 1, 5, 7 (26. 12.)
+
+# 7: výrobca podľa názvu, keď ho dodávateľ ani Mergado pravidlo nedoplnia (posledná zhoda vyhrá), inak YCF
+VYROBCA_NAZOV = [("silkolene", "Silkolene"), ("gibson", "Gibson"), (r"\bmbf|mbfactory", "MBFactory"),
+                 ("zongshen", "Zongshen"), (r"^eur\b", "EUR"), (r"\bdt\b|daytona|\banima\b", "DAYTONA")]
+FEED_KATEGORIE = {"Páčky", "Brzdy", "Karburátor"}   # hodnoty, ktoré zapisovalo Mergado pravidlo 5 (nie ručné)
+SHOP = {}        # kód -> {"kat": [...], "model": [...]} zo Shoptet exportu (načíta sa v build())
+KAT_PODLA_KATEGORIE = {}   # kategória dodávateľa -> najčastejšia ručná hodnota filtra Kategória
 
 # 5: čo sa skryje (kategória dodávateľa / názov, CZ vstup; porovnanie bez veľkosti písmen)
 SKRYT_KATEGORIE = ["OBLEČENÍ", "BMX"]
@@ -329,6 +340,12 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
         m = first_map(o["name"], MANUFACTURERS)
         if m:
             o["manufacturer"] = m
+    if VYLEPSENIA["vyrobca_doplnit"] and not o["manufacturer"]:
+        hit = None
+        for rx, brand in VYROBCA_NAZOV:
+            if re.search(rx, src["name"], re.I):
+                hit = brand
+        o["manufacturer"] = hit or "YCF"
     if q["kolesa"]:                                                                  # 19
         m = first_map(o["name"], WHEELS)
         if not m and VYLEPSENIA["priemer_z_kategorie"]:
@@ -440,6 +457,20 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
         bike = bool(o["warranty"]) or contains(src["default_category"], "MOTORKY YCF")
         o["logistic"] = {"WEIGHT": src.get("weight", ""), "DEPTH": src.get("depth", ""), "WIDTH": src.get("width", ""),
                          "HEIGHT": src.get("height", ""), "ATYPICAL": "1" if (src.get("atyp") == "1" or bike) else "0"}
+    shop = SHOP.get(o["code"])
+    if VYLEPSENIA["kategoria_shoptet"] and SHOP:
+        rucna = [v for v in (shop or {}).get("kat", []) if v not in FEED_KATEGORIE]
+        old_packy = contains(src["default_category"], "Páčky") and "Páčky" not in src["default_category"]
+        if (shop is None or not shop.get("kat") or old_packy) and not rucna:
+            k = KAT_PODLA_KATEGORIE.get(src["default_category"])
+            if k:
+                o["info"] = [p for p in o["info"] if p[0] != "Kategória"] + [["Kategória", [k]]]
+                o["kat_doplnena"] = k
+    if VYLEPSENIA["model_zo_surodencov"] and SHOP and not (shop or {}).get("model"):
+        sib = SIBLING_MODEL.get(src["guid"])
+        if sib:
+            o["info"].append(["Pre YCF model", list(sib)])
+            o["model_doplneny"] = True
     clothes = VYLEPSENIA["skryt_oblecenie"] and (
         any(any(k.lower() in c.lower() for k in SKRYT_KATEGORIE) for c in src["categories"] + [src["default_category"]])
         or any(re.search(r"\b" + re.escape(w) + r"\b", src["name"], re.I) for w in SKRYT_NAZOV))
@@ -468,9 +499,63 @@ def fix_bicykel(s):
     return s
 
 
+SIBLING_MODEL = {}   # GUID produktu dodávateľa -> Pre YCF model z iného variantu v Shoptete
+SHOPTET_FULL = ROOT / os.environ.get("SHOPTET_FULL_FILE", "shoptet-export-full.xml")
+
+
+def load_shoptet(path: Path) -> dict:
+    """Denný Shoptet export (všetky produkty): pre YCF kódy filtre Kategória a Pre YCF model."""
+    out = {}
+    if not path.exists() or path.stat().st_size < 1000:
+        return out
+    for _, el in ET.iterparse(path):
+        if el.tag != "SHOPITEM":
+            continue
+        code = el.findtext("CODE") or ""
+        if code.startswith("Y_"):
+            d = {"kat": [], "model": []}
+            for p in el.findall("INFORMATION_PARAMETERS/INFORMATION_PARAMETER"):
+                n = p.findtext("NAME")
+                vals = [(v.text or "").strip() for v in p.findall("VALUE")]
+                if n == "Kategória":
+                    d["kat"] += vals
+                elif n == "Pre YCF model":
+                    d["model"] += vals
+            out[code] = d
+        el.clear()
+    return out
+
+
+SHOP_MIN = 1500   # menej YCF kódov v exporte = export chýba/je filtrovaný -> kategória a model sa nedopĺňajú
+
+
+def prepare_shoptet(items: list[dict]):
+    global SHOP, KAT_PODLA_KATEGORIE, SIBLING_MODEL
+    SHOP = load_shoptet(SHOPTET_FULL)
+    if len(SHOP) < SHOP_MIN:
+        print(f"YCF: Shoptet export má len {len(SHOP)} YCF produktov – Kategória/Pre YCF model sa nedopĺňajú")
+        SHOP, KAT_PODLA_KATEGORIE, SIBLING_MODEL = {}, {}, {}
+        return
+    votes, sib = {}, {}
+    for s in items:
+        d = SHOP.get("Y_" + s["code"])
+        if not d:
+            continue
+        for v in d["kat"]:
+            if v not in FEED_KATEGORIE:
+                votes.setdefault(s["default_category"], {}).setdefault(v, 0)
+                votes[s["default_category"]][v] += 1
+        if d["model"] and s["guid"] and s["guid"] not in sib:
+            sib[s["guid"]] = d["model"]
+    KAT_PODLA_KATEGORIE = {c: max(v, key=v.get) for c, v in votes.items()}
+    SIBLING_MODEL = sib
+
+
 def build(items: list[dict], tr: dict, slovnik: dict) -> list[dict]:
     global TEXTY
     TEXTY = load_json(CACHE_DIR / "ycf-texty.json")
+    if not SHOP:
+        prepare_shoptet(items)
     first = [transform(s, tr, slovnik) for s in items]
     return [transform(s, tr, slovnik, prev) for s, prev in zip(items, first)]
 
