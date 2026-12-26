@@ -182,6 +182,39 @@ def main():
     rep["bez_vyrobcu_zoznam"] = [[x["CODE"], x["NAME"], (srcmap[x["CODE"]]["categories"] or [""])[0]]
                                  for x in vis_imp if not x["MANUFACTURER"]][:120]
     _ = reason
+    # merania pre ďalšie návrhy (filtre / parametre) – nič nemenia
+    import re
+    MODELS = [("BIGY", r"\bBIGY\b"), ("PILOT", r"\bPILOT\b"), ("START", r"\bSTART|\bŠTART"), ("LITE", r"\bLITE\b"),
+              ("SM", r"\bSM\b"), ("50", r"\b50A\b|\b50 ?A\b"), ("GP", r"\bGP\b"), ("FACTORY", r"\bFACTORY\b"),
+              ("MINI", r"\bMINI\b")]
+    parts = [x for x in vis_imp if not srcmap[x["CODE"]]["default_category"].startswith("MOTORKY")]
+    mod_hits = collections.Counter()
+    mod_none, mod_multi = [], []
+    for x in parts:
+        nm = srcmap[x["CODE"]]["name"]
+        found = [m for m, rx in MODELS if re.search(rx, nm, re.I)]
+        for m in found:
+            mod_hits[m] += 1
+        if not found:
+            mod_none.append(nm)
+        elif len(found) > 2:
+            mod_multi.append(nm)
+    tyres = [x for x in vis_imp if re.search(r"pneu|duš|duse", srcmap[x["CODE"]]["default_category"] + " " + srcmap[x["CODE"]]["name"], re.I)]
+    tyre_size = [srcmap[x["CODE"]]["name"] for x in tyres if re.search(r"\b\d{1,2}[\"”']|-\s?1[0-9]\b|\b1[0-9]\s?(palc|\")", srcmap[x["CODE"]]["name"])]
+    zuby = collections.Counter(v for x in vis_imp for n, vals in x["INFORMATION_PARAMETERS"] if n == "Počet zubov" for v in vals)
+    rep["merania"] = {
+        "diely_viditelne": len(parts),
+        "pre_model_najdeny": len(parts) - len(mod_none),
+        "pre_model_podla_modelu": dict(mod_hits.most_common()),
+        "pre_model_viac_ako_2": len(mod_multi), "pre_model_viac_priklady": mod_multi[:10],
+        "pre_model_nenajdeny_priklady": mod_none[:25],
+        "hmotnost_vyplnena": sum(1 for x in vis_imp if ycf.num(srcmap[x["CODE"]].get("weight"))),
+        "rozmery_vyplnene": sum(1 for x in vis_imp if ycf.num(srcmap[x["CODE"]].get("depth"))),
+        "atypicka_doprava": sum(1 for x in vis_imp if srcmap[x["CODE"]].get("atyp") == "1"),
+        "farba_variant": sum(1 for x in vis_imp if any(n == "Farba" for n, _ in x["TEXT_PROPERTIES"])),
+        "pneu_duse": len(tyres), "pneu_duse_s_rozmerom_v_nazve": len(tyre_size), "pneu_priklady": tyre_size[:10],
+        "pocet_zubov_hodnoty": dict(zuby.most_common(25)),
+    }
     # kontrola zápisu XML: môj ycf.xml prečítaný rovnako ako feed Mergada
     ycf.VYLEPSENIA["obrazky_bez_prazdnych"] = False
     my_xml, _, _ = mg_feed(ycf.to_xml(list(mine.values())).encode("utf-8"))

@@ -93,7 +93,9 @@ def parse_supplier(xml_bytes: bytes) -> list[dict]:
         }
         for k, tag in (("code", "CODE"), ("ean", "EAN"), ("price_vat", "PRICE_VAT"),
                        ("standard_price", "STANDARD_PRICE"), ("stock", "STOCK/AMOUNT"),
-                       ("avail_oos", "AVAILABILITY_OUT_OF_STOCK"), ("image_ref", "IMAGE_REF")):
+                       ("avail_oos", "AVAILABILITY_OUT_OF_STOCK"), ("image_ref", "IMAGE_REF"),
+                       ("weight", "LOGISTIC/WEIGHT"), ("depth", "LOGISTIC/DEPTH"), ("width", "LOGISTIC/WIDTH"),
+                       ("height", "LOGISTIC/HEIGHT"), ("atyp", "ATYPICAL_PRODUCT/ATYPICAL_SHIPPING")):
             base[k] = _t(si, tag)
         variants = si.findall("VARIANTS/VARIANT")
         if not variants:
@@ -104,7 +106,9 @@ def parse_supplier(xml_bytes: bytes) -> list[dict]:
             it["id"] = v.get("id", it["id"])
             for k, tag in (("code", "CODE"), ("ean", "EAN"), ("price_vat", "PRICE_VAT"),
                            ("standard_price", "STANDARD_PRICE"), ("stock", "STOCK/AMOUNT"),
-                           ("avail_oos", "AVAILABILITY_OUT_OF_STOCK"), ("image_ref", "IMAGE_REF")):
+                           ("avail_oos", "AVAILABILITY_OUT_OF_STOCK"), ("image_ref", "IMAGE_REF"),
+                           ("weight", "LOGISTIC/WEIGHT"), ("depth", "LOGISTIC/DEPTH"), ("width", "LOGISTIC/WIDTH"),
+                           ("height", "LOGISTIC/HEIGHT"), ("atyp", "ATYPICAL_PRODUCT/ATYPICAL_SHIPPING")):
                 if v.find(tag) is not None:
                     it[k] = _t(v, tag)
             it["params"] = [[_t(p, "NAME"), _t(p, "VALUE")] for p in v.findall("PARAMETERS/PARAMETER")]
