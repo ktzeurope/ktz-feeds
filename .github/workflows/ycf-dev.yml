@@ -1,7 +1,10 @@
 name: YCF dev (porovnanie s Mergadom)
 
-# len ručne; feed dodávateľa sa sťahuje max. 1× denne (Shoptet pri častom sťahovaní vracia 403)
+# feed dodávateľa sa sťahuje max. 1× denne (Shoptet pri častom sťahovaní vracia 403) – ďalšie behy v ten deň berú kópiu z cache
 on:
+  push:
+    branches: [ycf-dev]
+    paths: ["feeds/ycf*.py", ".github/workflows/ycf-dev.yml"]
   workflow_dispatch:
 
 permissions:
@@ -9,7 +12,7 @@ permissions:
 
 concurrency:
   group: ycf-dev
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   compare:
