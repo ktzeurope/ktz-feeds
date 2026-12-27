@@ -1,4 +1,4 @@
-"""Porovnanie GitHub YCF feedu (feeds/ycf.py) s výstupom Mergado projektu YCF new – vetva ycf-dev.
+"""Porovnanie GitHub YCF feedu (finálna verzia 27. 12. 2026) (feeds/ycf.py) s výstupom Mergado projektu YCF new – vetva ycf-dev.
 
 Výsledok: reports/ycf-compare.json (súhrn rozdielov + príklady), cache/ycf-slovnik.json (preklady krátkych
 textov prevzaté z výstupu Mergada, rovnako ako translate.py preberá preklady popisov).
