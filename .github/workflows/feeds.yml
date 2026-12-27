@@ -96,10 +96,14 @@ jobs:
         if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov') && steps.shopfull.outputs.cache-hit != 'true' && steps.shopcache.outputs.cache-hit != 'true'
         env:
           SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
+          YCF_FEED_URL: ${{ secrets.YCF_FEED_URL }}
         run: |
+          # Celý export cez Cloudflare Worker (Shoptet blokuje adresy GitHubu, 27. 12. 2026); Worker ho zo Shoptetu
+          # stiahne max. 1× denne. Bez secretu YCF_FEED_URL priamo zo Shoptetu.
+          src="$SHOPTET_EXPORT_URL"; [ -n "$YCF_FEED_URL" ] && src="${YCF_FEED_URL}&src=shoptet"
           # pri 403/429 sa neopakuje – opakovanie blokovanie len predĺži; stiahnuť do dočasného súboru (záloha ostane)
           for i in 1 2 3; do
-            code=$(curl -sS --max-time 900 -w '%{http_code}' "$SHOPTET_EXPORT_URL" -o shoptet-export.tmp || true)
+            code=$(curl -sS --max-time 900 -w '%{http_code}' "$src" -o shoptet-export.tmp 2>/dev/null || true)
             if [ "$code" = "200" ] && [ -s shoptet-export.tmp ]; then
               mv shoptet-export.tmp shoptet-export-full.xml; echo "ok=true" >> "$GITHUB_OUTPUT"; echo "Export stiahnutý (pokus $i)"; break
             fi
