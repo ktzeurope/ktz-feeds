@@ -79,8 +79,8 @@ def _apply(text: str, rules) -> str:
 
 
 def _strip_tags(text: str) -> str:
-    """Ako Mergado tagstripping: len značky preč, medzery a zalomenia ostávajú (rátajú sa do 100 znakov)."""
-    return re.sub(r"<[^>]+>", "", text)
+    """Text bez HTML s jednou medzerou medzi slovami (značky aj zalomenia = medzera)."""
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text)).strip()
 
 
 def _truncate(text: str, limit: int = 100, append: str = "…") -> str:
@@ -141,7 +141,7 @@ def build(items: list[dict], cfg: dict, cache: dict, translate) -> tuple[list[di
         if (name_cs and not translate(name_cs)) or (desc_cs and desc_sk is None):
             untranslated += 1
         desc_sk = desc_sk if desc_sk is not None else desc_cs
-        short = re.sub(r"\s+", " ", _apply(_truncate(_strip_tags(desc_sk)), SHORT_RULES)).strip()
+        short = _apply(_truncate(_strip_tags(desc_sk)), SHORT_RULES).strip()
         desc = _apply(desc_sk, DESC_RULES)
         manufacturer = it.get("MANUFACTURER", "")
         for word, brand in cfg.get("vyrobca_podla_nazvu", {}).items():
@@ -205,8 +205,11 @@ def compare(products: list[dict], mergado: list[dict]) -> dict:
                     same = abs(float(a) - float(b.replace(",", "."))) < 0.051
                 except ValueError:
                     same = a == b
-            elif f == "SHORT_DESCRIPTION":          # Mergado necháva zalomenia riadkov, my ich zlúčime
-                same = re.sub(r"\s+", " ", a) == re.sub(r"\s+", " ", b)
+            elif f == "SHORT_DESCRIPTION":
+                # Mergado skracoval surový preklad so zalomeniami riadkov, my text z HTML popisu –
+                # miesto orezu sa môže líšiť o slovo; zhoda = rovnaký začiatok (prvých 70 znakov)
+                a2, b2 = (re.sub(r"\s+", " ", x).rstrip("…").strip() for x in (a, b))
+                same = a2 == b2 or (len(a2) >= 70 and len(b2) >= 70 and a2[:70] == b2[:70])
             else:
                 same = a == b
             if not same:
