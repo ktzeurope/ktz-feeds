@@ -58,6 +58,20 @@ jobs:
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
         run: python -m feeds.tomanon
 
+      # YCF bez Mergada (28. 12. 2026): zdroj DALFOS + Shoptet export z Raspberry Pi; najprv porovnanie s Mergadom
+      # (prevezme preklady krátkych textov a ručné texty motoriek), potom public/ycf.xml. Shoptet ho zatiaľ nepoužíva.
+      - name: YCF (bez Mergada)
+        id: ycf
+        continue-on-error: true
+        env:
+          EXPORT_REPO_TOKEN: ${{ secrets.EXPORT_REPO_TOKEN }}
+          MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
+          GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
+          YCF_FEED_URL: ${{ secrets.YCF_FEED_URL }}
+        run: |
+          python -m feeds.ycf_compare || echo "Porovnanie YCF zlyhalo"
+          python -m feeds.ycf
+
       - name: YCF záruka (3 roky na motorky)
         id: ycfzaruka
         continue-on-error: true
