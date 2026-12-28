@@ -74,7 +74,7 @@ jobs:
       - name: Shoptet export – cache na deň (podmnožina ACERBIS)
         id: shopcache
         if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov')
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: shoptet-export.xml
           key: shoptet-export-${{ steps.day.outputs.d }}
@@ -85,15 +85,40 @@ jobs:
       - name: Shoptet export celý – cache na deň
         id: shopfull
         if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov')
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: shoptet-export-full.xml
           key: shoptet-full-${{ steps.day.outputs.d }}
           restore-keys: shoptet-full-
 
-      - name: Shoptet export – stiahnuť celý (len prvý beh dňa)
-        id: dlfull
+      # Primárne: export z Raspberry Pi vo firme (pevná IP, Shoptet ju neblokuje) – 28. 12. 2026.
+      # Pi ho o 00:40 SK nahrá ako asset release "export" v súkromnom ktzeurope/ktz-shoptet-export.
+      # Berie sa, len ak je čerstvý (< 6 h); inak záloha Cloudflare Worker (krok nižšie).
+      - name: Shoptet export – z Raspberry Pi
+        id: dlpi
         if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov') && steps.shopfull.outputs.cache-hit != 'true' && steps.shopcache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.EXPORT_REPO_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "Secret EXPORT_REPO_TOKEN chýba – preskakujem Pi"; exit 0; fi
+          rel=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+                https://api.github.com/repos/ktzeurope/ktz-shoptet-export/releases/tags/export) || { echo "Release z Pi nenájdený"; exit 0; }
+          read -r aid upd < <(echo "$rel" | python3 -c "import json,sys;a=[x for x in json.load(sys.stdin)['assets'] if x['name']=='shoptet-export.xml.gz'];print(a[0]['id'],a[0]['updated_at']) if a else print('- -')")
+          [ "$aid" = "-" ] && { echo "Asset z Pi chýba"; exit 0; }
+          age=$(( $(date -u +%s) - $(date -u -d "$upd" +%s) ))
+          echo "Export z Pi: $upd (pred $((age/60)) min)"
+          [ $age -lt 21600 ] || { echo "Export z Pi je starý – použije sa Worker"; exit 0; }
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" \
+               "https://api.github.com/repos/ktzeurope/ktz-shoptet-export/releases/assets/$aid" -o pi.xml.gz \
+            && gunzip -c pi.xml.gz > shoptet-export.tmp && grep -q '<SHOPITEM' shoptet-export.tmp \
+            && mv shoptet-export.tmp shoptet-export-full.xml && echo "ok=true" >> "$GITHUB_OUTPUT" && echo "Použitý export z Pi" \
+            || { rm -f shoptet-export.tmp; echo "Export z Pi sa nepodarilo načítať"; }
+          rm -f pi.xml.gz
+
+      - name: Shoptet export – stiahnuť celý cez Worker (záloha, len prvý beh dňa)
+        id: dlfull
+        if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov') && steps.shopfull.outputs.cache-hit != 'true' && steps.shopcache.outputs.cache-hit != 'true' && steps.dlpi.outputs.ok != 'true'
         env:
           SHOPTET_EXPORT_URL: ${{ secrets.SHOPTET_EXPORT_URL }}
           YCF_FEED_URL: ${{ secrets.YCF_FEED_URL }}
@@ -114,8 +139,24 @@ jobs:
           ls -l shoptet-export-full.xml || echo "Celý export chýba"
 
       - name: Shoptet export – podmnožina ACERBIS z celého exportu
-        if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov') && (steps.shopfull.outputs.cache-hit == 'true' || steps.dlfull.outputs.ok == 'true')
+        if: (steps.acerbis_when.outputs.run == 'true' || inputs.akcia == 'stvrtrocna-kontrola' || inputs.akcia == 'migracia-variantov') && (steps.shopfull.outputs.cache-hit == 'true' || steps.dlpi.outputs.ok == 'true' || steps.dlfull.outputs.ok == 'true')
         run: python -m feeds.shoptet_split shoptet-export-full.xml shoptet-export.xml ACERBIS
+
+      # Do cache na deň sa ukladá LEN čerstvo stiahnutý export (nie záloha z predošlého dňa),
+      # aby ďalší beh v ten istý deň (02:17 UTC) skúsil stiahnuť znova – 28. 12. 2026.
+      - name: Shoptet export – uložiť dnešný celý do cache
+        if: steps.dlpi.outputs.ok == 'true' || steps.dlfull.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: shoptet-export-full.xml
+          key: shoptet-full-${{ steps.day.outputs.d }}
+
+      - name: Shoptet export – uložiť dnešný ACERBIS do cache
+        if: steps.dlpi.outputs.ok == 'true' || steps.dlfull.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: shoptet-export.xml
+          key: shoptet-export-${{ steps.day.outputs.d }}
 
       - name: Acerbis -> Shoptet
         id: acerbis
