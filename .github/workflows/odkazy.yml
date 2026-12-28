@@ -1,0 +1,48 @@
+name: Kontrola odkazov v Google feede
+
+# Raz týždenne prejde stránky produktov z Google feedu a vypíše tie, ktoré sú 404 alebo presmerované.
+# Výsledok = issue (GitHub pošle mail). Plánovaný beh píše len keď niečo nájde, ručný a prvý vždy.
+on:
+  schedule:
+    - cron: "43 3 * * 1"       # pondelok 04:43 SK (v lete 05:43), trvá asi 2–3 h
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["kontrola/**"]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: odkazy
+  cancel-in-progress: false
+
+jobs:
+  odkazy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "requests>=2.31"
+      - name: Kontrola
+        id: kontrola
+        env:
+          MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
+        run: python -m kontrola.odkazy
+      - name: Výsledok do issue
+        if: steps.kontrola.outputs.hlasit == 'true' || github.event_name != 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '\ncc @ktzeurope\n' >> odkazy-report.md
+          gh issue create --title "Odkazy v Google feede $(date -u +%F): 404 – ${{ steps.kontrola.outputs.pocet404 }}" --body-file odkazy-report.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: odkazy-report
+          path: odkazy-report.*
+          if-no-files-found: ignore
