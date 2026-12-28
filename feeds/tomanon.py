@@ -31,7 +31,7 @@ import requests
 import yaml
 from lxml import etree
 
-from feeds.translate import API, CACHE_DIR, OUT_DIR, ROOT, Budget, GoogleTranslate, h
+from feeds.translate import CACHE_DIR, OUT_DIR, ROOT, Budget, GoogleTranslate, fetch_products, h
 
 NAME = "tomanon"
 
@@ -65,27 +65,34 @@ DESC_RULES = [
 ]
 SHORT_RULES = [*_TOMANON, *_ORIGINAL]
 
+# preklady prevzaté z Mergada už úvod „Originálny diel …:“ majú – druhé použitie by zmenilo ďalšiu „;“
+_DONE = re.compile(r"^(<p>)?(Originálny diel|Diel pre pitbike)[^;<]*?: ")
+
 
 def _apply(text: str, rules) -> str:
+    skip_original = bool(_DONE.match(text))
     for pat, rep in rules:                       # Mergado: regex, bez ohľadu na veľkosť písmen
+        if skip_original and (pat, rep) in _ORIGINAL:
+            continue
         text = re.sub(pat, rep, text, flags=re.IGNORECASE)
     return text
 
 
 def _strip_tags(text: str) -> str:
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
+    """Ako Mergado tagstripping: len značky preč, medzery a zalomenia ostávajú (rátajú sa do 100 znakov)."""
+    return re.sub(r"<[^>]+>", "", text)
 
 
 def _truncate(text: str, limit: int = 100, append: str = "…") -> str:
-    """Inteligentné skrátenie (Mergado truncating: po celých slovách, bez predložky na konci)."""
+    """Skrátenie po celých slovách ako Mergado (truncating, max. 100 znakov + „…“)."""
     if len(text) <= limit:
         return text
-    cut = text[: limit - len(append) + 1]
-    cut = cut[: cut.rfind(" ")] if " " in cut else cut[: limit - len(append)]
-    words = cut.split(" ")
-    while len(words) > 1 and len(words[-1]) <= 2:     # predložky / spojky na konci (a, v, na, so …)
-        words.pop()
-    return " ".join(words).rstrip() + append
+    cut = text[:limit]
+    if not text[limit].isspace():                      # rozdelené slovo celé preč
+        spaces = [m.start() for m in re.finditer(r"\s", cut)]
+        if spaces:
+            cut = cut[: spaces[-1]]
+    return cut.rstrip() + append
 
 
 def price_eur(czk: str, rate: float) -> str:
@@ -134,7 +141,7 @@ def build(items: list[dict], cfg: dict, cache: dict, translate) -> tuple[list[di
         if (name_cs and not translate(name_cs)) or (desc_cs and desc_sk is None):
             untranslated += 1
         desc_sk = desc_sk if desc_sk is not None else desc_cs
-        short = _apply(_truncate(_strip_tags(desc_sk)), SHORT_RULES)
+        short = re.sub(r"\s+", " ", _apply(_truncate(_strip_tags(desc_sk)), SHORT_RULES)).strip()
         desc = _apply(desc_sk, DESC_RULES)
         manufacturer = it.get("MANUFACTURER", "")
         for word, brand in cfg.get("vyrobca_podla_nazvu", {}).items():
@@ -174,24 +181,9 @@ def write_xml(products: list[dict], path: Path) -> None:
         f.write("</SHOP>\n")
 
 
-def fetch_mergado(project_id: int, token: str, page: int = 100) -> list[dict]:
-    """Výstup Mergada s príznakom skrytia (porovnávajú sa len viditeľné produkty)."""
-    auth = {"Authorization": "Bearer " + token}
-    out, offset = [], 0
-    while True:
-        r = requests.get(f"{API}/projects/{project_id}/products/", params={"limit": page, "offset": offset},
-                         headers=auth, timeout=120)
-        r.raise_for_status()
-        j = r.json()
-        batch = j.get("data", [])
-        out += [{"output": p.get("data") or {}, "hidden": p.get("is_hidden", False)} for p in batch]
-        offset += len(batch)
-        if not batch or offset >= j.get("total_results", 0):
-            return out
-
-
 def compare(products: list[dict], mergado: list[dict]) -> dict:
-    """Porovnanie s výstupom Mergada (len viditeľné produkty)."""
+    """Porovnanie s výstupom Mergada. Mergado API nedáva príznak skrytia, preto „len_v_mergade“
+    obsahuje aj produkty skryté v Mergade (pravidlo „skryt nechcene“) – u nás chýbajú správne."""
     def val(d, k):
         v = d.get(k)
         if isinstance(v, list):
@@ -200,8 +192,6 @@ def compare(products: list[dict], mergado: list[dict]) -> dict:
     ours = {p["CODE"]: p for p in products}
     theirs = {}
     for m in mergado:
-        if m.get("hidden"):
-            continue
         code = val(m["output"], "CODE")
         if code:
             theirs[code] = m["output"]
@@ -215,6 +205,8 @@ def compare(products: list[dict], mergado: list[dict]) -> dict:
                     same = abs(float(a) - float(b.replace(",", "."))) < 0.051
                 except ValueError:
                     same = a == b
+            elif f == "SHORT_DESCRIPTION":          # Mergado necháva zalomenia riadkov, my ich zlúčime
+                same = re.sub(r"\s+", " ", a) == re.sub(r"\s+", " ", b)
             else:
                 same = a == b
             if not same:
@@ -261,10 +253,10 @@ def main() -> int:
     products, report = build(items, cfg, cache, lambda t: cache.get(h(t)) if t else "")
     write_xml(products, OUT_DIR / "tomanon.xml")
 
-    token = os.environ.get("MERGADO_TOKEN", "")
-    if token:
+    mergado_token = os.environ.get("MERGADO_TOKEN", "")
+    if mergado_token:
         try:
-            full = compare(products, fetch_mergado(cfg["mergado_project"], token))
+            full = compare(products, fetch_products(cfg["mergado_project"], mergado_token))
             (OUT_DIR / "tomanon-porovnanie.json").write_text(json.dumps(full, ensure_ascii=False, indent=1), "utf-8")
             report["porovnanie"] = {k: v for k, v in full.items() if k not in ("rozdiely", "len_u_nas", "len_v_mergade")}
         except Exception as e:  # porovnanie nesmie zhodiť feed
