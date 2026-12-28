@@ -49,6 +49,15 @@ jobs:
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
         run: python -m feeds.translate
 
+      # Tomanon bez Mergada (28. 12. 2026): public/tomanon.xml + porovnanie s Mergadom; Shoptet ho zatiaľ nepoužíva
+      - name: Tomanon (bez Mergada)
+        id: tomanon
+        continue-on-error: true
+        env:
+          MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
+          GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
+        run: python -m feeds.tomanon
+
       - name: YCF záruka (3 roky na motorky)
         id: ycfzaruka
         continue-on-error: true
