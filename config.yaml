@@ -210,3 +210,27 @@ acerbis:
         - ["replacement|spare|plastic only", "Náhradný diel chráničov rúk", "Náhradný diel chráničov rúk Acerbis."]
       web_listing: "row/motorsport/plastics/handguards"
       min_items: 200
+
+# Tomanon (STOMP) bez Mergada – feeds/tomanon.py (prepis projektu Mergado „Tomanon new“ 349453, 28. 12. 2026).
+# Výstup public/tomanon.xml; kým sa porovnanie (public/tomanon-porovnanie.json) nezhoduje, Shoptet berie Mergado.
+tomanon:
+  zdroj: "https://www.tomanon.cz/wp-content/xml/heureka.xml"
+  mergado_project: 349453          # len na porovnanie výsledku
+  min_items: 1000
+  kurz_czk_eur: 22                 # Mergado „czk -> eur“: cena / 22
+  dostupnost_mimo_skladu: "Dostupnosť 2-3 dni"
+  dostupnost_skladom: "Skladem"
+  vyrobca_podla_nazvu:             # názov obsahuje -> výrobca
+    Molkt: Molkt
+    Mikuni: Mikuni
+    Mitas: Mitas
+    Michelin: Michelin
+    Keihin: Keihin
+    Nibbi: Nibbi
+    DNM: DNM
+  skryt:                           # Mergado „skryt nechcene“ – nový nechcený produkt sem (kód = PRODUCTNO bez T_)
+    nazov_obsahuje: ["BMX", "stomp olej ", "denicol", "Killabee", "mafiabikes", "mikina"]
+    kody: [rocker005, rocker004, ekidostickerletters, "16001", "16002", "16003", "16004", "16005", "16006",
+           "16007", "16008", "16009", "16010", "16011", "16012", "16013", "16014", "16015", "16016", ekido16,
+           "16017", rocker016, rocker044, rocker042, rocker009, rocker008, "001032", "001033", rocker017,
+           rocker015, Wandering, rocker022, rocker028, rocker029, "002060", MUK23, mafia006, "000929"]
