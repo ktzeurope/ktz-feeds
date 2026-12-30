@@ -1,24 +1,23 @@
 # ktz-feeds
 
-Preklady produktov CS → SK pre Mergado (náhrada doplnku Mergado Translate, 18 €/mes.).
-Beží zadarmo na GitHub Actions každé 2 hodiny, výstupy sú na GitHub Pages.
+Produktové feedy KTZ Europe bez Mergada (Mergado ukončené k 31. 12. 2026).
+Beží zadarmo na GitHub Actions každé 2 hodiny, výstupy sú na GitHub Pages (`https://ktzeurope.github.io/ktz-feeds/…`).
 
-## Ako to funguje
-1. Cez **Mergado API** (token len na čítanie) sa načítajú produkty projektov YCF new a Tomanon new – český vstup aj výstup.
-2. Hotové preklady z výstupu Mergada sa prevezmú do `cache/` bez volania Googlu (pole `seed_fields`).
-3. Cez **Google Cloud Translation** sa prekladajú len nové alebo zmenené texty.
-4. Vznikne `ycf-preklady.csv` a `tomanon-preklady.csv`, ktoré Mergado načíta pravidlom „Import dátového súboru“ namiesto Translate.
+| Feed | Skript | Kto ho číta |
+|---|---|---|
+| `tomanon.xml` | `feeds/tomanon.py` | Shoptet fullgas.shop |
+| `ycf.xml`, `ycf-zaruka.xml` | `feeds/ycf.py`, `feeds/ycf_zaruka.py` | Shoptet fullgas.shop |
+| `acerbis.xml` | `feeds/acerbis.py` | Shoptet fullgas.shop |
+| `gramino-*.xml` | `feeds/gramino.py` | Shoptet (dostupnosti DexShell) |
+| `google.xml` | `feeds/google.py` | Google Merchant Center a Facebook katalóg fullgas.shop |
 
-Výstupy: `https://ktzeurope.github.io/ktz-feeds/ycf-preklady.csv`, `…/tomanon-preklady.csv`, `…/report.json`.
-
-## Secrets
-- `MERGADO_TOKEN` – Mergado osobný token, oprávnenia len na čítanie projektov (platný do 12/2027)
-- `GOOGLE_TRANSLATE_KEY` – API kľúč Google Cloud Translation
+Facebook katalóg nepremokave.sk číta priamo Facebook export Shoptetu, bez tohto repa.
 
 ## Poistky
-- Limit znakov na beh aj na mesiac (`config.yaml`, mesačne 450 000 – pod bezplatnou hranicou Google). Spotreba je v `cache/_usage.json` a v `report.json`.
-- Projekt s menším počtom položiek ako `min_items` sa nezverejní a beh skončí chybou (GitHub pošle mail).
+- Preklady CS → SK robí Google Cloud Translation (`GOOGLE_TRANSLATE_KEY`), len nové alebo zmenené texty. Limit na beh aj mesiac je v `config.yaml`, spotreba v `cache/_usage.json`.
 - Preklad sa dá opraviť ručne v `cache/<feed>.json`.
+- Feed s podozrivo málo položkami sa nezverejní, ostane posledná dobrá verzia a beh skončí chybou (GitHub pošle mail).
+- `feeds/translate.py`, `*_compare.py` a `ycf_mergado.py` sú zvyšky po prechode z Mergada. Z `translate.py` sa používa len prekladač a limity.
 
 ## Acerbis → Shoptet (`feeds/acerbis.py`)
 Produkty Acerbis z Marketing Tool (marketing.acerbis.it) priamo do Shoptetu – bez Mergada.

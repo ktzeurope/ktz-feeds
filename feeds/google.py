@@ -24,6 +24,7 @@ NS = "{%s}" % G
 SRC = "https://www.fullgas.shop/google/export/products.xml"
 STATIC = os.path.join(os.path.dirname(__file__), "..", "data", "google-static.json")
 OUT = os.path.join("public", "google.xml")
+MIN_ITEMS = 5000   # menej = chybný export zo Shoptetu, feed sa neprepíše (Google a Facebook by produkty vymazali)
 
 COLOR_BAD = re.compile(r"^(farby 20|štandardná|Prav|.avé|[Rr]eplika)")
 BRAND_FROM_TITLE = [  # (podmienka na názov alebo id, značka) – len ak značka chýba
@@ -215,7 +216,7 @@ def load_source(path=None):
         return etree.parse(r)
 
 
-def build(src=None, static=STATIC, out=OUT):
+def build(src=None, static=STATIC, out=OUT, min_items=MIN_ITEMS):
     st = json.load(open(static, encoding="utf-8"))
     st["issue_ids"] = set(st["issue_ids"])
     tree = load_source(src)
@@ -228,6 +229,8 @@ def build(src=None, static=STATIC, out=OUT):
             ch.remove(it)
         else:
             kept += 1
+    if kept < min_items:
+        raise SystemExit(f"Google feed: len {kept} produktov (min {min_items}) – nezverejní sa")
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     tree.write(out, encoding="utf-8", xml_declaration=True)
     print(f"Google feed: {kept} produktov, skryté: {stats}")

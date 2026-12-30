@@ -2,7 +2,7 @@ name: Feedy KTZ
 
 on:
   schedule:
-    - cron: "17 */2 * * *"   # každé 2 hodiny (preklady); Acerbis v behoch 00:17 a 02:17 UTC (01:17 / 03:17 SK) – GitHub plánované
+    - cron: "17 */2 * * *"   # každé 2 hodiny; Acerbis v behoch 00:17 a 02:17 UTC (01:17 / 03:17 SK) – GitHub plánované
                              # behy mešká aj o 3 h, Shoptet importuje 05:30 SK; export sa stiahne len raz (cache), 2. beh je záloha
   workflow_dispatch:           # ručné spustenie z GitHubu (vrátane Acerbisu)
     inputs:
@@ -33,7 +33,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
-      preklady: ${{ steps.preklady.outcome }}
+      hotove: ${{ steps.uplne.outcome }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,42 +41,29 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
 
-      - name: Preklady
-        id: preklady
-        continue-on-error: true
-        env:
-          MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
-          GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
-        run: python -m feeds.translate
-
-      # Tomanon bez Mergada (28. 12. 2026): public/tomanon.xml + porovnanie s Mergadom; Shoptet ho zatiaľ nepoužíva
-      - name: Tomanon (bez Mergada)
+      # Mergado skončilo 31. 12. 2026 – žiadny krok ho už nečíta. Nové texty si prekladá priamo krok Tomanon a YCF.
+      - name: Tomanon
         id: tomanon
         continue-on-error: true
         env:
-          MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
         run: python -m feeds.tomanon
 
-      # YCF bez Mergada (28. 12. 2026): zdroj DALFOS + Shoptet export z Raspberry Pi; najprv porovnanie s Mergadom
-      # (prevezme preklady krátkych textov a ručné texty motoriek), potom public/ycf.xml. Shoptet ho zatiaľ nepoužíva.
-      - name: YCF (bez Mergada)
+      # YCF: zdroj DALFOS + Shoptet export z Raspberry Pi -> public/ycf.xml (Shoptet import #73)
+      - name: YCF
         id: ycf
         continue-on-error: true
         env:
           EXPORT_REPO_TOKEN: ${{ secrets.EXPORT_REPO_TOKEN }}
-          MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
           GOOGLE_TRANSLATE_KEY: ${{ secrets.GOOGLE_TRANSLATE_KEY }}
           YCF_FEED_URL: ${{ secrets.YCF_FEED_URL }}
-        run: |
-          python -m feeds.ycf_compare || echo "Porovnanie YCF zlyhalo"
-          python -m feeds.ycf
+        run: python -m feeds.ycf
 
       - name: YCF záruka (3 roky na motorky)
         id: ycfzaruka
         continue-on-error: true
         env:
-          MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
+          EXPORT_REPO_TOKEN: ${{ secrets.EXPORT_REPO_TOKEN }}
         run: python -m feeds.ycf_zaruka
 
       # Acerbis 1× denne: v plánovaných behoch 00:17 a 02:17 UTC (pri meškaní GitHubu do 03:59; Shoptet importuje 05:30 SK = 04:30 UTC), pri ručnom spustení a po push vždy
@@ -243,20 +230,30 @@ jobs:
           MIGRACIA_KATEGORIE: ${{ inputs.kategorie }}
         run: python -m feeds.shop_cache feeds.acerbis_migrate
 
-      # Google Nákupy bez Mergada (30. 12. 2026): zdroj Google export Shoptetu (GitHub ho stiahne priamo),
-      # pravidlá z Mergado projektu 190125 v feeds/google.py, statické dáta v data/google-static.json.
-      # Merchant Center zatiaľ číta Mergado; porovnanie s ním → public/google-porovnanie.json
-      - name: Google Nákupy (bez Mergada)
+      # Google Nákupy: zdroj Google export Shoptetu, pravidlá v feeds/google.py, statické dáta v data/google-static.json.
+      # public/google.xml číta Google Merchant Center aj Facebook katalóg fullgas.shop (od 30. 12. 2026).
+      - name: Google Nákupy
         id: google
         continue-on-error: true
-        run: |
-          python -m feeds.google
-          python -m feeds.google_compare || echo "Porovnanie Google zlyhalo"
+        run: python -m feeds.google
 
       # Úpravy cien v hotových feedoch podľa config.yaml › ceny (napr. lanká Tomanon min. 10 €) – 30. 12. 2026
       - name: Úpravy cien (config.yaml › ceny)
         continue-on-error: true
         run: python -m feeds.ceny
+
+      # Keď niektorý feed v tomto behu nevznikol, ostane jeho posledná zverejnená verzia. Bez štyroch hlavných feedov
+      # sa nezverejní nič (na webe ostane všetko tak, ako bolo), aby Shoptet, Google ani Facebook nedostali 404.
+      - name: Hlavné feedy – doplniť poslednú verziu a skontrolovať
+        id: uplne
+        if: always()
+        run: |
+          mkdir -p public
+          for f in tomanon.xml ycf.xml google.xml acerbis.xml; do
+            [ -s "public/$f" ] && continue
+            echo "::warning::$f v tomto behu nevznikol, použije sa posledná zverejnená verzia"
+            curl -fsSL --retry 3 "https://ktzeurope.github.io/ktz-feeds/$f" -o "public/$f"
+          done
 
       - name: Uložiť cache prekladov
         if: always()
@@ -272,16 +269,16 @@ jobs:
           path: public
 
       # chyba v ktoromkoľvek kroku -> beh skončí červeno a GitHub pošle mail
-      # (pri chybe Acerbisu sa preklady aj tak zverejnia; pri chybe prekladov sa nezverejní nič – ostane posledná dobrá verzia)
+      # (ostatné feedy sa aj tak zverejnia; chybný ostane v poslednej dobrej verzii)
       - name: Upozornenie na chybu
-        if: steps.preklady.outcome == 'failure' || steps.acerbis.outcome == 'failure' || steps.ycfzaruka.outcome == 'failure' || steps.gramino.outcome == 'failure'
+        if: steps.tomanon.outcome == 'failure' || steps.ycf.outcome == 'failure' || steps.google.outcome == 'failure' || steps.acerbis.outcome == 'failure' || steps.ycfzaruka.outcome == 'failure' || steps.gramino.outcome == 'failure'
         run: |
-          echo "Preklady: ${{ steps.preklady.outcome }} | Acerbis: ${{ steps.acerbis.outcome }} | YCF záruka: ${{ steps.ycfzaruka.outcome }} | Gramino: ${{ steps.gramino.outcome }}"
+          echo "Tomanon: ${{ steps.tomanon.outcome }} | YCF: ${{ steps.ycf.outcome }} | Google: ${{ steps.google.outcome }} | Acerbis: ${{ steps.acerbis.outcome }} | YCF záruka: ${{ steps.ycfzaruka.outcome }} | Gramino: ${{ steps.gramino.outcome }}"
           exit 1
 
   deploy:
     needs: build
-    if: always() && needs.build.outputs.preklady == 'success'
+    if: always() && needs.build.outputs.hotove == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
