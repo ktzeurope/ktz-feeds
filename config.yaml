@@ -220,6 +220,10 @@ tomanon:
   kurz_czk_eur: 22                 # Mergado „czk -> eur“: cena / 22
   dostupnost_mimo_skladu: "Dostupnosť 2-3 dni"
   dostupnost_skladom: "Skladem"
+  # celé motorky -> atypická doprava (v košíku len nadrozmerný balík 50 € a osobný odber) – Filip 30. 12. 2026
+  atypicke:
+    min_cena: 1100                 # € s DPH; diely sú lacnejšie
+    okrem: '\bmotor\b|\bengine\b'  # samotné motory idú bežným balíkom („motard“ sa nevylúči)
   vyrobca_podla_nazvu:             # názov obsahuje -> výrobca
     Molkt: Molkt
     Mikuni: Mikuni
