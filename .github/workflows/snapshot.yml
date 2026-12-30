@@ -1,0 +1,34 @@
+# Jednorazová snímka výstupu Mergada (Google Nákupy) do snapshot/ – na porovnanie pri migrácii z Mergada.
+# Spustí sa pri zmene snapshot/request.txt alebo ručne. Testuje aj, či GitHub stiahne Google export Shoptetu priamo.
+name: snapshot
+on:
+  push:
+    branches: [main]
+    paths: [snapshot/request.txt, .github/workflows/snapshot.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: snapshot
+jobs:
+  snap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stiahnuť Mergado a Shoptet Google export
+        run: |
+          mkdir -p snapshot
+          code=$(curl -sS -m 300 -w '%{http_code}' -o mg.xml https://feeds.mergado.com/fullgas-shop-google-nakupy-sk-e7b66315b4709131e1a4844b4cdf9bab.xml || true)
+          echo "Mergado: $code $(stat -c%s mg.xml 2>/dev/null)"
+          gzip -9c mg.xml > snapshot/google-mergado.xml.gz
+          code2=$(curl -sS -m 300 -w '%{http_code}' -o sh.xml https://www.fullgas.shop/google/export/products.xml || true)
+          echo "Shoptet google export z GitHubu: $code2 $(stat -c%s sh.xml 2>/dev/null)"
+          gzip -9c sh.xml > snapshot/google-shoptet.xml.gz
+          { echo "cas: $(date -u +%FT%TZ)"; echo "mergado: $code $(stat -c%s mg.xml)"; echo "shoptet_z_githubu: $code2 $(stat -c%s sh.xml)"; } > snapshot/info.txt
+          cat snapshot/info.txt
+      - name: Uložiť
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshot
+          git diff --cached --quiet || git commit -m "Snímka Google feedu $(date -u +%F\ %H:%M)"
+          git pull --rebase -q && git push
