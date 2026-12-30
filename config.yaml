@@ -7,6 +7,11 @@ translation:
   max_chars_per_run: 60000      # poistka na jeden beh
   max_chars_per_month: 450000   # poistka na mesiac – pod bezplatnou hranicou Google (500 000)
 
+# Produkty zmazané z fullgas.shop, ktoré sa nemajú znova naimportovať (feeds/zmazane.py; dopĺňa skill „zmaž produkt“).
+# Kód ako v Shoptete, vždy v úvodzovkách: "Y_YC110-0138-04", "T_001550", "0024253.313"; "0024253" = všetky farby Acerbis.
+# Pri produkte s variantmi YCF/Stomp každý kód zvlášť. Keď sa má produkt vrátiť, riadok zmazať.
+zmazane: []
+
 feeds:
   ycf:
     title: YCF new (fullgas.shop) – dodávateľ ycf-shop.cz / DALFOS

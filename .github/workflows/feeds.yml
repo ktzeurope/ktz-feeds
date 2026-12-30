@@ -255,6 +255,10 @@ jobs:
             curl -fsSL --retry 3 "https://ktzeurope.github.io/ktz-feeds/$f" -o "public/$f"
           done
 
+      # Produkty zmazané z e-shopu (config.yaml › zmazane). Keď krok spadne, nezverejní sa nič a na webe ostane stará verzia.
+      - name: Vyhodiť zmazané produkty
+        run: python -m feeds.zmazane
+
       - name: Uložiť cache prekladov
         if: always()
         run: |
