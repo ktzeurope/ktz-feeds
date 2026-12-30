@@ -8,7 +8,8 @@ Prepis pravidiel Mergado projektu „Tomanon new“ (349453) z 28. 12. 2026:
   * popis naformátovaný na HTML (odseky, odrážky) a bez slova Tomanon,
   * cena CZK / kurz, zaokrúhlenie nahor na 0,1 €; nad 500 € na desiatky,
   * výrobca podľa názvu, dostupnosť mimo skladu,
-  * vynechané nechcené produkty (config.yaml › tomanon.skryt).
+  * vynechané nechcené produkty (config.yaml › tomanon.skryt),
+  * celé motorky majú atypickú dopravu = nadrozmerný balík (config.yaml › tomanon.atypicke, 30. 12. 2026).
 
 Výstup: public/tomanon.xml (Shoptet kompletný) + public/tomanon-report.json.
 S MERGADO_TOKEN porovná výsledok s výstupom Mergada (public/tomanon-porovnanie.json) –
@@ -128,6 +129,11 @@ def hidden(item: dict, cfg: dict) -> bool:
     return item.get("PRODUCTNO", "") in set(map(str, cfg.get("kody", [])))
 
 
+def atypical(name: str, price: str, cfg: dict) -> bool:
+    """Celá motorka (doručuje sa na palete): cena od min_cena a v názve nie je samotný motor ani iný diel."""
+    return float(price) >= cfg["min_cena"] and not re.search(cfg["okrem"], name, re.I)
+
+
 def build(items: list[dict], cfg: dict, cache: dict, translate) -> tuple[list[dict], dict]:
     out, skipped, untranslated = [], 0, 0
     for it in items:
@@ -148,16 +154,19 @@ def build(items: list[dict], cfg: dict, cache: dict, translate) -> tuple[list[di
             if word.casefold() in name.casefold():
                 manufacturer = brand
         images = [u for u in [it.get("IMGURL", ""), *it["IMGURL_ALTERNATIVE"]] if u]
+        price = price_eur(it.get("PRICE_VAT", "0") or "0", cfg["kurz_czk_eur"])
         out.append({
             "CODE": code, "NAME": name, "SHORT_DESCRIPTION": short, "DESCRIPTION": desc,
             "MANUFACTURER": manufacturer, "SUPPLIER": "tomanon",
             "CATEGORY": it.get("CATEGORYTEXT", ""), "IMAGES": images,
-            "PRICE_VAT": price_eur(it.get("PRICE_VAT", "0") or "0", cfg["kurz_czk_eur"]),
+            "PRICE_VAT": price, "ATYPICAL": "1" if atypical(name, price, cfg["atypicke"]) else "0",
             "CURRENCY": "EUR", "AVAILABILITY_OUT_OF_STOCK": cfg["dostupnost_mimo_skladu"],
             "AVAILABILITY_IN_STOCK": cfg.get("dostupnost_skladom", "Skladem"),
             "ORIG_URL": it.get("URL", ""), "ITEM_ID": it.get("ITEM_ID", ""),
         })
-    return out, {"source_items": len(items), "skipped": skipped, "items": len(out), "untranslated": untranslated}
+    bikes = [f"{p['CODE']} | {p['NAME']}" for p in out if p["ATYPICAL"] == "1"]
+    return out, {"source_items": len(items), "skipped": skipped, "items": len(out), "untranslated": untranslated,
+                 "atypicke": bikes}
 
 
 def write_xml(products: list[dict], path: Path) -> None:
@@ -173,6 +182,7 @@ def write_xml(products: list[dict], path: Path) -> None:
             f.write(f"<MANUFACTURER>{e(p['MANUFACTURER'])}</MANUFACTURER><SUPPLIER>{e(p['SUPPLIER'])}</SUPPLIER>")
             f.write(f"<CATEGORIES><CATEGORY>{e(p['CATEGORY'])}</CATEGORY></CATEGORIES>")
             f.write("<IMAGES>" + "".join(f"<IMAGE>{e(u)}</IMAGE>" for u in p["IMAGES"]) + "</IMAGES>")
+            f.write(f"<ATYPICAL_PRODUCT><ATYPICAL_SHIPPING>{p['ATYPICAL']}</ATYPICAL_SHIPPING></ATYPICAL_PRODUCT>")
             f.write(f"<PRICE_VAT>{p['PRICE_VAT']}</PRICE_VAT><CURRENCY>{p['CURRENCY']}</CURRENCY>")
             f.write(f"<AVAILABILITY_OUT_OF_STOCK>{e(p['AVAILABILITY_OUT_OF_STOCK'])}</AVAILABILITY_OUT_OF_STOCK>")
             f.write(f"<AVAILABILITY_IN_STOCK>{e(p['AVAILABILITY_IN_STOCK'])}</AVAILABILITY_IN_STOCK>")
