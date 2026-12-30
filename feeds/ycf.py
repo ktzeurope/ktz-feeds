@@ -41,7 +41,7 @@ VYLEPSENIA = {
     "packy_presne": False,              # „Kategória: Páčky“ dostávajú aj stupačky (Mergado ignoruje dĺžne)
     "popis_bez_cz_predajcov": False,    # odstavec „vypredaný, popýtať u predajcov“ s odkazmi na CZ obchody
     "skryt_oblecenie": False,           # prilby, oblečenie, BMX a podobné nemoto veci sa neposielajú
-    "logistika": False,                 # hmotnosť, rozmery a atypická doprava od dodávateľa (+ motorky vždy atypické)
+    "logistika": False,                 # hmotnosť a rozmery od dodávateľa; atypická doprava len celé motorky
     "priemer_z_kategorie": False,       # pneu/kolesá: Priemer aj z kategórie dodávateľa „Pneu 12"“
     "texty_rucne": False,               # ručne písané texty z Mergada (motorky) – cache/ycf-texty.json
     "vyrobca_doplnit": False,           # prázdny výrobca: značka z názvu (Silkolene, Gibson…), inak YCF
@@ -454,9 +454,11 @@ def transform(src: dict, tr: dict, slovnik: dict, prev_out: dict | None = None) 
         o["warranty"], o["appendix"] = WARRANTY["warranty"], WARRANTY["appendix"]
     o["logistic"] = None
     if VYLEPSENIA["logistika"]:
-        bike = bool(o["warranty"]) or contains(src["default_category"], "MOTORKY YCF")
+        # Atypické sú LEN celé motorky (rovnaké pravidlo ako záruka). Kategória „MOTORKY YCF“ ani príznak dodávateľa
+        # sa neberú: označili aj e-odrážadlá a olej, ktoré sa potom nedali doručiť kuriérom (Filip 30. 12. 2026).
+        bike = bool(o["warranty"])
         o["logistic"] = {"WEIGHT": src.get("weight", ""), "DEPTH": src.get("depth", ""), "WIDTH": src.get("width", ""),
-                         "HEIGHT": src.get("height", ""), "ATYPICAL": "1" if (src.get("atyp") == "1" or bike) else "0"}
+                         "HEIGHT": src.get("height", ""), "ATYPICAL": "1" if bike else "0"}
     shop = SHOP.get(o["code"])
     if VYLEPSENIA["kategoria_shoptet"] and SHOP:
         rucna = [v for v in (shop or {}).get("kat", []) if v not in FEED_KATEGORIE]
