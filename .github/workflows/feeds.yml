@@ -181,6 +181,15 @@ jobs:
           path: shoptet-export.xml
           key: shoptet-export-${{ steps.day.outputs.d }}
 
+      # Gramino (DexShell) bez Mergada (30. 12. 2026): len kód + dostupnosť pre fullgas (Automatický import „gramino novy“)
+      # a nepremokave (ručný import, varianty po produktoch). Kódy fullgas sa obnovia z nočného exportu (Pi), ak je.
+      - name: Gramino (DexShell)
+        id: gramino
+        continue-on-error: true
+        env:
+          GRAMINO_FEED_URL: ${{ secrets.GRAMINO_FEED_URL }}
+        run: python -m feeds.gramino
+
       - name: Acerbis -> Shoptet
         id: acerbis
         if: steps.acerbis_when.outputs.run == 'true'
@@ -197,7 +206,7 @@ jobs:
         if: always()
         run: |
           mkdir -p public
-          for f in acerbis.xml acerbis-report.json acerbis-kontrola.json acerbis-ceny.csv ycf-zaruka.xml ycf-zaruka-report.json; do
+          for f in acerbis.xml acerbis-report.json acerbis-kontrola.json acerbis-ceny.csv ycf-zaruka.xml ycf-zaruka-report.json gramino-fullgas.xml gramino-nepremokave.xml gramino-report.json; do
             [ -f "public/$f" ] && continue
             curl -fsSL "https://ktzeurope.github.io/ktz-feeds/$f" -o "public/$f" || echo "Predošlý $f sa nepodarilo stiahnuť"
           done
@@ -265,9 +274,9 @@ jobs:
       # chyba v ktoromkoľvek kroku -> beh skončí červeno a GitHub pošle mail
       # (pri chybe Acerbisu sa preklady aj tak zverejnia; pri chybe prekladov sa nezverejní nič – ostane posledná dobrá verzia)
       - name: Upozornenie na chybu
-        if: steps.preklady.outcome == 'failure' || steps.acerbis.outcome == 'failure' || steps.ycfzaruka.outcome == 'failure'
+        if: steps.preklady.outcome == 'failure' || steps.acerbis.outcome == 'failure' || steps.ycfzaruka.outcome == 'failure' || steps.gramino.outcome == 'failure'
         run: |
-          echo "Preklady: ${{ steps.preklady.outcome }} | Acerbis: ${{ steps.acerbis.outcome }} | YCF záruka: ${{ steps.ycfzaruka.outcome }}"
+          echo "Preklady: ${{ steps.preklady.outcome }} | Acerbis: ${{ steps.acerbis.outcome }} | YCF záruka: ${{ steps.ycfzaruka.outcome }} | Gramino: ${{ steps.gramino.outcome }}"
           exit 1
 
   deploy:

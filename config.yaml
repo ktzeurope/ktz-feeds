@@ -247,3 +247,10 @@ ceny:
     nazov: '(spojkov|plynov)\S*\s+lank|lank\S*\s+(plynu|spojky)'      # lanká spojky a plynu – Filip 30. 12. 2026
     okrem: 'krytk|skrutk|držiak|objímk|gumov|matic|nastavovač|rozdvojk|koncovk|vodiac'   # príslušenstvo k lanku
     min: 10.0
+
+# Gramino (DexShell) bez Mergada – feeds/gramino.py (30. 12. 2026). Posiela len kód + dostupnosť pri vypredaní.
+# Zdroj = secret GRAMINO_FEED_URL. Ktoré kódy e-shopy majú: cache/gramino-kody.json.
+gramino:
+  min_items: 50
+  dostupnost_skladom: "Dostupnosť 3-5 dní"       # stock >= 1 u Gramina
+  dostupnost_vypredane: "Momentálne nedostupné"
