@@ -3,7 +3,7 @@
   python -m kontrola.odkazy                 -> odkazy-report.md + odkazy-report.json
   python -m kontrola.odkazy zoznam.txt      -> to isté pre odkazy zo súboru (1 na riadok, na skúšanie)
 
-Zdroj odkazov: výstup projektu „Google Nákupy [sk]“ v Mergade (to isté číta Google pre reklamu).
+Zdroj odkazov: public/google.xml z tohto repa (to isté číta Google a Facebook pre reklamu).
 Varianty jedného produktu (?variantId=…) sa kontrolujú ako jedna stránka.
 Ide sa pomaly, po jednej stránke. Keď e-shop odpovie 403/429 (blokovanie), kontrola sa zastaví a neskúša to dookola.
 """
@@ -19,7 +19,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import requests
 
-PROJECT_ID = 190125                      # Mergado: Google Nákupy [sk]
+FEED = "https://ktzeurope.github.io/ktz-feeds/google.xml"
 SHOP = "https://www.fullgas.shop"
 MIN_LINKS = 1000                         # menej = feed je chybný, výsledok by nič neznamenal
 DELAY = 0.6                              # pauza medzi stránkami (s)
@@ -29,20 +29,14 @@ UA = "KTZ-kontrola-odkazov/1.0 (+https://github.com/ktzeurope/ktz-feeds)"
 G = "{http://base.google.com/ns/1.0}"
 
 
-def feed_xml(token: str) -> bytes:
-    """Stiahne výstupný feed. Adresa feedu sa nikde nevypisuje (repo aj logy sú verejné)."""
+def feed_xml() -> bytes:
     try:
-        r = requests.get(f"https://api.mergado.com/projects/{PROJECT_ID}/",
-                         headers={"Authorization": f"Bearer {token}"}, timeout=60)
-        r.raise_for_status()
-        j = r.json()
-        slug = (j.get("data") or j)["slug"]
-        r = requests.get(f"https://feeds.mergado.com/{slug}.xml", timeout=300)
+        r = requests.get(FEED, timeout=300)
         r.raise_for_status()
         return r.content
     except requests.RequestException as e:
         code = getattr(e.response, "status_code", None)
-        raise SystemExit(f"Feed z Mergada sa nepodarilo načítať ({type(e).__name__}, HTTP {code})") from None
+        raise SystemExit(f"Google feed sa nepodarilo načítať ({type(e).__name__}, HTTP {code})") from None
 
 
 def page_url(link: str) -> str:
@@ -143,10 +137,7 @@ def main(argv: list[str]) -> int:
     if len(argv) > 1:
         pages = {page_url(l): {"title": "", "ids": []} for l in Path(argv[1]).read_text("utf-8").split()}
     else:
-        token = os.environ.get("MERGADO_TOKEN", "")
-        if not token:
-            raise SystemExit("Chýba MERGADO_TOKEN")
-        pages = parse_feed(feed_xml(token))
+        pages = parse_feed(feed_xml())
         if len(pages) < MIN_LINKS:
             raise SystemExit(f"Feed má len {len(pages)} stránok (min {MIN_LINKS}) – kontrola sa nespustí")
     print(f"Stránok na kontrolu: {len(pages)}", flush=True)

@@ -30,8 +30,6 @@ jobs:
       - run: pip install "requests>=2.31"
       - name: Kontrola
         id: kontrola
-        env:
-          MERGADO_TOKEN: ${{ secrets.MERGADO_TOKEN }}
         run: python -m kontrola.odkazy
       - name: Výsledok do issue
         if: steps.kontrola.outputs.hlasit == 'true' || github.event_name != 'schedule'
