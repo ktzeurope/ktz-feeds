@@ -234,6 +234,16 @@ jobs:
           MIGRACIA_KATEGORIE: ${{ inputs.kategorie }}
         run: python -m feeds.shop_cache feeds.acerbis_migrate
 
+      # Google Nákupy bez Mergada (30. 12. 2026): zdroj Google export Shoptetu (GitHub ho stiahne priamo),
+      # pravidlá z Mergado projektu 190125 v feeds/google.py, statické dáta v data/google-static.json.
+      # Merchant Center zatiaľ číta Mergado; porovnanie s ním → public/google-porovnanie.json
+      - name: Google Nákupy (bez Mergada)
+        id: google
+        continue-on-error: true
+        run: |
+          python -m feeds.google
+          python -m feeds.google_compare || echo "Porovnanie Google zlyhalo"
+
       # Úpravy cien v hotových feedoch podľa config.yaml › ceny (napr. lanká Tomanon min. 10 €) – 30. 12. 2026
       - name: Úpravy cien (config.yaml › ceny)
         continue-on-error: true
