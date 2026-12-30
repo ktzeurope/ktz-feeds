@@ -234,6 +234,11 @@ jobs:
           MIGRACIA_KATEGORIE: ${{ inputs.kategorie }}
         run: python -m feeds.shop_cache feeds.acerbis_migrate
 
+      # Úpravy cien v hotových feedoch podľa config.yaml › ceny (napr. lanká Tomanon min. 10 €) – 30. 12. 2026
+      - name: Úpravy cien (config.yaml › ceny)
+        continue-on-error: true
+        run: python -m feeds.ceny
+
       - name: Uložiť cache prekladov
         if: always()
         run: |

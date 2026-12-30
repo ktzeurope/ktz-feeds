@@ -239,3 +239,11 @@ tomanon:
            "16017", rocker016, rocker044, rocker042, rocker009, rocker008, "001032", "001033", rocker017,
            rocker015, Wandering, rocker022, rocker028, rocker029, "002060", MUK23, mafia006, "000929",
            "20"]   # 20 = podložka, perovka 8x13x2: v zdroji 2 272 Kč (103,30 €), na webe 404 (len skrytá kategória) – 28. 12. 2026
+
+# Úpravy cien v hotových feedoch – feeds/ceny.py (beží po vytvorení feedov, pred zverejnením).
+# min: lacnejšie produkty, ktorých názov sedí, sa zdvihnú na túto cenu (€ s DPH). Platí len pre feed v „feed“.
+ceny:
+  - feed: tomanon
+    nazov: '(spojkov|plynov)\S*\s+lank|lank\S*\s+(plynu|spojky)'      # lanká spojky a plynu – Filip 30. 12. 2026
+    okrem: 'krytk|skrutk|držiak|objímk|gumov|matic|nastavovač|rozdvojk|koncovk|vodiac'   # príslušenstvo k lanku
+    min: 10.0
