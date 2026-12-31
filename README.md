@@ -10,6 +10,7 @@ Beží zadarmo na GitHub Actions každé 2 hodiny, výstupy sú na GitHub Pages 
 | `acerbis.xml` | `feeds/acerbis.py` | Shoptet fullgas.shop |
 | `gramino-*.xml` | `feeds/gramino.py` | Shoptet (dostupnosti DexShell) |
 | `google.xml` | `feeds/google.py` | Google Merchant Center a Facebook katalóg fullgas.shop |
+| `nepremokave-web.json` | `pi/web.py` v `ktz-shoptet-export` (Raspberry Pi, každé 3 h) | AI chat Nela (`fullgas-agent`), verejné feedy a stránky nepremokave.sk |
 
 Facebook katalóg nepremokave.sk číta priamo Facebook export Shoptetu, bez tohto repa.
 

@@ -237,6 +237,25 @@ jobs:
         continue-on-error: true
         run: python -m feeds.google
 
+      # AI chat nepremokave.sk (Nela, repo fullgas-agent): verejné feedy a stránky e-shopu, ktoré stiahlo Raspberry Pi,
+      # lebo Shoptet vracia Cloudflare 403. Číta ich build Cloudflare z public/nepremokave-web.json – 31. 12. 2026.
+      - name: Nela – web nepremokave.sk z Raspberry Pi
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.EXPORT_REPO_TOKEN }}
+        run: |
+          mkdir -p public; f=nepremokave-web.json; api=https://api.github.com/repos/ktzeurope/ktz-shoptet-export/releases
+          aid=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "$api/tags/export" \
+                | python3 -c "import json,sys;print(next((a['id'] for a in json.load(sys.stdin)['assets'] if a['name']=='$f.gz'),''))") || aid=""
+          if [ -n "$aid" ] && curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" "$api/assets/$aid" -o w.gz \
+             && gunzip -c w.gz > w.json && python3 -c "import json;d=json.load(open('w.json'));assert len(d['pages'])>9;print('Nela:',len(d['pages']),'súborov z',d['time'])"; then
+            mv w.json "public/$f"
+          else
+            echo "::warning::$f z Pi sa nepodarilo načítať, ostáva posledná zverejnená verzia"
+            curl -fsSL "https://ktzeurope.github.io/ktz-feeds/$f" -o "public/$f" || rm -f "public/$f"
+          fi
+          rm -f w.gz w.json
+
       # Úpravy cien v hotových feedoch podľa config.yaml › ceny (napr. lanká Tomanon min. 10 €) – 30. 12. 2026
       - name: Úpravy cien (config.yaml › ceny)
         continue-on-error: true
