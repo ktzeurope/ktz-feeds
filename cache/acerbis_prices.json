@@ -1,17 +1,17 @@
 {
 "_checked": {
-"chranice_ruk": "2027-01-01",
-"kotuce_montaz": "2027-01-01",
-"kryty": "2027-01-01",
-"kryty_kotucov": "2027-01-01",
-"kryty_kyvky": "2027-01-01",
-"kryty_motora": "2027-01-01",
-"kryty_ramu": "2027-01-01",
-"kryty_vidlic": "2027-01-01",
-"nadrze": "2027-01-01",
-"plasty_kity": "2027-01-01",
-"sedadla": "2027-01-01",
-"voditka_retaze": "2027-01-01"
+"chranice_ruk": "2027-01-02",
+"kotuce_montaz": "2027-01-02",
+"kryty": "2027-01-02",
+"kryty_kotucov": "2027-01-02",
+"kryty_kyvky": "2027-01-02",
+"kryty_motora": "2027-01-02",
+"kryty_ramu": "2027-01-02",
+"kryty_vidlic": "2027-01-02",
+"nadrze": "2027-01-02",
+"plasty_kity": "2027-01-02",
+"sedadla": "2027-01-02",
+"voditka_retaze": "2027-01-02"
 },
 "prices": {
 "0000528": "59.95",
